@@ -7,6 +7,7 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       MANZIL_PRIVATE_MODE: "true"
+      MANZIL_ALLOWED_SUBJECTS: "${MANZIL_ALLOWED_SUBJECTS:?Set two approved OIDC subject IDs}"
       JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
       FRONT_URL: "${MANZIL_URL:?Set HTTPS origin}"
       OPEN_REGISTRATION: "false"
