@@ -40,6 +40,14 @@ service cloud.firestore {
           request.resource.data.unit == resource.data.unit));
       allow delete: if false;
     }
+    match /households/home/items/{id}/purchases/{purchaseId} {
+      allow read: if member();
+      allow create: if member() &&
+        get(/databases/$(database)/documents/households/home/items/$(id)).data.status == 'completed' &&
+        getAfter(/databases/$(database)/documents/households/home/items/$(id)).data.status == 'pending' &&
+        request.resource.data == get(/databases/$(database)/documents/households/home/items/$(id)).data;
+      allow update, delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
