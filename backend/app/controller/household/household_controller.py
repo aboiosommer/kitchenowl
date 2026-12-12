@@ -1,5 +1,5 @@
 import gevent
-from app.config import SUPPORTED_LANGUAGES
+from app.config import SUPPORTED_LANGUAGES, MANZIL_PRIVATE_MODE
 from app.helpers import validate_args, authorize_household, RequiredRights
 from flask import jsonify, Blueprint
 from app.errors import NotFoundRequest
@@ -36,6 +36,8 @@ def getHousehold(household_id):
         if current_user.admin or member:
             return jsonify(household.obj_to_dict())
 
+    if MANZIL_PRIVATE_MODE:
+        raise NotFoundRequest()
     return jsonify(household.obj_to_public_dict())
 
 
@@ -45,6 +47,9 @@ def getHousehold(household_id):
 def addHousehold(args):
     household = Household()
     household.name = args["name"]
+    if MANZIL_PRIVATE_MODE:
+        household.language = "ar"
+        household.currency = "KWD"
     if "photo" in args and args["photo"] != household.photo:
         household.photo = file_has_access_or_download(args["photo"], household.photo)
     if "language" in args and args["language"] in SUPPORTED_LANGUAGES:
@@ -81,7 +86,7 @@ def addHousehold(args):
             member.user_id = uid
             member.save()
 
-    Shoppinglist(name="Default", household_id=household.id).save()
+    Shoppinglist(name="الجمعية" if MANZIL_PRIVATE_MODE else "Default", household_id=household.id).save()
 
     if household.language:
         gevent.spawn(importLanguage, household.id, household.language, True)
