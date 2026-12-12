@@ -1,7 +1,7 @@
 import {before,after,test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,collection,getDocs,runTransaction} from 'firebase/firestore';
+import {doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,collection,getDocs,runTransaction,onSnapshot} from 'firebase/firestore';
 let env;
 const path='households/home/items/milk';
 const item=()=>({name:'حليب',category:'الألبان',quantity:2,unit:'لتر',status:'pending',addedBy:'alpha',updatedAt:serverTimestamp(),completedBy:null});
@@ -54,4 +54,28 @@ test('archive previous purchase and reopen atomically',async()=>{
  if(saved.completedBy!=='bravo') throw Error('Attribution lost');
  await assertFails(updateDoc(archive,{completedBy:'alpha'}));
  await assertFails(deleteDoc(archive));
+});
+
+test('two sessions observe a single concurrent completion', {timeout:30000}, async()=>{
+ const a=env.authenticatedContext('alpha').firestore();
+ const b=env.authenticatedContext('bravo').firestore();
+ const pa=doc(a,'households/home/items/concurrent');
+ const pb=doc(b,pa.path);
+ await assertSucceeds(setDoc(pa,item()));
+ let unsubscribe;
+ const observed=new Promise((resolve,reject)=>{
+  unsubscribe=onSnapshot(pb,s=>{if(s.data()?.status==='completed')resolve(s.data());},reject);
+ });
+ const finish=(db,target,uid)=>runTransaction(db,async tx=>{
+  const snap=await tx.get(target);
+  if(snap.data().status!=='pending')return false;
+  tx.update(target,{status:'completed',completedBy:uid,updatedAt:serverTimestamp()});
+  return true;
+ });
+ try{
+  const results=await Promise.all([finish(a,pa,'alpha'),finish(b,pb,'bravo')]);
+  if(results.filter(Boolean).length!==1)throw Error('Expected one completion');
+  const seen=await observed;
+  if(seen.completedBy!==(results[0]?'alpha':'bravo'))throw Error('Listener attribution mismatch');
+ }finally{unsubscribe?.();}
 });
