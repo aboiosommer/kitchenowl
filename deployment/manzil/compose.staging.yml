@@ -1,0 +1,56 @@
+# Staging template only. Do not expose until identity and TLS checks pass.
+services:
+  app:
+    image: "${MANZIL_IMAGE:?Set reviewed application image digest}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      FRONT_URL: "${MANZIL_URL:?Set HTTPS origin}"
+      OPEN_REGISTRATION: "false"
+      DISABLE_ONBOARDING: "true"
+      DISABLE_USERNAME_PASSWORD_LOGIN: "true"
+      JWT_REFRESH_TOKEN_EXPIRES: "7"
+      DEBUG: "False"
+      COLLECT_METRICS: "false"
+      KITCHENOWL_MCP_ENABLED: "false"
+      OIDC_ISSUER: "${OIDC_ISSUER:?Set restricted identity provider}"
+      OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:?Set client ID}"
+      OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc_secret
+      DB_DRIVER: postgresql
+      DB_HOST: db
+      DB_NAME: manzil
+      DB_USER: manzil
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [jwt_secret, oidc_secret, db_password]
+    volumes:
+      - app_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: "${POSTGRES_IMAGE:?Set reviewed PostgreSQL image digest}"
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: manzil
+      POSTGRES_USER: manzil
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manzil -d manzil"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+secrets:
+  jwt_secret:
+    file: "${MANZIL_SECRET_DIR:?Set external secret directory}/jwt_secret"
+  oidc_secret:
+    file: "${MANZIL_SECRET_DIR:?Set external secret directory}/oidc_secret"
+  db_password:
+    file: "${MANZIL_SECRET_DIR:?Set external secret directory}/db_password"
+volumes:
+  app_data:
+  db_data:
