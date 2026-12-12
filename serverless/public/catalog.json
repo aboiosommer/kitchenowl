@@ -1,0 +1,877 @@
+[
+  {
+    "key": "agave_syrup",
+    "name": "شراب الصبار",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "aioli",
+    "name": "صوص الايولي",
+    "category": "💧 المبردات"
+  },
+  {
+    "key": "apple",
+    "name": "تفاح",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "apple_pulp",
+    "name": "هريس التفاح",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "applesauce",
+    "name": "صوص التفاح",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "apricots",
+    "name": "مشمش",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "arugula",
+    "name": "جرجير",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "asian_egg_noodles",
+    "name": "شعرية البيض الصينية",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "asian_noodles",
+    "name": "شعرية",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "asparagus",
+    "name": "هليون (أسبراغوس)",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "aspirin",
+    "name": "أسبيرين",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "avocado",
+    "name": "أفوكادو",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "baby_potatoes",
+    "name": "بطاطا صغيرة",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "baby_spinach",
+    "name": "سبانخ صغيرة",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "baguette",
+    "name": "الخبز الفرنسي",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "bakefish",
+    "name": "سمك مخبوز",
+    "category": "❄️ المثلجات"
+  },
+  {
+    "key": "baking_cocoa",
+    "name": "كاكاو للخبز",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "baking_mix",
+    "name": "مزيج الخبز",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "baking_paper",
+    "name": "ورق الخبز",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "baking_powder",
+    "name": "مسحوق الخبز",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "baking_soda",
+    "name": "صودا الخبز",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "baking_yeast",
+    "name": "خميرة الخبز",
+    "category": "💧 المبردات"
+  },
+  {
+    "key": "balsamic_vinegar",
+    "name": "خل البلسميك",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "bananas",
+    "name": "موز",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "basil",
+    "name": "ريحان",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "basmati_rice",
+    "name": "أرز بسمتي",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "bathroom_cleaner",
+    "name": "منظف الحمام",
+    "category": "التنظيف والغسيل"
+  },
+  {
+    "key": "batteries",
+    "name": "بطاريات",
+    "category": "أخرى"
+  },
+  {
+    "key": "bay_leaf",
+    "name": "ورق الغار",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "beans",
+    "name": "فاصوليا",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "beef",
+    "name": "لحم بقري",
+    "category": "اللحوم والدواجن"
+  },
+  {
+    "key": "beef_broth",
+    "name": "مرق لحم البقر",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "beer",
+    "name": "شعير",
+    "category": "🍹 المشروبات"
+  },
+  {
+    "key": "beetroot",
+    "name": "فجل",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "birthday_card",
+    "name": "بطاقة عيد ميلاد",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "black_beans",
+    "name": "فاصولياء سوداء",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "blister_plaster",
+    "name": "ضمادة البثور",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "bockwurst",
+    "name": "سجق الماني",
+    "category": "💧 المبردات"
+  },
+  {
+    "key": "bodywash",
+    "name": "غسول الجسم",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "börek_cheese",
+    "name": "جبنة بوريك",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "bread",
+    "name": "خبز",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "breadcrumbs",
+    "name": "دقيق بقسماط",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "broccoli",
+    "name": "بروكولي",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "brown_sugar",
+    "name": "سكر أسمر",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "brussels_sprouts",
+    "name": "براعم بروكسل",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "buffalo_mozzarella",
+    "name": "موتزاريلا جاموسي",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "buns",
+    "name": "خبز كعك",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "burger_buns",
+    "name": "خبز البرجر",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "burger_patties",
+    "name": "شرائح الهامبورجر",
+    "category": "❄️ المثلجات"
+  },
+  {
+    "key": "burger_sauces",
+    "name": "صوص الهامبورجر",
+    "category": "أخرى"
+  },
+  {
+    "key": "butter",
+    "name": "زبدة",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "butter_cookies",
+    "name": "بسكويت الزبدة",
+    "category": "🥜 الوجبات الخفيفة"
+  },
+  {
+    "key": "butternut_squash",
+    "name": "قرع الجوز",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "button_cells",
+    "name": "بطارية الساعة",
+    "category": "أخرى"
+  },
+  {
+    "key": "caesar_dressing",
+    "name": "صلصة سيزر",
+    "category": "أخرى"
+  },
+  {
+    "key": "cake",
+    "name": "كعك",
+    "category": "🥜 الوجبات الخفيفة"
+  },
+  {
+    "key": "cake_icing",
+    "name": "كريمة الكيك",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "camembert",
+    "name": "جبن الكممبير",
+    "category": "أخرى"
+  },
+  {
+    "key": "cane_sugar",
+    "name": "سكر قصب",
+    "category": "أخرى"
+  },
+  {
+    "key": "canned_apricots",
+    "name": "مشمش معلب",
+    "category": "أخرى"
+  },
+  {
+    "key": "canned_beans",
+    "name": "فاصولياء معلبة",
+    "category": "أخرى"
+  },
+  {
+    "key": "canned_mandarins",
+    "name": "اليوسفي المعلب",
+    "category": "أخرى"
+  },
+  {
+    "key": "canned_peas",
+    "name": "بازلاء معلبة",
+    "category": "أخرى"
+  },
+  {
+    "key": "canned_pineapple",
+    "name": "أنانس معلب",
+    "category": "أخرى"
+  },
+  {
+    "key": "canned_soup",
+    "name": "حساء معلب",
+    "category": "أخرى"
+  },
+  {
+    "key": "canned_tomato",
+    "name": "طماطم معلبة",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "canned_tuna",
+    "name": "تونة معلبة",
+    "category": "أخرى"
+  },
+  {
+    "key": "canola_oil",
+    "name": "زيت كانولا",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "cardamom",
+    "name": "هيل",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "carrots",
+    "name": "جزر",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "cashew_butter",
+    "name": "زبدة الكاجو",
+    "category": "أخرى"
+  },
+  {
+    "key": "cashews",
+    "name": "كاجو",
+    "category": "🥜 الوجبات الخفيفة"
+  },
+  {
+    "key": "cauliflower",
+    "name": "قرنبيط",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "cheddar",
+    "name": "جبنة شيدر",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "cheese",
+    "name": "جبنة",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "cherries",
+    "name": "كرز",
+    "category": "أخرى"
+  },
+  {
+    "key": "chewing_gum",
+    "name": "علكة",
+    "category": "أخرى"
+  },
+  {
+    "key": "chia_seeds",
+    "name": "بذور الشيا",
+    "category": "أخرى"
+  },
+  {
+    "key": "chicken",
+    "name": "دجاج",
+    "category": "اللحوم والدواجن"
+  },
+  {
+    "key": "chicken_breast",
+    "name": "صدر الدجاج",
+    "category": "اللحوم والدواجن"
+  },
+  {
+    "key": "chicken_broth",
+    "name": "مرقة الدجاج",
+    "category": "أخرى"
+  },
+  {
+    "key": "chicken_nuggets",
+    "name": "ناجتس دجاج",
+    "category": "❄️ المثلجات"
+  },
+  {
+    "key": "chicken_thighs",
+    "name": "أفخاذ الدجاج",
+    "category": "اللحوم والدواجن"
+  },
+  {
+    "key": "chicken_wings",
+    "name": "أجنحة الدجاج",
+    "category": "اللحوم والدواجن"
+  },
+  {
+    "key": "chickpeas",
+    "name": "حمص",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "chili_pepper",
+    "name": "فلفل حار",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "chili_powder",
+    "name": "مسحوق الفلفل الحار",
+    "category": "أخرى"
+  },
+  {
+    "key": "chopped_tomatoes",
+    "name": "طماطم مقطعة",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "chunky_tomatoes",
+    "name": "طماطم قطع كبيرة",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "cinnamon",
+    "name": "قرفة",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "coke",
+    "name": "كولا",
+    "category": "🍹 المشروبات"
+  },
+  {
+    "key": "condensed_milk",
+    "name": "حليب مكثف",
+    "category": "أخرى"
+  },
+  {
+    "key": "cooking_oil",
+    "name": "زيت طبخ",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "cream",
+    "name": "كريمة",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "cucumber",
+    "name": "خيار",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "dates",
+    "name": "تمر",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "detergent",
+    "name": "منظف غسيل الملابس",
+    "category": "التنظيف والغسيل"
+  },
+  {
+    "key": "dish_soap",
+    "name": "سائل غسيل الصحون",
+    "category": "التنظيف والغسيل"
+  },
+  {
+    "key": "eggplant",
+    "name": "باذنجان",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "eggs",
+    "name": "بيض",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "fish_sticks",
+    "name": "أصابع سمك",
+    "category": "❄️ المثلجات"
+  },
+  {
+    "key": "garlic",
+    "name": "ثوم",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "grapes",
+    "name": "عنب",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "hand_soap",
+    "name": "صابون اليدين",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "hummus",
+    "name": "حمص جاهز",
+    "category": "💧 المبردات"
+  },
+  {
+    "key": "lemon",
+    "name": "ليمون",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "lentils",
+    "name": "عدس",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "lettuce",
+    "name": "خس",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "manzil_arabic_coffee",
+    "name": "قهوة عربية",
+    "category": "🍹 المشروبات"
+  },
+  {
+    "key": "manzil_baby_formula",
+    "name": "حليب أطفال",
+    "category": "احتياجات الأطفال"
+  },
+  {
+    "key": "manzil_baby_wipes",
+    "name": "مناديل أطفال مبللة",
+    "category": "احتياجات الأطفال"
+  },
+  {
+    "key": "manzil_biscuits",
+    "name": "بسكويت",
+    "category": "🥜 الوجبات الخفيفة"
+  },
+  {
+    "key": "manzil_bulgur",
+    "name": "برغل",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "manzil_chickpeas",
+    "name": "حمص حب",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "manzil_coriander",
+    "name": "كزبرة",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "manzil_deodorant",
+    "name": "مزيل عرق",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "manzil_diapers",
+    "name": "حفاضات أطفال",
+    "category": "احتياجات الأطفال"
+  },
+  {
+    "key": "manzil_floor_cleaner",
+    "name": "منظف الأرضيات",
+    "category": "التنظيف والغسيل"
+  },
+  {
+    "key": "manzil_flour",
+    "name": "طحين",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "manzil_foul",
+    "name": "فول معلب",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "manzil_frozen_vegetables",
+    "name": "خضار مجمدة",
+    "category": "❄️ المثلجات"
+  },
+  {
+    "key": "manzil_garbage_bags",
+    "name": "أكياس النفايات",
+    "category": "التنظيف والغسيل"
+  },
+  {
+    "key": "manzil_halloumi",
+    "name": "جبن حلوم",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "manzil_hamour",
+    "name": "سمك هامور",
+    "category": "الأسماك والمأكولات البحرية"
+  },
+  {
+    "key": "manzil_juice",
+    "name": "عصير",
+    "category": "🍹 المشروبات"
+  },
+  {
+    "key": "manzil_laban",
+    "name": "لبن",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "manzil_labneh",
+    "name": "لبنة",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "manzil_lamb",
+    "name": "لحم غنم",
+    "category": "اللحوم والدواجن"
+  },
+  {
+    "key": "manzil_laundry_softener",
+    "name": "منعم الملابس",
+    "category": "التنظيف والغسيل"
+  },
+  {
+    "key": "manzil_machboos_spices",
+    "name": "بهارات مجبوس",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "manzil_minced_meat",
+    "name": "لحم مفروم",
+    "category": "اللحوم والدواجن"
+  },
+  {
+    "key": "manzil_moutabal",
+    "name": "متبل",
+    "category": "💧 المبردات"
+  },
+  {
+    "key": "manzil_nuts",
+    "name": "مكسرات",
+    "category": "🥜 الوجبات الخفيفة"
+  },
+  {
+    "key": "manzil_oats",
+    "name": "شوفان",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "manzil_okra",
+    "name": "بامية",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "manzil_pasta",
+    "name": "معكرونة",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "manzil_saffron",
+    "name": "زعفران",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "manzil_salmon",
+    "name": "سمك سلمون",
+    "category": "الأسماك والمأكولات البحرية"
+  },
+  {
+    "key": "manzil_salt",
+    "name": "ملح",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "manzil_samoon",
+    "name": "صمون",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "manzil_shampoo",
+    "name": "شامبو",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "manzil_sponge",
+    "name": "إسفنج تنظيف",
+    "category": "التنظيف والغسيل"
+  },
+  {
+    "key": "manzil_sugar",
+    "name": "سكر",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "manzil_tea",
+    "name": "شاي",
+    "category": "🍹 المشروبات"
+  },
+  {
+    "key": "manzil_tissues",
+    "name": "مناديل ورقية",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "manzil_toothpaste",
+    "name": "معجون أسنان",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "manzil_tortilla",
+    "name": "خبز تورتيلا",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "manzil_white_cheese",
+    "name": "جبن أبيض",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "manzil_yogurt",
+    "name": "زبادي",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "manzil_zaatar",
+    "name": "زعتر",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "manzil_zubaidi",
+    "name": "سمك زبيدي",
+    "category": "الأسماك والمأكولات البحرية"
+  },
+  {
+    "key": "milk",
+    "name": "حليب",
+    "category": "🥛 الألبان والأجبان والبيض"
+  },
+  {
+    "key": "mint",
+    "name": "نعناع",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "olive_oil",
+    "name": "زيت زيتون",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "onion",
+    "name": "بصل",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "orange",
+    "name": "برتقال",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "parsley",
+    "name": "بقدونس",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "pita_bread",
+    "name": "خبز عربي",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "potato_chips",
+    "name": "شيبس",
+    "category": "🥜 الوجبات الخفيفة"
+  },
+  {
+    "key": "potato_wedges",
+    "name": "بطاطا مجمدة",
+    "category": "❄️ المثلجات"
+  },
+  {
+    "key": "potatoes",
+    "name": "بطاطا",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "red_lentils",
+    "name": "عدس أحمر",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "rice",
+    "name": "أرز",
+    "category": "🌾 الحبوب والمعكرونة"
+  },
+  {
+    "key": "shrimp",
+    "name": "روبيان",
+    "category": "الأسماك والمأكولات البحرية"
+  },
+  {
+    "key": "soap",
+    "name": "صابون",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "sparkling_water",
+    "name": "ماء غازي",
+    "category": "🍹 المشروبات"
+  },
+  {
+    "key": "strawberries",
+    "name": "فراولة",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "tahini",
+    "name": "طحينة",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "toilet_paper",
+    "name": "ورق الحمام",
+    "category": "🧼 العناية الشخصية"
+  },
+  {
+    "key": "tomato_paste",
+    "name": "معجون طماطم",
+    "category": "🥫 البقالة والمعلبات"
+  },
+  {
+    "key": "tomatoes",
+    "name": "طماطم",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "water",
+    "name": "ماء",
+    "category": "🍹 المشروبات"
+  },
+  {
+    "key": "watermelon",
+    "name": "بطيخ",
+    "category": "🥬 الفاكهة والخضار"
+  },
+  {
+    "key": "white_bread",
+    "name": "توست أبيض",
+    "category": "🍞 المخبوزات"
+  },
+  {
+    "key": "zucchini",
+    "name": "كوسا",
+    "category": "🥬 الفاكهة والخضار"
+  }
+]
