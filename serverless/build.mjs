@@ -1,7 +1,7 @@
 import {mkdir,cp,readFile,writeFile} from 'node:fs/promises';
 import {build} from 'esbuild';
 await mkdir('dist',{recursive:true});
-for(const f of ['index.html','style.css','catalog.json','manifest.webmanifest']) await cp('public/'+f,'dist/'+f);
+for(const f of ['index.html','style.css','catalog.json','manifest.webmanifest','manzil.svg']) await cp('public/'+f,'dist/'+f);
 const config=process.env.MANZIL_FIREBASE_CONFIG;
 if(!config) throw Error('Set MANZIL_FIREBASE_CONFIG to Firebase web configuration JSON');
 const parsed=JSON.parse(config);
