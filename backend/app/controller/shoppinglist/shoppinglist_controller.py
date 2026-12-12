@@ -251,6 +251,11 @@ def getSuggestionsBasedOnLastAddedItems(id, item_count):
             Association.query.filter(
                 Association.antecedent_id == recent.id,
                 Association.consequent_id.notin_(subquery),
+                Association.consequent_id.in_(
+                    db.session.query(Item.id).filter(
+                        Item.household_id == Shoppinglist.find_by_id(id).household_id
+                    )
+                ),
             )
             .order_by(Association.lift.desc())
             .limit(item_count)
@@ -276,7 +281,10 @@ def getSuggestionsBasedOnFrequency(id, item_count):
     # suggestion based on overall frequency
     if item_count > 0:
         suggestions = (
-            Item.query.filter(Item.id.notin_(subquery))
+            Item.query.filter(
+                Item.id.notin_(subquery),
+                Item.household_id == Shoppinglist.find_by_id(id).household_id,
+            )
             .order_by(Item.support.desc(), Item.name)
             .limit(item_count)
             .all()
@@ -398,7 +406,7 @@ def removeShoppinglistItemFunc(
     shoppinglist: Shoppinglist, item_id: int, removed_at: int | None = None
 ) -> ShoppinglistItems | None:
     item = Item.find_by_id(item_id)
-    if not item:
+    if not item or item.household_id != shoppinglist.household_id:
         return None
     con = ShoppinglistItems.find_by_ids(shoppinglist.id, item.id)
     if not con:
@@ -428,6 +436,8 @@ def addRecipeItems(args, id):
             item = Item.find_by_id(recipeItem["id"])
             if item:
                 item.checkAuthorized()
+                if item.household_id != shoppinglist.household_id:
+                    raise InvalidUsage("Item belongs to a different household")
                 description = recipeItem["description"]
                 con = ShoppinglistItems.find_by_ids(shoppinglist.id, item.id)
                 if con:
