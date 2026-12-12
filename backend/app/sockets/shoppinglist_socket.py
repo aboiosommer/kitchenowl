@@ -1,6 +1,6 @@
 from flask_jwt_extended import current_user
 from flask_socketio import emit
-from app.controller.shoppinglist.shoppinglist_controller import removeShoppinglistItem
+from app.controller.shoppinglist.shoppinglist_controller import removeShoppinglistItemFunc
 from app.errors import NotFoundRequest
 
 from app.helpers import socket_jwt_required, validate_socket_args
@@ -52,7 +52,7 @@ def on_remove(args):
         raise NotFoundRequest()
     shoppinglist.checkAuthorized()
 
-    con = removeShoppinglistItem(shoppinglist, args["item_id"])
+    con = removeShoppinglistItemFunc(shoppinglist, args["item_id"])
     if con:
         emit(
             "shoppinglist_item:remove",
