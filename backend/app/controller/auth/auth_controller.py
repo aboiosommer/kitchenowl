@@ -17,6 +17,7 @@ from .schemas import Login, Signup, CreateLongLivedToken, GetOIDCLoginUrl, Login
 from app.config import (
     EMAIL_MANDATORY,
     MANZIL_PRIVATE_MODE,
+    MANZIL_ALLOWED_SUBJECTS,
     FRONT_URL,
     jwt,
     OPEN_REGISTRATION,
@@ -622,6 +623,8 @@ if FRONT_URL and len(oidc_clients) > 0:
         oidc_request.delete()
 
         # find user or create one
+        if MANZIL_PRIVATE_MODE and (provider != "custom" or userinfo.get("sub") not in MANZIL_ALLOWED_SUBJECTS):
+            raise UnauthorizedRequest(message="Identity not approved for private household")
         oidcLink = OIDCLink.find_by_ids(userinfo["sub"], provider)
         if current_user:
             if oidcLink and oidcLink.user_id != current_user.id:
@@ -704,7 +707,7 @@ if FRONT_URL and len(oidc_clients) > 0:
                     else False
                 ),
             ).save()
-            if "picture" in userinfo:
+            if "picture" in userinfo and not MANZIL_PRIVATE_MODE:
                 newUser.photo = file_has_access_or_download(
                     userinfo["picture"],
                     user=newUser,
