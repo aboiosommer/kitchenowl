@@ -12,6 +12,10 @@
       "category": "drinks",
       "icon": "wine_bottle"
     },
+    "apérol": {
+      "category": "drinks",
+      "icon": "wine_bottle"
+    },
     "apple": {
       "category": "fruits_vegetables",
       "icon": "apple"
@@ -27,10 +31,6 @@
     "apricots": {
       "category": "fruits_vegetables",
       "icon": "apricot"
-    },
-    "apérol": {
-      "category": "drinks",
-      "icon": "wine_bottle"
     },
     "arugula": {
       "category": "fruits_vegetables",
@@ -117,7 +117,7 @@
       "icon": "grains_of_rice"
     },
     "bathroom_cleaner": {
-      "category": "hygiene",
+      "category": "manzil_cleaning",
       "icon": "spray"
     },
     "batteries": {
@@ -132,7 +132,7 @@
       "icon": "peas"
     },
     "beef": {
-      "category": "refrigerated",
+      "category": "manzil_meat",
       "icon": "beef"
     },
     "beef_broth": {
@@ -166,6 +166,10 @@
     "bodywash": {
       "category": "hygiene",
       "icon": "shampoo"
+    },
+    "börek_cheese": {
+      "category": "dairy",
+      "icon": "cheese"
     },
     "bread": {
       "category": "bread",
@@ -221,10 +225,6 @@
     "button_cells": {
       "icon": "car_battery"
     },
-    "börek_cheese": {
-      "category": "dairy",
-      "icon": "cheese"
-    },
     "caesar_dressing": {
       "icon": "dressing"
     },
@@ -255,7 +255,8 @@
       "icon": "can_soup"
     },
     "canned_tomato": {
-      "icon": "can_soup"
+      "icon": "can_soup",
+      "category": "canned"
     },
     "canned_tuna": {
       "icon": "fish_food"
@@ -265,7 +266,7 @@
       "icon": "pasta"
     },
     "canola_oil": {
-      "category": "fruits_vegetables",
+      "category": "canned",
       "icon": "plastic_bottle"
     },
     "capers": {},
@@ -323,12 +324,22 @@
     "chia_seeds": {
       "icon": "chia_seeds"
     },
-    "chicken": {},
-    "chicken_breast": {},
+    "chicken": {
+      "category": "manzil_meat"
+    },
+    "chicken_breast": {
+      "category": "manzil_meat"
+    },
     "chicken_broth": {},
-    "chicken_nuggets": {},
-    "chicken_thighs": {},
-    "chicken_wings": {},
+    "chicken_nuggets": {
+      "category": "freezer"
+    },
+    "chicken_thighs": {
+      "category": "manzil_meat"
+    },
+    "chicken_wings": {
+      "category": "manzil_meat"
+    },
     "chickpeas": {
       "category": "canned",
       "icon": "peas"
@@ -450,7 +461,9 @@
       "icon": "cookies"
     },
     "cooking_cream": {},
-    "cooking_oil": {},
+    "cooking_oil": {
+      "category": "canned"
+    },
     "coriander": {
       "category": "fruits_vegetables",
       "icon": "natural_food"
@@ -559,7 +572,7 @@
       "icon": "deodorant_stick"
     },
     "detergent": {
-      "category": "hygiene",
+      "category": "manzil_cleaning",
       "icon": "soap_bubble"
     },
     "detergent_sheets": {},
@@ -568,7 +581,9 @@
       "category": "freezer",
       "icon": "basil"
     },
-    "dish_soap": {},
+    "dish_soap": {
+      "category": "manzil_cleaning"
+    },
     "dishwasher_salt": {
       "category": "hygiene",
       "icon": "appliances"
@@ -1008,7 +1023,7 @@
       "icon": "can_soup"
     },
     "lentils": {
-      "category": "canned",
+      "category": "grain",
       "icon": "lentil"
     },
     "lettuce": {
@@ -1062,6 +1077,141 @@
     "mango": {
       "category": "fruits_vegetables",
       "icon": "plum"
+    },
+    "manzil_arabic_coffee": {
+      "category": "drinks"
+    },
+    "manzil_baby_formula": {
+      "category": "manzil_baby"
+    },
+    "manzil_baby_wipes": {
+      "category": "manzil_baby"
+    },
+    "manzil_biscuits": {
+      "category": "snacks"
+    },
+    "manzil_bulgur": {
+      "category": "grain"
+    },
+    "manzil_cardamom": {
+      "category": "canned"
+    },
+    "manzil_chickpeas": {
+      "category": "canned"
+    },
+    "manzil_coriander": {
+      "category": "fruits_vegetables"
+    },
+    "manzil_deodorant": {
+      "category": "hygiene"
+    },
+    "manzil_diapers": {
+      "category": "manzil_baby"
+    },
+    "manzil_floor_cleaner": {
+      "category": "manzil_cleaning"
+    },
+    "manzil_flour": {
+      "category": "grain"
+    },
+    "manzil_foul": {
+      "category": "canned"
+    },
+    "manzil_frozen_vegetables": {
+      "category": "freezer"
+    },
+    "manzil_garbage_bags": {
+      "category": "manzil_cleaning"
+    },
+    "manzil_halloumi": {
+      "category": "dairy"
+    },
+    "manzil_hamour": {
+      "category": "manzil_seafood"
+    },
+    "manzil_juice": {
+      "category": "drinks"
+    },
+    "manzil_laban": {
+      "category": "dairy"
+    },
+    "manzil_labneh": {
+      "category": "dairy"
+    },
+    "manzil_lamb": {
+      "category": "manzil_meat"
+    },
+    "manzil_laundry_softener": {
+      "category": "manzil_cleaning"
+    },
+    "manzil_machboos_spices": {
+      "category": "canned"
+    },
+    "manzil_minced_meat": {
+      "category": "manzil_meat"
+    },
+    "manzil_moutabal": {
+      "category": "refrigerated"
+    },
+    "manzil_nuts": {
+      "category": "snacks"
+    },
+    "manzil_oats": {
+      "category": "grain"
+    },
+    "manzil_okra": {
+      "category": "fruits_vegetables"
+    },
+    "manzil_pasta": {
+      "category": "grain"
+    },
+    "manzil_saffron": {
+      "category": "canned"
+    },
+    "manzil_salmon": {
+      "category": "manzil_seafood"
+    },
+    "manzil_salt": {
+      "category": "canned"
+    },
+    "manzil_samoon": {
+      "category": "bread"
+    },
+    "manzil_shampoo": {
+      "category": "hygiene"
+    },
+    "manzil_sponge": {
+      "category": "manzil_cleaning"
+    },
+    "manzil_sugar": {
+      "category": "canned"
+    },
+    "manzil_tea": {
+      "category": "drinks"
+    },
+    "manzil_tissues": {
+      "category": "hygiene"
+    },
+    "manzil_toothpaste": {
+      "category": "hygiene"
+    },
+    "manzil_tortilla": {
+      "category": "bread"
+    },
+    "manzil_tuna": {
+      "category": "canned"
+    },
+    "manzil_white_cheese": {
+      "category": "dairy"
+    },
+    "manzil_yogurt": {
+      "category": "dairy"
+    },
+    "manzil_zaatar": {
+      "category": "canned"
+    },
+    "manzil_zubaidi": {
+      "category": "manzil_seafood"
     },
     "maple_syrup": {
       "category": "canned",
@@ -1223,7 +1373,7 @@
       "icon": "plastic_bottle"
     },
     "olive_oil": {
-      "category": "bread",
+      "category": "canned",
       "icon": "olive"
     },
     "olives": {
@@ -1239,6 +1389,9 @@
       "icon": "onion"
     },
     "onion_rings": {},
+    "orange": {
+      "category": "fruits_vegetables"
+    },
     "orange_juice": {
       "category": "drinks",
       "icon": "orange"
@@ -1422,7 +1575,9 @@
       "icon": "mushroom"
     },
     "porridge": {},
-    "potato_chips": {},
+    "potato_chips": {
+      "category": "snacks"
+    },
     "potato_croquettes": {},
     "potato_dumpling_dough": {
       "category": "snacks",
@@ -1524,7 +1679,7 @@
       "icon": "mayonnaise"
     },
     "red_lentils": {
-      "category": "canned",
+      "category": "grain",
       "icon": "grains_of_rice"
     },
     "red_onions": {
@@ -1724,7 +1879,9 @@
       "category": "dairy",
       "icon": "cheese"
     },
-    "shrimp": {},
+    "shrimp": {
+      "category": "manzil_seafood"
+    },
     "shrimp_chips": {},
     "skim_milk": {},
     "skyr": {
@@ -2090,7 +2247,8 @@
     },
     "white_beans": {},
     "white_bread": {
-      "icon": "bread_loaf"
+      "icon": "bread_loaf",
+      "category": "bread"
     },
     "white_chocolate": {
       "icon": "chocolate_bar"
