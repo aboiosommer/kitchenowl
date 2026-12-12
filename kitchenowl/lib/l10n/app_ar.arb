@@ -28,6 +28,19 @@
       }
     }
   },
+  "@addRecipeToPlanner": {
+    "placeholders": {
+      "number": {
+        "example": "2",
+        "type": "int"
+      }
+    }
+  },
+  "@addRecipeToPlannerShort": {
+    "description": "A shorter title/button text used wherever the space is limited. Excludes the number of yields."
+  },
+  "@addShoppingList": {},
+  "@addTag": {},
   "@addedBy": {
     "placeholders": {
       "name": {
@@ -37,22 +50,49 @@
     }
   },
   "@address": {},
+  "@admin": {},
+  "@analysingWebsite": {},
+  "@appDescription": {},
   "@appTitle": {
     "description": "The title of the app"
   },
+  "@automaticIngredientDetection": {},
   "@back": {},
+  "@balances": {},
+  "@budget": {},
+  "@budgetSet": {},
   "@camera": {},
   "@cancel": {},
+  "@cards": {},
   "@categories": {},
   "@categoriesMerge": {},
   "@category": {},
   "@categoryDelete": {},
+  "@categoryDeleteConfirmation": {
+    "placeholders": {
+      "category": {
+        "example": "Frozen",
+        "type": "String"
+      }
+    }
+  },
   "@categoryEdit": {},
+  "@categoryExpenseDeleteConfirmation": {
+    "placeholders": {
+      "category": {
+        "example": "Frozen",
+        "type": "String"
+      }
+    }
+  },
   "@changeIcon": {},
+  "@clear": {},
   "@colorSelect": {},
+  "@compact": {},
   "@confirm": {},
   "@cookingTime": {},
   "@copied": {},
+  "@currency": {},
   "@daily": {},
   "@dangerZone": {},
   "@darkmode": {},
@@ -61,7 +101,12 @@
   "@defaultWord": {},
   "@delete": {},
   "@description": {},
+  "@detectingIngredients": {},
+  "@detectingIngredientsAi": {},
+  "@discover": {},
   "@done": {},
+  "@dynamicAccentColor": {},
+  "@edit": {},
   "@email": {},
   "@emailInvalid": {},
   "@emailNotVerified": {},
@@ -70,12 +115,31 @@
   "@emailUpdate": {},
   "@emailUsed": {},
   "@error": {},
+  "@excludeFromStatistics": {},
+  "@expense": {},
+  "@expenseAdd": {},
   "@expenseAmount": {},
+  "@expenseCategories": {},
+  "@expenseEdit": {},
+  "@expenseEmpty": {},
+  "@expenseFactor": {},
+  "@expenseOverviewComparedToPreviousMonth": {},
+  "@expenseOverviewExpenses": {},
+  "@expenseOverviewTotalTitle": {
+    "placeholders": {
+      "month": {
+        "example": "January",
+        "type": "String"
+      }
+    }
+  },
   "@expensePaidBy": {},
   "@expensePaidFor": {},
   "@expenseReceivedBy": {},
   "@expenseReceivedFor": {},
+  "@export": {},
   "@features": {},
+  "@fetchingWebsite": {},
   "@fieldCannotBeEmpty": {
     "placeholders": {
       "field": {
@@ -84,11 +148,30 @@
       }
     }
   },
+  "@forceOfflineMode": {},
+  "@gallery": {},
   "@general": {},
   "@go": {},
+  "@grid": {},
   "@helpTranslate": {},
+  "@hi": {
+    "placeholders": {
+      "name": {
+        "example": "Tom",
+        "type": "String"
+      }
+    }
+  },
   "@household": {},
   "@householdDelete": {},
+  "@householdDeleteConfirmation": {
+    "placeholders": {
+      "household": {
+        "example": "Home",
+        "type": "String"
+      }
+    }
+  },
   "@householdEmpty": {},
   "@householdLeave": {},
   "@householdLeaveConfirmation": {
@@ -104,23 +187,126 @@
   "@households": {},
   "@icon": {},
   "@imageSelect": {},
+  "@import": {},
+  "@importStartedHint": {},
+  "@income": {},
   "@ingredients": {},
   "@ingredientsOptional": {},
   "@itemDelete": {},
+  "@itemDeleteConfirmation": {
+    "placeholders": {
+      "item": {
+        "example": "Cake",
+        "type": "String"
+      }
+    }
+  },
+  "@itemRemoveInteraction": {},
   "@itemSize": {},
   "@items": {},
   "@itemsAdd": {},
   "@itemsMerge": {},
+  "@itemsMergeConfirmation": {
+    "placeholders": {
+      "item": {
+        "example": "Cake",
+        "type": "String"
+      },
+      "other": {
+        "example": "Cake",
+        "type": "String"
+      }
+    }
+  },
   "@itemsOptional": {},
+  "@itemsRecent": {},
   "@language": {},
   "@languageSelect": {},
+  "@larger": {},
   "@lastUsed": {},
+  "@latitude": {},
   "@link": {
     "description": "As in link social account (e.g. Google)"
   },
+  "@linkNoun": {
+    "description": "The noun, as in share using a link (URL)"
+  },
+  "@linkRecipeDescription": {},
   "@list": {},
+  "@lltCreate": {},
+  "@lltDelete": {},
+  "@lltDeleteConfirmation": {
+    "placeholders": {
+      "token": {
+        "example": "HomeAssistant",
+        "type": "String"
+      }
+    }
+  },
+  "@lltNotShownAgain": {},
+  "@lltWarningContent": {},
+  "@lltWarningTitle": {},
+  "@llts": {},
+  "@locationArrivalNotificationsForList": {},
+  "@locationAutoSwitch": {},
+  "@locationBackgroundPermissionHint": {},
+  "@locationBasedShoppingLists": {},
+  "@locationBasedShoppingListsDescription": {},
+  "@locationConfirmSwitch": {},
+  "@locationIgnoreEmptyLists": {},
+  "@locationNotificationBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationBodyEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotificationChannel": {},
+  "@locationNotificationTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationNotifyOnArrival": {},
+  "@locationNotifyOncePerVisit": {},
+  "@locationOnlyThisDevice": {},
+  "@locationShowOnMap": {},
+  "@locationSwitchConfirmContent": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationSwitchConfirmTitle": {},
+  "@locationSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@locationUnavailable": {},
+  "@locationUseCurrent": {},
+  "@locationUseStoreLocations": {},
   "@login": {},
   "@loginTo": {},
+  "@loginToAddToShoppingList": {},
   "@logout": {},
   "@logoutName": {
     "placeholders": {
@@ -131,21 +317,41 @@
     }
   },
   "@longPressToReorder": {},
+  "@longerThanExpected": {},
+  "@longitude": {},
+  "@markAsPaid": {},
+  "@mealPlanner": {},
   "@member": {},
   "@memberAdd": {},
   "@memberRemove": {},
   "@members": {},
   "@merge": {},
+  "@minutesAbbrev": {},
   "@moneyTransfer": {},
   "@monthly": {},
   "@more": {},
   "@name": {},
   "@next": {},
+  "@noTags": {},
+  "@none": {},
   "@now": {},
+  "@offlineMessage": {},
   "@okay": {},
+  "@onboardingLoading": {},
+  "@onboardingSettingsTitle": {
+    "placeholders": {
+      "name": {
+        "example": "Tom",
+        "type": "String"
+      }
+    }
+  },
   "@onboardingTitle": {},
+  "@openUrl": {},
   "@optional": {},
   "@or": {},
+  "@ordering": {},
+  "@other": {},
   "@overview": {},
   "@owesAB": {
     "placeholders": {
@@ -160,13 +366,19 @@
     }
   },
   "@pageNotFound": {},
+  "@parent": {},
+  "@parentRights": {},
   "@password": {},
   "@passwordFieldTooShort": {},
   "@passwordForgot": {},
   "@passwordRepeat": {},
   "@passwordRepeatNoMatch": {},
+  "@passwordReset": {},
   "@passwordSave": {},
   "@personal": {},
+  "@planner": {},
+  "@plannerEmpty": {},
+  "@plannerTitle": {},
   "@preparationTime": {},
   "@privacyPolicy": {},
   "@privacyPolicyAgree": {
@@ -181,6 +393,10 @@
   "@privateRecipeDescription": {},
   "@profile": {},
   "@public": {},
+  "@publicRecipeDescription": {},
+  "@radius": {},
+  "@reason": {},
+  "@recentItemsCategorize": {},
   "@recipeAdd": {},
   "@recipeAddToHousehold": {
     "placeholders": {
@@ -203,13 +419,74 @@
   "@recipeEdit": {},
   "@recipeEmpty": {},
   "@recipeEmptySearch": {},
+  "@recipeGenerate": {},
+  "@recipeGenerateFollowUpAnother": {},
+  "@recipeGenerateFollowUpDetailed": {},
+  "@recipeGenerateFollowUpVegetarian": {},
+  "@recipeGenerateHint": {},
+  "@recipeGenerateQuestion": {},
+  "@recipeGenerateSuggestionFewIngredients": {},
+  "@recipeGenerateSuggestionFridge": {},
+  "@recipeGenerateSuggestionMealPrep": {},
+  "@recipeGenerateSuggestionQuick": {},
+  "@recipeGenerateSuggestions": {},
+  "@recipeGenerateTokens": {
+    "placeholders": {
+      "count": {
+        "example": "1250",
+        "type": "int"
+      }
+    }
+  },
+  "@recipeGoToInHousehold": {
+    "placeholders": {
+      "householdName": {
+        "example": "Home",
+        "type": "String"
+      }
+    }
+  },
   "@recipeImageSelect": {},
   "@recipeNew": {},
   "@recipeSource": {},
   "@recipes": {},
+  "@recipesCurated": {},
+  "@recipesDiscover": {},
+  "@recipesNewestCommunity": {},
+  "@recipesOverwrite": {},
+  "@recipesOverwriteDescription": {},
+  "@recipesPopular": {},
+  "@recipesRecent": {},
+  "@recipesSuggested": {},
+  "@redo": {},
+  "@refresh": {},
+  "@rememberLastShoppingList": {},
+  "@remove": {},
+  "@rename": {},
+  "@reportIssue": {},
+  "@reportRecipe": {},
+  "@reportUser": {},
+  "@reset": {},
   "@save": {},
+  "@scrapingUsingAi": {},
+  "@search": {},
+  "@searchHint": {},
+  "@send": {},
+  "@server": {},
+  "@serverChange": {},
+  "@sessions": {},
+  "@set": {},
+  "@settings": {},
+  "@setupTitle": {},
   "@share": {},
   "@shoppingList": {},
+  "@shoppingListContainsEntries": {
+    "placeholders": {
+      "entriesCount": {
+        "type": "num"
+      }
+    }
+  },
   "@shoppingListDelete": {},
   "@shoppingListDeleteConfirmation": {
     "placeholders": {
@@ -220,6 +497,21 @@
     }
   },
   "@shoppingListEdit": {},
+  "@shoppingListEmpty": {},
+  "@shoppingListKeepAwake": {},
+  "@shoppingListLocationAdd": {},
+  "@shoppingListLocationEdit": {},
+  "@shoppingListLocationNameHint": {},
+  "@shoppingListLocations": {},
+  "@shoppingListLocationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "@shoppingListLocationsEmpty": {},
+  "@shoppingListStyle": {},
   "@shoppingLists": {},
   "@signInWith": {
     "placeholders": {
@@ -230,17 +522,69 @@
     }
   },
   "@signup": {},
+  "@skip": {},
+  "@smaller": {},
+  "@sortingAlgorithmic": {},
   "@sortingAlphabetical": {},
   "@start": {},
   "@supportDevelopment": {},
+  "@swipeToDelete": {},
+  "@swipeToDeleteAndLongPressToReorder": {},
+  "@swipeToRemove": {},
+  "@tagDelete": {},
+  "@tagDeleteConfirmation": {
+    "placeholders": {
+      "tag": {
+        "example": "Lunch",
+        "type": "String"
+      }
+    }
+  },
+  "@tagEdit": {},
+  "@tags": {},
+  "@tagsPopular": {},
+  "@tap": {},
+  "@terms": {},
   "@themeDark": {},
   "@themeLight": {},
+  "@themeMode": {},
+  "@themeSystem": {},
+  "@today": {},
+  "@tomorrow": {},
   "@total": {},
   "@totalTime": {},
+  "@tutorialItemDescription1": {},
+  "@tutorialItemDescription2": {},
+  "@tutorialRecipeDescription": {},
+  "@tutorialRecipeMore": {
+    "placeholders": {
+      "url": {
+        "example": "https://...",
+        "type": "String"
+      }
+    }
+  },
   "@uncategorized": {},
   "@underConstruction": {},
+  "@undo": {},
+  "@unlink": {
+    "description": "As in remove link to social account (e.g. Google)"
+  },
+  "@unlinkConfirm": {
+    "placeholders": {
+      "provider": {
+        "example": "OIDC",
+        "type": "String"
+      }
+    }
+  },
+  "@unlinkLastLoginMethod": {},
+  "@unreachableMessage": {},
   "@unsavedChangesBody": {},
   "@unsavedChangesTitle": {},
+  "@unsupportedBackendMessage": {},
+  "@unsupportedFrontendMessage": {},
+  "@unsupportedScrapeMessage": {},
   "@usedIn": {},
   "@user": {},
   "@userAdd": {},
@@ -253,135 +597,250 @@
       }
     }
   },
+  "@userNotSignedIn": {},
   "@userSearchHint": {},
   "@username": {},
   "@usernameInvalid": {},
   "@usernameUnavailable": {},
   "@users": {},
+  "@website": {},
   "@weekly": {},
   "@welcomeBack": {},
   "@writeMarkdownHere": {},
+  "@wrongUsernameOrPassword": {},
   "@yearly": {},
   "@yes": {},
+  "@yesterday": {},
+  "@yields": {},
   "@you": {},
   "about": "حول",
   "accountCreate": "إنشاء حساب",
-  "accountCreateHint": "إسم المستخدم وإسمك هما عامان، لذا إختر شيئا تشعر بالراحة عند مشاركته مع الآخرين.",
-  "accountCreateTitle": "أنشئ حساب كيتشن آول الخاص بك",
+  "accountCreateHint": "اختر اسم مستخدم واسماً مناسبين للمشاركة مع الآخرين.",
+  "accountCreateTitle": "إنشاء حساب منزل",
   "accountDelete": "حذف الحساب",
   "accountDeleteConfirmation": "هل أنت متأكد من حذف حسابك؟",
   "accountLinkedWithOtherUser": "الحساب المرتبط بمستخدم آخر",
   "accountsLinked": "حسابات مرتبطة",
   "add": "إضافة",
-  "addCategory": "إضافة فئة",
+  "addCategory": "إضافة تصنيف",
   "addDescriptionFromSource": "إضافة وصف من المصدر",
-  "addItemTitle": "إضافة عناصر",
+  "addItemTitle": "إضافة غرض",
   "addLanguage": "إضافة لغة",
   "addLanguageConfirm": "هل أنت متأكد من أنك تريد تعيين اللغة إلى '{lang}'؟ لا يمكن التراجع عن هذا الإجراء وسيؤدي إلى إضافة عناصر وفئات إلى منزلك.",
   "addNumberIngredients": "أضف {number} المكونات",
+  "addRecipeToPlanner": "إضافة إلى خطة الوجبات ({number} حصص)",
+  "addRecipeToPlannerShort": "إضافة إلى خطة الوجبات",
+  "addShoppingList": "إضافة قائمة مشتريات",
+  "addTag": "إضافة وسم",
   "addedBy": "أضيفت من قبل {name}",
   "address": "العنوان",
-  "appTitle": "كيتشن آول",
+  "admin": "مسؤول",
+  "analysingWebsite": "جارٍ تحليل الموقع…",
+  "appDescription": "منزل لتنظيم احتياجات البيت والمشتريات المشتركة.",
+  "appTitle": "منزل",
+  "automaticIngredientDetection": "التعرف التلقائي على المكونات",
   "back": "عودة",
+  "balances": "الأرصدة",
+  "budget": "الميزانية",
+  "budgetSet": "تحديد الميزانية",
   "camera": "كاميرا",
   "cancel": "إلغاء",
-  "categories": "فئات",
-  "categoriesMerge": "دمج فئات",
-  "category": "فئة",
-  "categoryDelete": "حذف فئة",
-  "categoryEdit": "تعديل فئة",
+  "cards": "بطاقات",
+  "categories": "التصنيفات",
+  "categoriesMerge": "دمج التصنيفات",
+  "category": "التصنيف",
+  "categoryDelete": "حذف التصنيف",
+  "categoryDeleteConfirmation": "هل تريد حذف {category}؟ ستُزال الفئة من جميع الأغراض.",
+  "categoryEdit": "تعديل التصنيف",
+  "categoryExpenseDeleteConfirmation": "هل تريد حذف {category}؟ ستُزال الفئة من جميع المصروفات.",
   "changeIcon": "تغيير أيقونة",
-  "colorSelect": "إختر لونا",
+  "clear": "مسح",
+  "colorSelect": "اختر اللون",
+  "compact": "مدمج",
   "confirm": "تأكيد",
   "cookingTime": "مدة الطبخ",
   "copied": "تم النسخ",
+  "currency": "العملة",
   "daily": "يومي",
   "dangerZone": "منطقة خطر",
-  "darkmode": "الوضع المظلم",
+  "darkmode": "الوضع الداكن",
   "date": "تاريخ",
   "defaultKey": "المفتاح الافتراضي",
   "defaultWord": "إفتراضي",
   "delete": "حذف",
   "description": "وصف",
+  "detectingIngredients": "جارٍ التعرف على المكونات…",
+  "detectingIngredientsAi": "جارٍ التعرف على المكونات بالذكاء الاصطناعي…",
+  "discover": "استكشاف",
   "done": "تم",
+  "dynamicAccentColor": "لون تمييز ديناميكي",
+  "edit": "تعديل",
   "email": "البريد الإلكتروني",
   "emailInvalid": "بريد إلكتروني غير صالح",
   "emailNotVerified": "لم يتم التحقق",
   "emailResendVerification": "إعادة إرسال رسالة التحقق",
   "emailSuccessfullyVerified": "تم التحقق من البريد الإلكتروني بنجاح!",
   "emailUpdate": "تحديث البريد الإلكتروني",
-  "emailUsed": "البريد الإليكروني مرتبط بحساب مسبقا",
+  "emailUsed": "البريد الإلكتروني مرتبط بحساب سابقاً",
   "error": "حدث خطأ",
+  "excludeFromStatistics": "استبعاد من الإحصاءات",
+  "expense": "مصروف",
+  "expenseAdd": "إضافة مصروف",
   "expenseAmount": "القيمة",
+  "expenseCategories": "تصنيفات المصروفات",
+  "expenseEdit": "تعديل المصروف",
+  "expenseEmpty": "لا توجد مصروفات. أضف مصروفاً جديداً.",
+  "expenseFactor": "معامل",
+  "expenseOverviewComparedToPreviousMonth": "مقارنة بالأشهر السابقة",
+  "expenseOverviewExpenses": "المصروفات",
+  "expenseOverviewTotalTitle": "إجمالي {month}:",
   "expensePaidBy": "دفع بواسطة",
   "expensePaidFor": "دفع لأجل",
   "expenseReceivedBy": "إستلم بواسطة",
   "expenseReceivedFor": "إستلم من أجل",
+  "export": "تصدير",
   "features": "الميزات",
-  "fieldCannotBeEmpty": "{field} لا يمن أن يكون فارغا.",
+  "fetchingWebsite": "جارٍ جلب الموقع…",
+  "fieldCannotBeEmpty": "لا يمكن ترك {field} فارغاً.",
+  "forceOfflineMode": "فرض وضع عدم الاتصال",
+  "gallery": "معرض الصور",
   "general": "عام",
   "go": "إذهب",
+  "grid": "شبكة",
   "helpTranslate": "ساعد في الترجمة",
-  "household": "أسرة",
-  "householdDelete": "حذف أسرة",
-  "householdEmpty": "لا يوجد أسر، قم بإنشاء واحدة!",
-  "householdLeave": "مغادرة أسرة",
+  "hi": "مرحباً {name}!",
+  "hidePastPlans": "إخفاء الخطط السابقة",
+  "household": "المنزل",
+  "householdDelete": "حذف المنزل",
+  "householdDeleteConfirmation": "هل تريد حذف {household}؟ سيؤدي ذلك إلى حذف الأغراض والوصفات والمصروفات المرتبطة به.",
+  "householdEmpty": "لا توجد منازل. أنشئ منزلاً جديداً.",
+  "householdLeave": "مغادرة المنزل",
   "householdLeaveConfirmation": "هل أنت متأكد من مغادرة {household}؟",
-  "householdNew": "أسرة جديدة",
-  "householdSwitch": "تبديل أسرة",
-  "households": "الأسر",
+  "householdNew": "منزل جديد",
+  "householdSwitch": "تبديل المنزل",
+  "households": "المنازل",
   "icon": "أيقونة",
-  "imageSelect": "إختر صورة",
+  "imageSelect": "اختر صورة",
+  "import": "استيراد",
+  "importStartedHint": "بدأ الاستيراد، وقد يستغرق بضع دقائق.",
+  "income": "الدخل",
   "ingredients": "المكونات",
   "ingredientsOptional": "المكونات الإختيارية",
-  "itemDelete": "حذف عنصر",
+  "itemDelete": "حذف غرض",
+  "itemDeleteConfirmation": "هل تريد حذف {item}؟ سيُزال الغرض من الوصفات التي تحتوي عليه.",
+  "itemRemoveInteraction": "طريقة إزالة الغرض",
   "itemSize": "حجم العنصر",
-  "items": "العناصر",
-  "itemsAdd": "إضافة عناصر",
-  "itemsMerge": "دمج عناصر",
-  "itemsOptional": "عناصر إختيارية",
+  "items": "الأغراض",
+  "itemsAdd": "إضافة أغراض",
+  "itemsMerge": "دمج الأغراض",
+  "itemsMergeConfirmation": "هل تريد دمج {item} و{other}؟ لا يمكن التراجع.",
+  "itemsOptional": "أغراض اختيارية",
+  "itemsRecent": "الأغراض الأخيرة",
   "language": "اللغة",
-  "languageSelect": "إختر لغة",
-  "lastUsed": "آخر إستخدام",
+  "languageSelect": "اختر اللغة",
+  "larger": "أكبر",
+  "lastUsed": "آخر استخدام",
+  "latitude": "خط العرض",
   "link": "أربط",
+  "linkNoun": "رابط",
+  "linkRecipeDescription": "يمكن لأي شخص لديه رابط الوصفة الاطلاع عليها.",
   "list": "قائمة",
+  "lltCreate": "إنشاء رمز وصول طويل الأمد",
+  "lltDelete": "حذف رمز الوصول طويل الأمد",
+  "lltDeleteConfirmation": "هل تريد حذف رمز الوصول '{token}'؟ لا يمكن التراجع.",
+  "lltNotShownAgain": "احفظ الرمز، فلن تتمكن من رؤيته مجدداً.",
+  "lltWarningContent": "هل تريد إنشاء رمز وصول طويل الأمد؟ قد يشكل ذلك خطراً أمنياً، فالرمز لا تنتهي صلاحيته ويمنح وصولاً كاملاً إلى حسابك.",
+  "lltWarningTitle": "تنبيه أمني",
+  "llts": "رموز الوصول طويلة الأمد",
+  "locationArrivalNotificationsForList": "إشعارات الوصول لهذه القائمة",
+  "locationAutoSwitch": "تبديل قائمة المشتريات تلقائياً",
+  "locationAutoSwitchShort": "تبديل تلقائي",
+  "locationBackgroundPermissionHint": "لتلقي الإشعارات أثناء إغلاق منزل، اسمح بالوصول إلى الموقع طوال الوقت.",
+  "locationBasedShoppingLists": "قوائم مشتريات حسب الموقع",
+  "locationBasedShoppingListsDescription": "استخدام المواقع المرتبطة بالقوائم عند الوصول إلى المتجر",
+  "locationConfirmSwitch": "التأكيد قبل التبديل",
+  "locationIgnoreEmptyLists": "تجاهل القوائم الفارغة",
+  "locationListsHint": "اضغط على قائمة لإدارة مواقعها.",
+  "locationListsHintNoAdmin": "يمكن لمسؤولي المنزل إدارة المواقع.",
+  "locationListsMuteHint": "استخدم المفتاح لكتم إشعارات الوصول لهذه القائمة على الجهاز.",
+  "locationNotificationBody": "{count, plural, =1{لديك غرض واحد في قائمة {name}} other{عدد الأغراض في قائمة {name}: {count}}}",
+  "locationNotificationBodyEmpty": "قائمة {name} فارغة",
+  "locationNotificationChannel": "تذكيرات المشتريات",
+  "locationNotificationTitle": "وصلت إلى {location}",
+  "locationNotifications": "الإشعارات",
+  "locationNotifyOnArrival": "الإشعار عند الوصول",
+  "locationNotifyOncePerVisit": "إشعار واحد لكل زيارة",
+  "locationOff": "متوقف",
+  "locationOn": "مفعّل",
+  "locationOnlyThisDevice": "ينطبق على هذا الجهاز فقط",
+  "locationShowOnMap": "عرض على الخريطة",
+  "locationSwitchConfirmContent": "أنت بالقرب من {location}. هل تريد الانتقال إلى قائمة {name}؟",
+  "locationSwitchConfirmTitle": "تبديل قائمة المشتريات؟",
+  "locationSwitched": "تم الانتقال إلى {name} بناءً على موقعك",
+  "locationUnavailable": "تعذر تحديد موقعك. تحقق من إذن الوصول إلى الموقع.",
+  "locationUseCurrent": "استخدام الموقع الحالي",
+  "locationUseStoreLocations": "استخدام مواقع المتاجر",
   "login": "تسجيل الدخول",
   "loginTo": "تسجيل الدخول إلى",
+  "loginToAddToShoppingList": "سجّل الدخول لإضافة الوصفة إلى قائمة المشتريات",
   "logout": "تسجيل الخروج",
   "logoutName": "تسجيل خروج {name}",
-  "longPressToReorder": "إضغط مطولا لإعادة الترتيب",
+  "longPressToReorder": "اضغط مطولاً لإعادة الترتيب",
+  "longerThanExpected": "يستغرق هذا وقتاً أطول من المتوقع",
+  "longitude": "خط الطول",
+  "markAsPaid": "تحديد كمدفوع",
+  "mealPlanner": "مخطط الوجبات",
   "member": "عضو",
   "memberAdd": "إضافة عضو",
   "memberRemove": "إزالة عضو",
   "members": "الأعضاء",
   "merge": "دمج",
+  "minutesAbbrev": "د",
   "moneyTransfer": "تحويل أموال",
   "monthly": "شهري",
   "more": "المزيد",
-  "name": "الإسم",
+  "name": "الاسم",
   "next": "التالي",
+  "noTags": "لا توجد وسوم",
+  "none": "لا شيء",
   "now": "الآن",
-  "okay": "حسنا",
+  "offlineMessage": "أنت غير متصل بالإنترنت",
+  "okay": "حسناً",
+  "onboardingLoading": "جارٍ استيراد اللغة، يرجى الانتظار.",
+  "onboardingSettingsTitle": "مرحباً {name}، لنضبط الخادم!",
   "onboardingTitle": "لنقم بإنشاء مستخدم",
-  "optional": "إختياري",
+  "openUrl": "فتح الرابط",
+  "optional": "اختياري",
   "or": "أو",
+  "ordering": "الترتيب",
+  "other": "أخرى",
   "overview": "نظرة عامة",
   "owesAB": "{nameA} مدين ل{nameB}",
   "pageNotFound": "لم يتم العثور على الصفحة",
+  "parent": "مسؤول المنزل",
+  "parentRights": "يمكنه تعديل إعدادات المنزل",
   "password": "كلمة المرور",
   "passwordFieldTooShort": "كلمة المرور قصيرة جدا",
   "passwordForgot": "نسيت كلمة المرور؟",
   "passwordRepeat": "أعد كلمة المرور",
-  "passwordRepeatNoMatch": "كلمات المرور لا تتطابق",
+  "passwordRepeatNoMatch": "كلمتا المرور غير متطابقتين",
+  "passwordReset": "إعادة تعيين كلمة المرور",
   "passwordSave": "تحديث كلمة المرور",
   "personal": "شخصي",
+  "planner": "التخطيط",
+  "plannerEmpty": "لا توجد وجبات مخططة. اختر إحدى وصفاتك.",
+  "plannerTitle": "وجباتك المخططة",
   "preparationTime": "وقت التحضير",
-  "privacyPolicy": "وثيقة الخصوصية",
-  "privacyPolicyAgree": "لدى القيام بإنشاء حسابك فأن توافق على {privacyPolicy} الخاصة بنا",
-  "private": "خصوصي",
+  "privacyPolicy": "سياسة الخصوصية",
+  "privacyPolicyAgree": "بإنشاء حسابك، فإنك توافق على {privacyPolicy} الخاصة بنا.",
+  "private": "خاص",
   "privateRecipeDescription": "أعضاء الأسرة فقط من يتمكن من رؤية الوصفة.",
   "profile": "الملف الشخصي",
   "public": "علني",
+  "publicRecipeDescription": "الوصفة عامة وقد تُقترح على الآخرين.",
+  "radius": "نصف القطر",
+  "reason": "السبب",
+  "recentItemsCategorize": "تصنيف الأغراض الأخيرة",
   "recipeAdd": "إضافة وصفة",
   "recipeAddToHousehold": "إضافة إلى {householdName}",
   "recipeAddUrl": "إضافة وصفة من الرابط",
@@ -390,44 +849,129 @@
   "recipeEdit": "تحرير وصفة",
   "recipeEmpty": "لا يوجد وصفات، إبدأ بإضافة واحدة!",
   "recipeEmptySearch": "لم يتم العثور على وصفات :(",
+  "recipeGenerate": "إنشاء وصفة بالذكاء الاصطناعي",
+  "recipeGenerateFollowUpAnother": "اقترح وصفة مختلفة",
+  "recipeGenerateFollowUpDetailed": "اشرح الخطوات بمزيد من التفصيل",
+  "recipeGenerateFollowUpVegetarian": "اجعلها نباتية",
+  "recipeGenerateHint": "صف طبقاً أو اذكر المكونات المتوفرة…",
+  "recipeGenerateQuestion": "ماذا ترغب في طهيه اليوم؟",
+  "recipeGenerateSuggestionFewIngredients": "اقترح طبقاً متوسطياً رئيسياً بخمسة مكونات كحد أقصى، دون احتساب الأساسيات كالملح والفلفل والزيت والمرق.",
+  "recipeGenerateSuggestionFridge": "لدي بطاطا وطماطم وجبن ولبن وبيض فقط. ماذا يمكنني طهيه؟",
+  "recipeGenerateSuggestionMealPrep": "غداء غني بالبروتين يمكن تحضيره مسبقاً لأسبوع العمل.",
+  "recipeGenerateSuggestionQuick": "عشاء نباتي لشخصين خلال أقل من 30 دقيقة.",
+  "recipeGenerateSuggestions": "اقتراحات",
+  "recipeGenerateTokens": "{count} رمز",
+  "recipeGoToInHousehold": "أُضيفت بالفعل، انتقل إلى الوصفة في {householdName}",
   "recipeImageSelect": "إختر صورة وصفة",
   "recipeNew": "وصفة جديدة",
   "recipeSource": "مصدر الوصفة",
   "recipes": "الوصفات",
+  "recipesCurated": "وصفات مختارة",
+  "recipesDiscover": "استكشاف الوصفات",
+  "recipesNewestCommunity": "أحدث وصفات المجتمع",
+  "recipesOverwrite": "استبدال الوصفات",
+  "recipesOverwriteDescription": "عند التفعيل، تُستبدل الوصفات الموجودة التي تحمل الاسم نفسه",
+  "recipesPopular": "وصفات شائعة",
+  "recipesRecent": "الأخيرة",
+  "recipesSuggested": "مقترحة",
+  "redo": "إعادة",
+  "refresh": "تحديث",
+  "rememberLastShoppingList": "تذكر آخر قائمة مشتريات مستخدمة",
+  "remove": "إزالة",
+  "rename": "إعادة تسمية",
+  "reportIssue": "الإبلاغ عن مشكلة",
+  "reportRecipe": "الإبلاغ عن وصفة",
+  "reportUser": "الإبلاغ عن مستخدم",
+  "reset": "إعادة ضبط",
   "save": "حفظ",
+  "scrapingUsingAi": "جارٍ استخراج الوصفة بالذكاء الاصطناعي…",
+  "search": "بحث",
+  "searchHint": "ابحث عن غرض…",
+  "send": "إرسال",
+  "server": "الخادم",
+  "serverChange": "تبديل الخادم",
+  "sessions": "الجلسات",
+  "set": "تعيين",
+  "settings": "الإعدادات",
+  "setupTitle": "مرحباً بك في منزل!",
   "share": "مشاركة",
-  "shoppingList": "قائمة التسوق",
-  "shoppingListDelete": "حذف قائمة التسوق",
+  "shoppingList": "قائمة المشتريات",
+  "shoppingListContainsEntries": "{entriesCount, plural, =0{قائمة المشتريات فارغة.} =1{تحتوي القائمة على غرض واحد.} other{عدد الأغراض في القائمة: {entriesCount}.}}",
+  "shoppingListDelete": "حذف قائمة المشتريات",
   "shoppingListDeleteConfirmation": "هل أنت متأكد من حذف {shoppingList}؟",
-  "shoppingListEdit": "تحرير قائمة التسوق",
-  "shoppingLists": "قوائم التسوق",
+  "shoppingListEdit": "تعديل قائمة المشتريات",
+  "shoppingListEmpty": "قائمة المشتريات فارغة. أضف غرضاً باستخدام البحث أعلاه.",
+  "shoppingListKeepAwake": "إبقاء الشاشة مضاءة أثناء التسوق",
+  "shoppingListLocationAdd": "إضافة موقع",
+  "shoppingListLocationEdit": "تعديل الموقع",
+  "shoppingListLocationNameHint": "الاسم (مثلاً: الجمعية التعاونية)",
+  "shoppingListLocations": "المواقع",
+  "shoppingListLocationsCount": "{count, plural, =0{لا توجد مواقع} =1{موقع واحد} other{عدد المواقع: {count}}}",
+  "shoppingListLocationsEmpty": "لا توجد مواقع بعد. أضف المتاجر التي تستخدم فيها هذه القائمة.",
+  "shoppingListStyle": "نمط قائمة المشتريات",
+  "shoppingLists": "قوائم المشتريات",
+  "showPastPlans": "عرض جميع الخطط",
   "signInWith": "تسجيل الدخول باستخدام {provider}",
   "signup": "التسجيل",
+  "skip": "تخطي",
+  "smaller": "أصغر",
+  "sortingAlgorithmic": "ترتيب خوارزمي",
   "sortingAlphabetical": "أبجدي",
-  "start": "إبدأ",
+  "start": "ابدأ",
   "supportDevelopment": "إدعم التطوير",
-  "themeDark": "مظلم",
-  "themeLight": "مضيء",
+  "swipeToDelete": "اسحب للحذف",
+  "swipeToDeleteAndLongPressToReorder": "اسحب للحذف واضغط مطولاً لإعادة الترتيب",
+  "swipeToRemove": "اسحب للإزالة",
+  "tagDelete": "حذف الوسم",
+  "tagDeleteConfirmation": "هل تريد حذف {tag}؟ سيُزال من جميع الوصفات التي تحتوي عليه.",
+  "tagEdit": "تعديل الوسم",
+  "tags": "الوسوم",
+  "tagsPopular": "وسوم شائعة",
+  "tap": "اضغط",
+  "terms": "الشروط والأحكام",
+  "themeDark": "داكن",
+  "themeLight": "فاتح",
+  "themeMode": "المظهر",
+  "themeSystem": "حسب النظام",
+  "today": "اليوم",
+  "tomorrow": "غداً",
   "total": "المجموع",
   "totalTime": "مجموع الوقت",
-  "uncategorized": "غير محدد الفئة",
+  "tutorialItemDescription1": "عند البحث عن الأغراض، يمكنك كتابة الكمية في بداية البحث لإضافتها إلى الوصف.",
+  "tutorialItemDescription2": "يمكنك أيضاً استخدام فاصلة للفصل بين اسم الغرض ووصفه.",
+  "tutorialRecipeDescription": "يمكنك استخدام Markdown في الوصفات، مثل العناوين بعلامة المربع، والخطوات المرقمة، والإشارة إلى المكونات بعلامة @ متبوعة باسم المكون.",
+  "tutorialRecipeMore": "لمزيد من المعلومات، راجع [الوثائق]({url}).",
+  "uncategorized": "غير مصنف",
   "underConstruction": "قيد الإنشاء",
+  "undo": "تراجع",
+  "unlink": "إلغاء الربط",
+  "unlinkConfirm": "هل تريد إلغاء ربط حساب {provider}؟ لن تتمكن من تسجيل الدخول باستخدامه.",
+  "unlinkLastLoginMethod": "هذه وسيلة الدخول الوحيدة. عيّن كلمة مرور أو اربط حساباً آخر أولاً.",
+  "unreachableMessage": "تعذر الاتصال بالخادم",
   "unsavedChangesBody": "هل أنت متأكد من أنك تريد العودة؟",
   "unsavedChangesTitle": "لديك تغييرات لم يتم حفظها",
+  "unsupportedBackendMessage": "إصدار الخادم غير مدعوم. يرجى تحديثه.",
+  "unsupportedFrontendMessage": "إصدار التطبيق غير مدعوم. يرجى تحديثه.",
+  "unsupportedScrapeMessage": "هذا الموقع غير مدعوم",
   "usedIn": "مستخدم في",
   "user": "مستخدم",
   "userAdd": "إضافة مستخدم",
   "userDelete": "حذف مستخدم",
-  "userDeleteConfirmation": "هل أنت متأكد من خذف {user}؟",
+  "userDeleteConfirmation": "هل أنت متأكد من حذف {user}؟",
+  "userNotSignedIn": "يجب تسجيل الدخول لربط الحساب",
   "userSearchHint": "أدخل إسماً",
-  "username": "إسم المستخدم",
+  "username": "اسم المستخدم",
   "usernameInvalid": "إسم المستخدم لا يمكن أن يحتوي على '@'",
   "usernameUnavailable": "إسم المستخدم غير متاح",
   "users": "المستخدمون",
+  "website": "الموقع الإلكتروني",
   "weekly": "أسبوعي",
   "welcomeBack": "مرحبًا بعودتك",
   "writeMarkdownHere": "يمكنك استخدام Markdown هنا!",
+  "wrongUsernameOrPassword": "اسم المستخدم أو كلمة المرور غير صحيحة",
   "yearly": "سنوي",
   "yes": "نعم",
+  "yesterday": "أمس",
+  "yields": "عدد الحصص",
   "you": "أنت"
 }
