@@ -172,10 +172,23 @@ class Item(Model, DbModelAuthorizeMixin):
     def create_by_name(
         cls, household_id: int, name: str, default: bool = False
     ) -> Self:
+        from app.config import MANZIL_PRIVATE_MODE
+        from app.models import Category, Household
+        from app.manzil_catalog import suggest_category_key
+
+        category = None
+        if MANZIL_PRIVATE_MODE and not default:
+            household = db.session.get(Household, household_id)
+            if household and household.language == "ar":
+                category_key = suggest_category_key(name)
+                if category_key:
+                    category = Category.find_by_default_key(household_id, category_key)
+
         return cls(
             name=name.strip()[:128],
             default=default,
             household_id=household_id,
+            category=category,
         ).save()
 
     @classmethod
