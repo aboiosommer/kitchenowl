@@ -1,0 +1,10 @@
+{
+  "name": "منزل | MANZIL",
+  "short_name": "منزل",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fafaf7",
+  "theme_color": "#173e37"
+}
