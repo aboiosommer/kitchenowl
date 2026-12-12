@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function member() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/approvedUsers/$(request.auth.uid));
+    }
+    function validItem(d) {
+      return d.keys().hasAll(['name','category','quantity','unit','status','addedBy','updatedAt','completedBy']) &&
+        d.keys().hasOnly(['name','category','quantity','unit','status','addedBy','updatedAt','completedBy']) &&
+        d.name is string && d.name.size() > 0 && d.name.size() <= 128 &&
+        d.category is string && d.category.size() <= 128 &&
+        d.quantity is number && d.quantity > 0 && d.quantity <= 10000 &&
+        d.unit is string && d.unit.size() <= 32 &&
+        d.status in ['pending','completed'] &&
+        d.addedBy is string && d.updatedAt == request.time &&
+        (d.status == 'pending' ? d.completedBy == null : d.completedBy is string);
+    }
+    match /approvedUsers/{uid} {
+      allow read, write: if false;
+    }
+    match /households/home/items/{id} {
+      allow read: if member();
+      allow create: if member() && validItem(request.resource.data) &&
+        request.resource.data.addedBy == request.auth.uid &&
+        request.resource.data.status == 'pending';
+      allow update: if member() && validItem(request.resource.data) &&
+        request.resource.data.addedBy == resource.data.addedBy &&
+        request.resource.data.name == resource.data.name &&
+        request.resource.data.category == resource.data.category &&
+        ((request.resource.data.status == resource.data.status &&
+          request.resource.data.completedBy == resource.data.completedBy &&
+          resource.data.status == 'pending') ||
+         (resource.data.status == 'pending' && request.resource.data.status == 'completed' &&
+          request.resource.data.completedBy == request.auth.uid &&
+          request.resource.data.quantity == resource.data.quantity &&
+          request.resource.data.unit == resource.data.unit) ||
+         (resource.data.status == 'completed' && request.resource.data.status == 'pending' &&
+          request.resource.data.quantity == resource.data.quantity &&
+          request.resource.data.unit == resource.data.unit));
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
