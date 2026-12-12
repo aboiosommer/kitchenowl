@@ -155,8 +155,11 @@ Flask.json_provider_class = KitchenOwlJSONProvider
 app = Flask(__name__)
 
 MANZIL_PRIVATE_MODE = os.getenv("MANZIL_PRIVATE_MODE", "false").lower() == "true"
+MANZIL_ALLOWED_SUBJECTS = frozenset(s.strip() for s in os.getenv("MANZIL_ALLOWED_SUBJECTS", "").split(",") if s.strip())
 jwt_secret = get_secret("JWT_SECRET_KEY", "super-secret")
 if MANZIL_PRIVATE_MODE:
+    if len(MANZIL_ALLOWED_SUBJECTS) != 2:
+        raise RuntimeError("MANZIL requires exactly two approved OIDC subjects")
     validate_private_mode(
         secret=jwt_secret, origin=FRONT_URL, registration=OPEN_REGISTRATION,
         onboarding_disabled=DISABLE_ONBOARDING,
