@@ -22,7 +22,7 @@ RUN apt-get install -y --no-install-recommends \
 RUN apt-get clean
 
 # Clone the flutter repo
-RUN git clone https://github.com/flutter/flutter.git -b stable /usr/local/src/flutter
+RUN git clone https://github.com/flutter/flutter.git --depth 1 -b 3.50.1 /usr/local/src/flutter
 
 # Set flutter path
 ENV PATH="${PATH}:/usr/local/src/flutter/bin"
@@ -30,7 +30,6 @@ ENV PATH="${PATH}:/usr/local/src/flutter/bin"
 # Enable flutter web
 RUN flutter config --enable-web
 RUN flutter config --no-analytics
-RUN flutter upgrade
 
 # Run flutter doctor
 RUN flutter doctor -v
@@ -46,7 +45,7 @@ COPY kitchenowl/fonts /usr/local/src/app/fonts
 WORKDIR /usr/local/src/app
 
 # Get App Dependencies
-RUN flutter packages get
+RUN flutter pub get --enforce-lockfile
 
 # Build the app for the web
 RUN flutter build web --release --wasm --no-web-resources-cdn --web-content-hash
@@ -69,7 +68,7 @@ ENV UV_PROJECT_ENVIRONMENT="/opt/venv"
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv python list --no-managed-python && uv sync --no-dev && find /opt/venv \( -type d -a -name test -o -name tests \) -o \( -type f -a -name '*.pyc' -o -name '*.pyo' \) -exec rm -rf '{}' \+
+RUN uv python list --no-managed-python && uv sync --locked --no-dev && find /opt/venv \( -type d -a -name test -o -name tests \) -o \( -type f -a -name '*.pyc' -o -name '*.pyo' \) -exec rm -rf '{}' \+
 
 RUN python -c "import nltk; nltk.download('averaged_perceptron_tagger_eng', download_dir='/opt/venv/nltk_data')"
 
