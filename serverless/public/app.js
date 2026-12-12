@@ -14,7 +14,7 @@ $('minus').onclick=()=>setQty(quantity-1);$('plus').onclick=()=>setQty(quantity+
 for(const n of [.5,1,2,5,10]){const b=button(String(n),()=>setQty(n));b.type='button';$('presets').append(b);}
 $('cancelQty').onclick=()=>$('quantityDialog').close();
 $('quantityForm').onsubmit=e=>{e.preventDefault();const item=chosen;const unit=$('unit').value;$('quantityDialog').close();if(item)add(item,quantity,unit);};
-function choose(item){chosen=item;$('chosenName').textContent=item.name;setQty(1);$('unit').value='حبة';$('quantityDialog').showModal();}
+function choose(item){chosen=item;$('chosenName').textContent=item.name;const old=rows.find(r=>r.id===item.key);setQty(old?.quantity||1);$('unit').value=old?.unit||'حبة';$('quantityDialog').showModal();}
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b;}
 function tab(id){for(const key of ['shopping','catalog','history'])$(key).hidden=key!==id;}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -56,7 +56,8 @@ async function add(item,quantity,unit){
    return;
   }
   tx.set(target,{name:item.name,category:item.category,quantity,unit,status:'pending',addedBy:current.uid,completedBy:null,updatedAt:serverTimestamp()});
- });notice('تمت الإضافة');}catch{notice('تعذرت الإضافة. تحقق من اتصال الإنترنت.');}finally{busy.delete(item.key);render();}
+ });
+ notice('تمت الإضافة');}catch{notice('تعذرت الإضافة. تحقق من اتصال الإنترنت.');}finally{busy.delete(item.key);render();}
 }
 async function transition(r){
  if(!allowed||!current||busy.has(r.id))return;
