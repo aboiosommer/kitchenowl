@@ -1,0 +1,26 @@
+name: Manzil container verification
+on:
+  push:
+    branches: ['manzil/**']
+    paths:
+      - Dockerfile
+      - backend/**
+      - kitchenowl/**
+      - '.github/workflows/manzil-container.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build local candidate image
+        run: docker build --tag manzil:candidate .
+      - name: Validate bundled application files
+        run: |
+          docker run --rm --entrypoint /bin/sh manzil:candidate -c 'test -f /usr/src/kitchenowl/app/manzil_security.py && test -f /var/www/web/kitchenowl/icons/manzil.svg'
+      - name: Inspect image metadata
+        run: docker image inspect manzil:candidate --format '{{.Id}}'
