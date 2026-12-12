@@ -1,0 +1,33 @@
+name: Manzil security checks
+on:
+  push:
+    branches: ['manzil/**']
+  pull_request:
+    branches: ['manzil/**']
+permissions:
+  contents: read
+jobs:
+  configuration-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test private mode
+        run: python3 -m unittest discover -s tests/manzil -p 'test_*.py' -v
+      - name: Compile backend configuration
+        run: python3 -m py_compile backend/app/config.py backend/app/manzil_security.py
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Audit locked Python dependencies
+        run: |
+          python3 -m pip install --disable-pip-version-check 'uv==0.9.18' 'pip-audit==2.9.0'
+          cd backend
+          uv export --locked --no-dev --no-emit-project --format requirements-txt --no-hashes -o /tmp/manzil-requirements.txt
+          pip-audit --no-deps --disable-pip -r /tmp/manzil-requirements.txt
