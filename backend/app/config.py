@@ -31,6 +31,7 @@ from flask_jwt_extended import JWTManager
 from flask_apscheduler import APScheduler
 import sqlite_icu
 import os
+from app.manzil_security import validate_private_mode, private_origin_allowed
 
 
 def get_secret(env_var: str, default: str = None) -> str | None:
@@ -153,7 +154,23 @@ Flask.json_provider_class = KitchenOwlJSONProvider
 
 app = Flask(__name__)
 
+MANZIL_PRIVATE_MODE = os.getenv("MANZIL_PRIVATE_MODE", "false").lower() == "true"
 jwt_secret = get_secret("JWT_SECRET_KEY", "super-secret")
+if MANZIL_PRIVATE_MODE:
+    validate_private_mode(
+        secret=jwt_secret, origin=FRONT_URL, registration=OPEN_REGISTRATION,
+        onboarding_disabled=DISABLE_ONBOARDING,
+        password_login_disabled=DISABLE_USERNAME_PASSWORD_LOGIN,
+        issuer=OIDC_ISSUER, client_id=OIDC_CLIENT_ID, client_secret=OIDC_CLIENT_SECRET,
+        refresh_days=JWT_REFRESH_TOKEN_EXPIRES.days, metrics=COLLECT_METRICS,
+        mcp_enabled=os.getenv("KITCHENOWL_MCP_ENABLED", "false").lower() == "true",
+        debug=os.getenv("DEBUG", "false").lower() not in ("false", "0", "")
+              or os.getenv("FLASK_DEBUG", "0").lower() not in ("false", "0", ""),
+    )
+    if GOOGLE_CLIENT_ID or APPLE_CLIENT_ID:
+        raise RuntimeError("MANZIL permits only the configured private OIDC provider")
+    app.config.update(SESSION_COOKIE_SECURE=True, SESSION_COOKIE_HTTPONLY=True,
+                      SESSION_COOKIE_SAMESITE="Lax")
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1000 * 1000  # 32MB max upload
@@ -194,6 +211,8 @@ jwt = JWTManager(app)
 
 def is_allowed_socketio_origin(origin: str | None, environ: dict) -> bool:
     """Allow same-origin requests and the FRONT_URL origin."""
+    if MANZIL_PRIVATE_MODE:
+        return private_origin_allowed(origin, FRONT_URL)
     if FRONT_URL and origin == FRONT_URL.removesuffix("/"):
         return True
     # Same-origin check as in python-engineio's default when
