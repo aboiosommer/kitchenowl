@@ -386,6 +386,10 @@
       "privacyPolicy": {
         "example": "Privacy Policy",
         "type": "String"
+      },
+      "terms": {
+        "example": "Terms & Conditions",
+        "type": "String"
       }
     }
   },
@@ -832,7 +836,7 @@
   "plannerTitle": "وجباتك المخططة",
   "preparationTime": "وقت التحضير",
   "privacyPolicy": "سياسة الخصوصية",
-  "privacyPolicyAgree": "بإنشاء حسابك، فإنك توافق على {privacyPolicy} الخاصة بنا.",
+  "privacyPolicyAgree": "بإنشاء حسابك، فإنك توافق على {privacyPolicy} و{terms}.",
   "private": "خاص",
   "privateRecipeDescription": "أعضاء الأسرة فقط من يتمكن من رؤية الوصفة.",
   "profile": "الملف الشخصي",
