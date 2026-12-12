@@ -1,30 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'colors.dart';
 
 abstract class AppThemes {
   static ColorScheme lightScheme = ColorScheme.fromSeed(
-    seedColor: AppColors.green,
-    primary: AppColors.green,
-    secondary: AppColors.green,
-    tertiary: AppColors.green,
-    surface: Colors.grey[50],
+    seedColor: const Color(0xFF173E37),
+    primary: const Color(0xFF173E37),
+    onPrimary: Colors.white,
+    secondary: const Color(0xFF356B58),
+    onSecondary: Colors.white,
+    tertiary: const Color(0xFF785B32),
+    onTertiary: Colors.white,
+    surface: const Color(0xFFFAFAF7),
     // ignore: deprecated_member_use
-    background: Colors.grey[50],
+    background: const Color(0xFFFAFAF7),
     brightness: Brightness.light,
   );
 
   static ColorScheme darkScheme = ColorScheme.fromSeed(
-    seedColor: AppColors.green,
-    primary: AppColors.green,
-    secondary: AppColors.green,
-    tertiary: AppColors.green,
-    onPrimary: Colors.white,
-    onSecondary: Colors.white,
-    onTertiary: Colors.white,
-    surface: Colors.grey[850],
+    seedColor: const Color(0xFF39856A),
+    primary: const Color(0xFFA8D4BB),
+    secondary: const Color(0xFFB6D1C3),
+    tertiary: const Color(0xFFE7C89A),
+    onPrimary: const Color(0xFF173E37),
+    onSecondary: const Color(0xFF173E37),
+    onTertiary: const Color(0xFF382A16),
+    surface: const Color(0xFF14241F),
     // ignore: deprecated_member_use
-    background: Colors.grey[850],
+    background: const Color(0xFF14241F),
     brightness: Brightness.dark,
   );
 
@@ -48,7 +50,7 @@ abstract class AppThemes {
         checkmarkColor: colorScheme.onPrimary,
         side: BorderSide.none,
       ),
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
         surfaceTintColor: colorScheme.surface,
@@ -105,7 +107,7 @@ abstract class AppThemes {
         color: colorScheme.surface,
         surfaceTintColor: colorScheme.surface,
       ),
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           foregroundColor: colorScheme.onSurfaceVariant,
