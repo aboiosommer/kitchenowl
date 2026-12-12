@@ -24,3 +24,23 @@ jobs:
           docker run --rm --entrypoint /bin/sh manzil:candidate -c 'test -f /usr/src/kitchenowl/app/manzil_security.py && test -f /var/www/web/kitchenowl/icons/manzil.svg'
       - name: Inspect image metadata
         run: docker image inspect manzil:candidate --format '{{.Id}}'
+      - name: Run disposable PostgreSQL runtime
+        run: |
+          set -eu
+          DB_PASS=$(openssl rand -hex 32)
+          JWT_KEY=$(openssl rand -hex 48)
+          echo "::add-mask::$DB_PASS"
+          echo "::add-mask::$JWT_KEY"
+          docker network create manzil-ci
+          docker run -d --name manzil-db --network manzil-ci -e POSTGRES_USER=manzil -e POSTGRES_DB=manzil -e POSTGRES_PASSWORD="$DB_PASS" postgres:15
+          for i in $(seq 1 60); do
+            if docker exec manzil-db pg_isready -U manzil -d manzil; then break; fi
+            sleep 2
+          done
+          docker run -d --name manzil-app --network manzil-ci -p 127.0.0.1:18080:8080 -e JWT_SECRET_KEY="$JWT_KEY" -e DB_DRIVER=postgresql -e DB_HOST=manzil-db -e DB_NAME=manzil -e DB_USER=manzil -e DB_PASSWORD="$DB_PASS" -e OPEN_REGISTRATION=true manzil:candidate
+          python3 tests/manzil/smoke_runtime.py
+      - name: Cleanup disposable runtime
+        if: always()
+        run: |
+          docker rm -f manzil-app manzil-db || true
+          docker network rm manzil-ci || true
