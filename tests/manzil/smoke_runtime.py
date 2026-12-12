@@ -1,6 +1,6 @@
 """Disposable runtime smoke test; never run against a real household."""
 import json
-import os
+from pathlib import Path
 import secrets
 import time
 from urllib.request import Request, urlopen
@@ -46,13 +46,15 @@ def main():
     sid = home["default_shopping_list"]["id"]
     hp = f"/household/{hid}"
     sp = f"/shoppinglist/{sid}"
+    template = json.loads((Path(__file__).resolve().parents[2] / 'backend/templates/l10n/ar.json').read_text(encoding='utf-8'))
+    expected = {name.strip() for name in template['items'].values()}
     for _ in range(45):
         items = ok(hp + "/item", token=tb)
-        if len(items) >= 179:
+        if expected <= {item['name'] for item in items}:
             break
         time.sleep(2)
     else:
-        raise AssertionError("Arabic catalog import incomplete")
+        raise AssertionError(f"Arabic catalog import incomplete: {sorted(expected - {item['name'] for item in items})}")
     assert request(hp + "/item", token=tc)[0] in (401,403,404)
     ok(sp + "/add-item-by-name", "POST", {"name": "حليب", "description": "2 لتر"}, ta)
     def active(token):
