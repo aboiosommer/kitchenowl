@@ -28,6 +28,20 @@ class _ManzilCatalogSheetState extends State<ManzilCatalogSheet> {
     _items = ApiService.getInstance().getAllItems(widget.household);
   }
 
+  IconData _categoryIcon(Item item) {
+    final name = item.category?.name ?? '';
+    if (name.contains('الخضار') || name.contains('vegetables')) return Icons.eco;
+    if (name.contains('الألبان') || name.contains('Dairy')) return Icons.egg_alt;
+    if (name.contains('اللحوم') || name.contains('Meat')) return Icons.restaurant;
+    if (name.contains('الأسماك') || name.contains('Seafood')) return Icons.set_meal;
+    if (name.contains('التنظيف') || name.contains('Cleaning')) return Icons.cleaning_services;
+    if (name.contains('الأطفال') || name.contains('Baby')) return Icons.child_care;
+    if (name.contains('المشروبات') || name.contains('Drinks')) return Icons.local_drink;
+    if (name.contains('المخبوزات') || name.contains('Baked')) return Icons.bakery_dining;
+    if (name.contains('المجمدات') || name.contains('Freezer')) return Icons.ac_unit;
+    return Icons.shopping_basket;
+  }
+
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
@@ -93,7 +107,7 @@ class _ManzilCatalogSheetState extends State<ManzilCatalogSheet> {
                     },
                     child: Column(mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(selected ? Icons.check_circle : Icons.add_shopping_cart),
+                        Icon(selected ? Icons.check_circle : _categoryIcon(item)),
                         const SizedBox(height: 6),
                         Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center),
