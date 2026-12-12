@@ -48,9 +48,15 @@ async function add(item,quantity,unit){
  busy.add(item.key);render();
  try{await runTransaction(db,async tx=>{
   const target=doc(ref,item.key),snap=await tx.get(target);
-  if(snap.exists()){if(snap.data().status==='pending')return;throw Error('completed');}
+  if(snap.exists()){if(snap.data().status==='pending')return;
+   const old=snap.data();
+   if(old.quantity!==quantity||old.unit!==unit)throw Error('repeat-quantity');
+   tx.set(doc(collection(target,'purchases')),old);
+   tx.update(target,{status:'pending',completedBy:null,updatedAt:serverTimestamp()});
+   return;
+  }
   tx.set(target,{name:item.name,category:item.category,quantity,unit,status:'pending',addedBy:current.uid,completedBy:null,updatedAt:serverTimestamp()});
- });notice('تمت الإضافة');}catch{notice('تعذرت الإضافة؛ إن كان الغرض مشتَرى سابقاً استخدم التراجع. الإضافة الجديدة تتطلب اتصالاً.');}finally{busy.delete(item.key);render();}
+ });notice('تمت الإضافة');}catch{notice('تعذرت الإضافة. تحقق من اتصال الإنترنت.');}finally{busy.delete(item.key);render();}
 }
 async function transition(r){
  if(!allowed||!current||busy.has(r.id))return;
