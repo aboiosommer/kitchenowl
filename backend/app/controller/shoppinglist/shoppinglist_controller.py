@@ -408,17 +408,33 @@ def removeShoppinglistItemFunc(
     item = Item.find_by_id(item_id)
     if not item or item.household_id != shoppinglist.household_id:
         return None
-    con = ShoppinglistItems.find_by_ids(shoppinglist.id, item.id)
-    if not con:
-        return None
-    description = con.description
-    con.delete()
-
     removed_at_datetime = None
     if removed_at:
         removed_at_datetime = datetime.fromtimestamp(removed_at / 1000, timezone.utc)
 
-    History.create_dropped(shoppinglist, item, description, removed_at_datetime)
+    # Serialize concurrent removals on PostgreSQL and commit the history
+    # entry together with the removal, never in two separate transactions.
+    con = (
+        ShoppinglistItems.query.filter_by(shoppinglist_id=shoppinglist.id, item_id=item.id)
+        .with_for_update()
+        .first()
+    )
+    if not con:
+        return None
+    description = con.description
+    try:
+        db.session.delete(con)
+        db.session.add(History(
+            shoppinglist_id=shoppinglist.id,
+            item_id=item.id,
+            status=Status.DROPPED,
+            description=description,
+            **({"created_at": removed_at_datetime} if removed_at_datetime else {}),
+        ))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
     return con
 
 
