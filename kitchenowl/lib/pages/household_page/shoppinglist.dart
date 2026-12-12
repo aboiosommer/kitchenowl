@@ -13,6 +13,7 @@ import 'package:kitchenowl/widgets/choice_scroll.dart';
 import 'package:kitchenowl/widgets/shopping_list/shopping_list_choice_chip.dart';
 import 'package:kitchenowl/widgets/shopping_list/sliver_shopinglist_item_view.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:kitchenowl/widgets/shopping_list/manzil_catalog_sheet.dart';
 
 class ShoppinglistPage extends StatefulWidget {
   const ShoppinglistPage({super.key});
@@ -160,6 +161,33 @@ class _ShoppinglistPageState extends State<ShoppinglistPage>
                   },
                 ),
               ),
+            ),
+          ),
+          BlocBuilder<ShoppinglistCubit, ShoppinglistCubitState>(
+            builder: (context, state) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: SizedBox(width: double.infinity, child: FilledButton.icon(
+                icon: const Icon(Icons.grid_view),
+                label: Text(Localizations.localeOf(context).languageCode == 'ar'
+                    ? 'اختيار الأغراض من الدليل' : 'Browse household catalog'),
+                onPressed: state.selectedShoppinglist == null ? null : () {
+                  final listId = state.selectedShoppinglistId;
+                  showModalBottomSheet<void>(
+                    context: context, isScrollControlled: true,
+                    builder: (_) => ManzilCatalogSheet(
+                      household: cubit.household,
+                      existingIds: state.selectedShoppinglist!.items
+                          .map((i) => i.id).whereType<int>().toSet(),
+                      onAdd: (item) async {
+                        if (cubit.isClosed || cubit.state.selectedShoppinglistId != listId) {
+                          throw StateError('Shopping list changed');
+                        }
+                        await cubit.add(item);
+                      },
+                    ),
+                  );
+                },
+              )),
             ),
           ),
           Expanded(
