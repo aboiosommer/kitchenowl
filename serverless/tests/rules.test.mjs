@@ -1,7 +1,7 @@
 import {before,after,test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,collection,getDocs} from 'firebase/firestore';
+import {doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,collection,getDocs,runTransaction} from 'firebase/firestore';
 let env;
 const path='households/home/items/milk';
 const item=()=>({name:'حليب',category:'الألبان',quantity:2,unit:'لتر',status:'pending',addedBy:'alpha',updatedAt:serverTimestamp(),completedBy:null});
@@ -34,4 +34,24 @@ test('private shared list, attribution, undo and denial',async()=>{
  await assertSucceeds(updateDoc(doc(a,path),{status:'pending',completedBy:null,updatedAt:serverTimestamp()}));
  await assertFails(deleteDoc(doc(a,path)));
  await assertFails(setDoc(doc(a,'households/other/items/milk'),item()));
+});
+
+test('archive previous purchase and reopen atomically',async()=>{
+ const a=env.authenticatedContext('alpha').firestore();
+ const b=env.authenticatedContext('bravo').firestore();
+ const target=doc(a,'households/home/items/bread');
+ await assertSucceeds(setDoc(target,{...item(),name:'خبز'}));
+ await assertSucceeds(updateDoc(doc(b,target.path),{status:'completed',completedBy:'bravo',updatedAt:serverTimestamp()}));
+ const old=(await getDoc(target)).data();
+ const archive=doc(collection(target,'purchases'));
+ await assertFails(setDoc(archive,old));
+ await assertSucceeds(runTransaction(a,async tx=>{
+   const snap=await tx.get(target);
+   tx.set(archive,snap.data());
+   tx.update(target,{status:'pending',completedBy:null,updatedAt:serverTimestamp()});
+ }));
+ const saved=(await getDoc(archive)).data();
+ if(saved.completedBy!=='bravo') throw Error('Attribution lost');
+ await assertFails(updateDoc(archive,{completedBy:'alpha'}));
+ await assertFails(deleteDoc(archive));
 });
