@@ -36,8 +36,9 @@ service cloud.firestore {
           request.resource.data.quantity == resource.data.quantity &&
           request.resource.data.unit == resource.data.unit) ||
          (resource.data.status == 'completed' && request.resource.data.status == 'pending' &&
-          request.resource.data.quantity == resource.data.quantity &&
-          request.resource.data.unit == resource.data.unit));
+          ((request.resource.data.quantity == resource.data.quantity &&
+          request.resource.data.unit == resource.data.unit) ||
+          existsAfter(/databases/$(database)/documents/households/home/items/$(id)/purchases/$(resource.data.updatedAt.seconds + '_' + resource.data.updatedAt.nanoseconds)))));
       allow delete: if false;
     }
     match /households/home/items/{id}/purchases/{purchaseId} {
