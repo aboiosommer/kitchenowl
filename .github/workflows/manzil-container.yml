@@ -5,6 +5,7 @@ on:
     paths:
       - Dockerfile
       - backend/**
+      - tests/manzil/**
       - kitchenowl/**
       - '.github/workflows/manzil-container.yml'
 permissions:
@@ -39,6 +40,9 @@ jobs:
           done
           docker run -d --name manzil-app --network manzil-ci -p 127.0.0.1:18080:8080 -e JWT_SECRET_KEY="$JWT_KEY" -e DB_DRIVER=postgresql -e DB_HOST=manzil-db -e DB_NAME=manzil -e DB_USER=manzil -e DB_PASSWORD="$DB_PASS" -e OPEN_REGISTRATION=true manzil:candidate
           python3 tests/manzil/smoke_runtime.py
+      - name: Runtime diagnostics on failure
+        if: failure()
+        run: docker logs --tail 100 manzil-app 2>&1 || true
       - name: Cleanup disposable runtime
         if: always()
         run: |
