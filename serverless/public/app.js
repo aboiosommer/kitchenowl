@@ -8,6 +8,13 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const ref=collection(db,'households/home/items');
 let current=null, rows=[], stop=null, allowed=false, catalog=[], busy=new Set();
+let chosen=null, quantity=1;
+const setQty=n=>{quantity=Math.max(.5,Math.min(10000,n));$('qty').textContent=quantity;};
+$('minus').onclick=()=>setQty(quantity-1);$('plus').onclick=()=>setQty(quantity+1);
+for(const n of [.5,1,2,5,10]){const b=button(String(n),()=>setQty(n));b.type='button';$('presets').append(b);}
+$('cancelQty').onclick=()=>$('quantityDialog').close();
+$('quantityForm').onsubmit=e=>{e.preventDefault();const item=chosen;const unit=$('unit').value;$('quantityDialog').close();if(item)add(item,quantity,unit);};
+function choose(item){chosen=item;$('chosenName').textContent=item.name;setQty(1);$('unit').value='حبة';$('quantityDialog').showModal();}
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b;}
 function tab(id){for(const key of ['shopping','catalog','history'])$(key).hidden=key!==id;}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -32,14 +39,12 @@ function renderCatalog(){
  const term=$('search').value.trim(),category=$('category').value;
  for(const item of catalog.filter(i=>(!category||i.category===category)&&(!term||i.name.includes(term)))){
   const exists=rows.some(r=>r.id===item.key&&r.status==='pending');
-  const b=button((exists?'✓ ':'＋ ')+item.name,()=>add(item));b.disabled=exists||busy.has(item.key)||!allowed;root.append(b);
+  const b=button((exists?'✓ ':'＋ ')+item.name,()=>choose(item));b.disabled=exists||busy.has(item.key)||!allowed;root.append(b);
  }
 }
-async function add(item){
+async function add(item,quantity,unit){
  if(!allowed||!current||busy.has(item.key))return;
- const raw=window.prompt('الكمية المطلوبة','1');if(raw===null)return;
- const quantity=Number(raw);if(!Number.isFinite(quantity)||quantity<=0||quantity>10000){notice('أدخل كمية صحيحة');return;}
- const unit=window.prompt('الوحدة (حبة، كغ، لتر، عبوة...)','حبة');if(unit===null||unit.length>32)return;
+ if(!Number.isFinite(quantity)||quantity<=0||quantity>10000||unit.length>32)return;
  busy.add(item.key);render();
  try{await runTransaction(db,async tx=>{
   const target=doc(ref,item.key),snap=await tx.get(target);
