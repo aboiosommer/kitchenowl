@@ -1,0 +1,29 @@
+name: Manzil web build
+on:
+  push:
+    branches: ['manzil/**']
+  pull_request:
+    branches: ['manzil/**']
+permissions:
+  contents: read
+jobs:
+  flutter-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Resolve locked dependencies
+        working-directory: kitchenowl
+        run: flutter pub get --enforce-lockfile
+      - name: Generate localizations
+        working-directory: kitchenowl
+        run: flutter gen-l10n
+      - name: Build web release
+        working-directory: kitchenowl
+        run: flutter build web --release --no-web-resources-cdn
