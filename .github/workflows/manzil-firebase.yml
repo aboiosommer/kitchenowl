@@ -19,3 +19,12 @@ jobs:
       - name: Verify rules in disposable emulator
         working-directory: serverless
         run: npx --no-install firebase emulators:exec --project demo-manzil --only firestore "npm test"
+      - name: Build Arabic web client with synthetic configuration
+        working-directory: serverless
+        env:
+          MANZIL_FIREBASE_CONFIG: '{"apiKey":"demo-key","authDomain":"demo-manzil.firebaseapp.com","projectId":"demo-manzil","appId":"1:123:web:demo"}'
+        run: |
+          npm run build
+          test -s dist/app.js
+          test -s dist/index.html
+          node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('dist/catalog.json','utf8')); if(c.length!==175 || new Set(c.map(x=>x.name)).size!==175) process.exit(1)"
