@@ -16,6 +16,7 @@ from app.service.file_has_access_or_download import file_has_access_or_download
 from .schemas import Login, Signup, CreateLongLivedToken, GetOIDCLoginUrl, LoginOIDC
 from app.config import (
     EMAIL_MANDATORY,
+    MANZIL_PRIVATE_MODE,
     FRONT_URL,
     jwt,
     OPEN_REGISTRATION,
@@ -327,6 +328,8 @@ def createLongLivedToken(args):
     if not user:
         raise UnauthorizedRequest(message="Unauthorized: IP {}".format(getClientIp()))
 
+    if MANZIL_PRIVATE_MODE:
+        raise UnauthorizedRequest(message="Long-lived tokens disabled in private mode")
     llToken, _ = Token.create_longlived_token(user, args["device"])
 
     return jsonify({"longlived_token": llToken})
