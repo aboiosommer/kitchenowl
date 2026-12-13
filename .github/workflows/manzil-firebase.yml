@@ -1,7 +1,7 @@
 name: Manzil Firebase feasibility
 on:
   push:
-    branches: ['manzil/serverless-firebase']
+    branches: ['manzil/serverless-firebase', 'manzil/ui-professional']
     paths: ['serverless/**', '.github/workflows/manzil-firebase.yml']
 permissions:
   contents: read
@@ -16,9 +16,12 @@ jobs:
       - name: Install locked dependencies
         working-directory: serverless
         run: npm ci --no-audit --no-fund
+      - name: Install mobile browser test engines
+        working-directory: serverless
+        run: npx playwright install --with-deps chromium webkit
       - name: Verify rules in disposable emulator
         working-directory: serverless
-        run: npx --no-install firebase emulators:exec --project demo-manzil --only firestore "npm test"
+        run: npm run test:emulator
       - name: Build Arabic web client with synthetic configuration
         working-directory: serverless
         run: |
