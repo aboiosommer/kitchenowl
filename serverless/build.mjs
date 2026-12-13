@@ -1,8 +1,43 @@
-import {mkdir,cp,readFile,writeFile} from 'node:fs/promises';
-import {build} from 'esbuild';
-await mkdir('dist',{recursive:true});
-for(const f of ['index.html','style.css','catalog.json','manifest.webmanifest','manzil.svg']) await cp('public/'+f,'dist/'+f);
-const config=process.env.MANZIL_FIREBASE_CONFIG || await readFile('firebase.web.json','utf8');
-const parsed=JSON.parse(config);
-for(const key of ['apiKey','authDomain','projectId','appId']) if(typeof parsed[key]!=='string'||!parsed[key]) throw Error('Missing '+key);
-await build({entryPoints:['public/app.js'],bundle:true,format:'esm',outfile:'dist/app.js',plugins:[{name:'firebase-config',setup(b){b.onResolve({filter:/^\.\/firebase-config\.js$/},()=>({path:'config',namespace:'manzil'}));b.onLoad({filter:/.*/,namespace:'manzil'},()=>({contents:'export const firebaseConfig = '+JSON.stringify(parsed),loader:'js'}));}}]});
+import { createHash } from 'node:crypto';
+import { mkdir, cp, readFile, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+
+const emulator = process.argv.includes('--emulator');
+const output = emulator ? '.test-dist' : 'dist';
+const staticFiles = [
+  'index.html', 'style.css', 'catalog.json', 'manifest.webmanifest', 'manzil.svg',
+  'manzil-180.png', 'manzil-192.png', 'manzil-512.png',
+];
+const keys = ['apiKey', 'authDomain', 'projectId', 'appId'];
+const existingConfig = emulator ? {
+  apiKey: 'demo-manzil-api-key', authDomain: 'demo-manzil.firebaseapp.com',
+  projectId: 'demo-manzil', appId: '1:1:web:demo-manzil',
+} : JSON.parse(process.env.MANZIL_FIREBASE_CONFIG ?? await readFile('firebase.web.json', 'utf8'));
+const config = Object.fromEntries(keys.map(key => {
+  const value = existingConfig[key];
+  if (typeof value !== 'string' || !value) throw new Error('Missing Firebase config field ' + key);
+  return [key, value];
+}));
+if (!emulator && config.projectId !== 'manzil-bdcbf') throw new Error('Unexpected production project');
+
+await mkdir(output, { recursive: true });
+await Promise.all(staticFiles.map(file => cp('public/' + file, output + '/' + file)));
+await build({
+  entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,
+  outfile: output + '/app.js', define: { MANZIL_EMULATOR: String(emulator) },
+  plugins: [{
+    name: 'firebase-config',
+    setup(builder) {
+      builder.onResolve({ filter: /^\.\/firebase-config\.js$/ }, () => ({ path: 'config', namespace: 'manzil' }));
+      builder.onLoad({ filter: /.*/, namespace: 'manzil' }, () => ({ contents: 'export const firebaseConfig = ' + JSON.stringify(config) }));
+    },
+  }],
+});
+
+const worker = await readFile('public/service-worker.js', 'utf8');
+const cached = [...staticFiles, 'app.js'];
+const hash = createHash('sha256').update(worker);
+for (const file of cached) hash.update(await readFile(output + '/' + file));
+await writeFile(output + '/service-worker.js', worker
+  .replace('MANZIL_CACHE_VERSION', hash.digest('hex').slice(0, 16))
+  .replace('MANZIL_ASSETS', JSON.stringify(cached)));

@@ -1,5 +1,28 @@
-# MANZIL Serverless prototype
-Arabic mobile web client, independent of the existing Flutter/Flask implementation. No Firebase project is provisioned.
-Use npm install, then MANZIL_FIREBASE_CONFIG with the actual Firebase web config JSON and npm run build. Never provide admin credentials to the web build. Deploy only after rules, two approved UID documents, and authentication have been configured. Do not enable billing for the free prototype. Email/password login is a prototype choice, not MFA. Auth accounts alone do not grant household access.
-Persistent cache requires a trusted personal device. Transactions require online access; offline read cache is not offline editing. Completed catalog items currently require undo to return to the active list; repeated purchases with immutable history need a separate implementation before production.
-Original catalog and code remain under the upstream AGPL license.
+# MANZIL | منزل
+
+Arabic, RTL household shopping app built with Firebase Authentication, Cloud Firestore and classic Firebase Hosting. Favorites stay on the device under each UID. The shopping list is held in memory and requires fresh server authorization on each sign-in. An already verified session can read its current list during an interruption. Changes require a connection.
+
+## Build and verify
+
+Use Node.js 24.12 or later and Java 21 or later. From this directory:
+
+1. Run `npm ci`.
+2. Run `npx playwright install chromium webkit`.
+3. Run `npm audit` and `npm run test:emulator`.
+4. Run `npm run build` to create the production `dist/`.
+
+The test suite uses the local `demo-manzil` project and synthetic users. The emulator build never writes to `dist/`. The original catalog and code are covered by the repository's AGPL license.
+
+## Firebase and household access
+
+Use `manzil-bdcbf` on Spark. The primary Hosting site is `manzil-bdcbf`. Firestore uses the Standard default database in Dammam (`me-central2`). A repeat archives the exact completed snapshot and starts a new cycle with the new selection. Undo returns the same cycle to pending. Old items without cycle IDs use `legacy` for their first repeat.
+
+To approve the two household members:
+
+1. Confirm both email addresses privately. In Firebase Console → Authentication → Users, add one user for each address with a unique, locally generated random password. Discard the temporary passwords. Each member sets their own password using the **تعيين كلمة المرور** option in MANZIL and the reset email sent directly to them.
+2. Copy both UIDs from Authentication. In Firestore, save the document `households/home` with one array field named `memberUids` holding exactly two distinct UID strings. Keep the document absent until both identifiers are confirmed. Client sign-in alone grants no access. Client writes to membership are denied.
+3. Verify both sign-ins on separate devices. Keep household identifiers and credentials out of shared logs and GitHub. To revoke access, update the allowlist in Firestore and disable the removed account in Authentication.
+
+## iPhone installation
+
+Open [MANZIL](https://manzil-bdcbf.web.app) in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Open the منزل icon and sign in after household approval.

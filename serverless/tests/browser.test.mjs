@@ -1,0 +1,152 @@
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { chromium, webkit, devices, expect } from '@playwright/test';
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, setDoc } from 'firebase/firestore';
+
+const projectId = 'demo-manzil';
+const authHost = 'http://127.0.0.1:9099';
+let env;
+let server;
+let base;
+let members;
+
+async function localAccount(role) {
+  const email = role + '-' + randomUUID() + '@example.test';
+  const password = randomUUID();
+  const response = await fetch(authHost + '/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-manzil-api-key', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, returnSecureToken: false }),
+  });
+  assert.equal(response.ok, true, 'The local Auth emulator must create the synthetic account');
+  const { localId } = await response.json();
+  return { email, password, uid: localId };
+}
+
+before(async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run under Firebase emulators:exec');
+  env = await initializeTestEnvironment({
+    projectId, firestore: { rules: await readFile('firestore.rules', 'utf8') },
+  });
+  server = createServer(async (request, response) => {
+    const file = request.url === '/' ? 'index.html' : request.url.slice(1);
+    if (!/^[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
+    const extension = file.split('.').at(-1);
+    const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
+      webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml' };
+    try {
+      const asset = await readFile('.test-dist/' + file);
+      response.writeHead(200, { 'Content-Type': mime[extension] ?? 'application/octet-stream' }).end(asset);
+    } catch {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  base = 'http://127.0.0.1:' + server.address().port;
+  members = await Promise.all(['alpha', 'bravo', 'outsider'].map(localAccount));
+});
+
+after(async () => {
+  await env?.cleanup();
+  server?.closeAllConnections();
+  if (server) await new Promise(resolve => server.close(resolve));
+});
+
+async function signIn(page, account) {
+  await page.locator('#email').fill(account.email);
+  await page.locator('#password').fill(account.password);
+  await page.locator('#login button[type=submit]').click();
+}
+
+for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
+  test(name + ' household workflow, isolation and mobile PWA', { timeout: 100000 }, async () => {
+    await env.clearFirestore();
+    await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), 'households/home'), {
+      memberUids: members.slice(0, 2).map(member => member.uid),
+    }));
+    const browser = await engine.launch(name === 'Chromium' && process.env.MANZIL_CHROME
+      ? { executablePath: process.env.MANZIL_CHROME } : {});
+    try {
+      const options = name === 'WebKit' ? devices['iPhone 13 mini'] : { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
+      const contextA = await browser.newContext(options);
+      const contextB = await browser.newContext(options);
+      const a = await contextA.newPage();
+      const b = await contextB.newPage();
+      await Promise.all([a.goto(base), b.goto(base)]);
+      await expect(a.locator('html')).toHaveAttribute('lang', 'ar');
+      await expect(a.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(a.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href', './manzil-180.png');
+      assert.equal(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      const manifest = await (await a.request.get(base + '/manifest.webmanifest')).json();
+      assert.equal(manifest.display, 'standalone');
+      for (const size of [180, 192, 512]) {
+        const png = await (await a.request.get(base + '/manzil-' + size + '.png')).body();
+        assert.equal(png.readUInt32BE(16), size);
+        assert.equal(png.readUInt32BE(20), size);
+      }
+      await a.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+
+      await signIn(a, { ...members[0], password: randomUUID() });
+      await expect(a.locator('#notice')).toContainText('تعذر تسجيل الدخول');
+      await Promise.all([signIn(a, members[0]), signIn(b, members[1])]);
+      await expect(a.locator('#connection')).toContainText('متصل');
+      await expect(b.locator('#connection')).toContainText('متصل');
+      await a.locator('[data-tab=catalog]').click();
+      await a.locator('#customName').fill('شاي اختبار');
+      await a.locator('#customForm button').click();
+      await a.locator('#presets').getByRole('button', { name: '2', exact: true }).click();
+      await a.locator('#unit').selectOption('علبة');
+      await a.locator('#quantityForm button[type=submit]').click();
+      const pending = b.locator('#pending article').filter({ hasText: 'شاي اختبار' });
+      await expect(pending).toContainText('2 علبة');
+      await a.getByRole('button', { name: 'المفضلة: شاي اختبار' }).click();
+      await a.locator('#favoritesOnly').check();
+      await expect(a.locator('#cards > div')).toHaveCount(1);
+      await pending.getByRole('button', { name: 'تم الشراء' }).click();
+      await a.locator('[data-tab=history]').click();
+      await b.locator('[data-tab=history]').click();
+      await expect(a.locator('#completed')).toContainText('اشتراه الطرف الآخر');
+      await expect(b.locator('#completed')).toContainText('اشتريته أنت');
+      await b.locator('#completed').getByRole('button', { name: 'تراجع' }).click();
+      await b.locator('[data-tab=shopping]').click();
+      await expect(pending).toContainText('2 علبة');
+      await pending.getByRole('button', { name: 'تم الشراء' }).click();
+      await expect(a.locator('#completed')).toContainText('اشتراه الطرف الآخر');
+      await a.locator('[data-tab=catalog]').click();
+      await a.locator('#cards').getByRole('button', { name: '＋ شاي اختبار' }).click();
+      await a.locator('#presets').getByRole('button', { name: '5', exact: true }).click();
+      await a.locator('#unit').selectOption('غرام');
+      await a.locator('#quantityForm button[type=submit]').click();
+      await expect(pending).toContainText('5 غرام');
+      await a.locator('[data-tab=history]').click();
+      await a.locator('#loadArchive').click();
+      await expect(a.locator('#archive article')).toHaveCount(1);
+      await expect(a.locator('#archive')).toContainText('2 علبة');
+      await expect(a.locator('#archive')).toContainText('اشتراه الطرف الآخر');
+
+      await contextB.setOffline(true);
+      await expect(b.locator('#connection')).toContainText('انقطع الاتصال');
+      await expect(pending.getByRole('button')).toBeDisabled();
+      await contextB.setOffline(false);
+      await expect(b.locator('#connection')).toContainText('متصل');
+      await expect(pending.getByRole('button')).toBeEnabled();
+      await a.locator('#logout').click();
+      await expect(a.locator('#home')).toBeHidden();
+      await signIn(a, members[2]);
+      await expect(a.locator('#notice')).toContainText('غير مصرح');
+      await expect(a.locator('#pending')).toBeEmpty();
+      await expect(a.locator('#archive')).toBeEmpty();
+      await a.locator('#logout').click();
+      await signIn(a, members[1]);
+      await expect(a.locator('#connection')).toContainText('متصل');
+      await a.locator('[data-tab=catalog]').click();
+      await a.locator('#favoritesOnly').check();
+      await expect(a.locator('#cards > div')).toHaveCount(0);
+    } finally {
+      await browser.close();
+    }
+  });
+}

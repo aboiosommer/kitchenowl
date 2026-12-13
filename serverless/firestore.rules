@@ -2,12 +2,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function member() {
+      let household = get(/databases/$(database)/documents/households/home).data;
       return request.auth != null &&
-        exists(/databases/$(database)/documents/approvedUsers/$(request.auth.uid));
+        household.memberUids is list && household.memberUids.size() == 2 &&
+        household.memberUids[0] is string && household.memberUids[0].size() > 0 &&
+        household.memberUids[1] is string && household.memberUids[1].size() > 0 &&
+        household.memberUids[0] != household.memberUids[1] &&
+        request.auth.uid in household.memberUids;
+    }
+    // An item represents its current shopping cycle. Archives retain the exact
+    // completed snapshot of earlier cycles. Items predating cycle use 'legacy'.
+    function cycle(item) {
+      return item.get('cycle', 'legacy');
+    }
+    function itemPath(id) {
+      return /databases/$(database)/documents/households/home/items/$(id);
+    }
+    function archivePath(id, purchaseId) {
+      return /databases/$(database)/documents/households/home/items/$(id)/purchases/$(purchaseId);
     }
     function validItem(d) {
       return d.keys().hasAll(['name','category','quantity','unit','status','addedBy','updatedAt','completedBy']) &&
-        d.keys().hasOnly(['name','category','quantity','unit','status','addedBy','updatedAt','completedBy']) &&
+        d.keys().hasOnly(['name','category','quantity','unit','status','addedBy','updatedAt','completedBy','cycle']) &&
+        (!('cycle' in d) || (d.cycle is string && d.cycle.matches('^[A-Za-z0-9]{20}$'))) &&
         d.name is string && d.name.size() > 0 && d.name.size() <= 128 &&
         d.category is string && d.category.size() <= 128 &&
         d.quantity is number && d.quantity > 0 && d.quantity <= 10000 &&
@@ -24,28 +41,39 @@ service cloud.firestore {
       allow create: if member() && validItem(request.resource.data) &&
         request.resource.data.addedBy == request.auth.uid &&
         request.resource.data.status == 'pending';
+      function sameSelection() {
+        return request.resource.data.quantity == resource.data.quantity &&
+          request.resource.data.unit == resource.data.unit;
+      }
+      function validTransition() {
+        let previous = resource.data;
+        let next = request.resource.data;
+        let sameCycle = cycle(previous) == cycle(next);
+        let priorArchive = archivePath(id, cycle(previous));
+        let nextArchive = archivePath(id, cycle(next));
+        return (sameCycle && previous.status == 'pending' && next.status == 'pending') ||
+          (sameCycle && previous.status == 'pending' && next.status == 'completed' &&
+            next.completedBy == request.auth.uid && sameSelection()) ||
+          (sameCycle && previous.status == 'completed' && next.status == 'pending' && sameSelection()) ||
+          (!sameCycle && 'cycle' in next && previous.status == 'completed' && next.status == 'pending' &&
+            !exists(nextArchive) && !exists(priorArchive) && getAfter(priorArchive).data == previous);
+      }
       allow update: if member() && validItem(request.resource.data) &&
         request.resource.data.addedBy == resource.data.addedBy &&
         request.resource.data.name == resource.data.name &&
-        request.resource.data.category == resource.data.category &&
-        ((request.resource.data.status == resource.data.status &&
-          request.resource.data.completedBy == resource.data.completedBy &&
-          resource.data.status == 'pending') ||
-         (resource.data.status == 'pending' && request.resource.data.status == 'completed' &&
-          request.resource.data.completedBy == request.auth.uid &&
-          request.resource.data.quantity == resource.data.quantity &&
-          request.resource.data.unit == resource.data.unit) ||
-         (resource.data.status == 'completed' && request.resource.data.status == 'pending' &&
-          request.resource.data.quantity == resource.data.quantity &&
-          request.resource.data.unit == resource.data.unit));
+        request.resource.data.category == resource.data.category && validTransition();
       allow delete: if false;
     }
     match /households/home/items/{id}/purchases/{purchaseId} {
       allow read: if member();
-      allow create: if member() &&
-        get(/databases/$(database)/documents/households/home/items/$(id)).data.status == 'completed' &&
-        getAfter(/databases/$(database)/documents/households/home/items/$(id)).data.status == 'pending' &&
-        request.resource.data == get(/databases/$(database)/documents/households/home/items/$(id)).data;
+      function validArchive() {
+        let previous = get(itemPath(id)).data;
+        let next = getAfter(itemPath(id)).data;
+        return previous.status == 'completed' && next.status == 'pending' &&
+          purchaseId == cycle(previous) && cycle(next) != cycle(previous) &&
+          request.resource.data == previous;
+      }
+      allow create: if member() && validArchive();
       allow update, delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
