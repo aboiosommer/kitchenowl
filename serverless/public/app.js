@@ -40,7 +40,7 @@ $('cancelQty').onclick=()=>$('quantityDialog').close();
 $('quantityForm').onsubmit=e=>{e.preventDefault();const selection=chosen;const unit=$('unit').value;$('quantityDialog').close();if(selection)add(selection.item,quantity,unit,selection.expected);};
 function choose(item){if(!allowed||!online)return;const old=rows.find(r=>r.id===item.key);if(old?.status==='pending'){notice('الغرض موجود في قائمة المشتريات');return;}chosen={item,expected:old};$('chosenName').textContent=item.name;setQty(old?.quantity||1);$('unit').value=old?.unit||'حبة';$('quantityDialog').showModal();}
 function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b;}
-function tab(id){for(const key of ['shopping','catalog','history'])$(key).hidden=key!==id;}
+function tab(id){for(const key of ['shopping','catalog','history'])$(key).hidden=key!==id;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===id?'page':'false'));}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('login').onsubmit=async e=>{e.preventDefault();const submit=e.currentTarget.querySelector('button');submit.disabled=true;try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);}catch{notice('تعذر تسجيل الدخول. تحقق من بيانات الحساب.');}finally{$('password').value='';submit.disabled=false;}};
 $('resetPassword').onclick=async()=>{
