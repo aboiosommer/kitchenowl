@@ -6,7 +6,7 @@ const emulator = process.argv.includes('--emulator');
 const output = emulator ? '.test-dist' : 'dist';
 const staticFiles = [
   'index.html', 'style.css', 'catalog.json', 'manifest.webmanifest', 'manzil.svg',
-  'manzil-180.png', 'manzil-192.png', 'manzil-512.png',
+  'manzil-180.png', 'manzil-192.png', 'manzil-512.png', 'noto-sans-arabic.woff2',
 ];
 const keys = ['apiKey', 'authDomain', 'projectId', 'appId'];
 const existingConfig = emulator ? {
@@ -22,6 +22,7 @@ if (!emulator && config.projectId !== 'manzil-bdcbf') throw new Error('Unexpecte
 
 await mkdir(output, { recursive: true });
 await Promise.all(staticFiles.map(file => cp('public/' + file, output + '/' + file)));
+await cp('public/OFL-noto-sans-arabic.txt', output + '/OFL-noto-sans-arabic.txt');
 await build({
   entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,
   outfile: output + '/app.js', define: { MANZIL_EMULATOR: String(emulator) },

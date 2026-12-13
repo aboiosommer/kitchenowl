@@ -1,1 +1,144 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#173E37"><title>منزل | MANZIL</title><link rel="stylesheet" href="./style.css"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./manzil.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./manzil-180.png"></head><body><header><div class="brand"><img src="./manzil.svg" alt="" width="48" height="48"><div><h1>مَنزل <span>MANZIL</span></h1><p>كل احتياجات بيتنا، في مكان واحد</p></div></div><button id="logout" hidden>تسجيل الخروج</button></header><main><p id="notice" role="status" aria-live="polite"></p><form id="login"><div class="welcome"><span class="eyebrow">مساحتك العائلية الخاصة</span><h2>أهلاً بك في منزل</h2><p>سجّل دخولك لتنظيم مشتريات البيت مع عائلتك.</p></div><label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required></label><button type="submit" class="primary">دخول</button><button type="button" id="resetPassword" class="secondary">تعيين كلمة المرور</button><p class="login-help">للدخول أول مرة، أدخل بريدك الإلكتروني ثم اختر تعيين كلمة المرور.</p><p class="privacy-note">مساحة خاصة لأفراد العائلة المصرّح لهم فقط</p></form><section id="home" hidden><p id="connection" role="status" aria-live="polite"></p><nav aria-label="أقسام التطبيق"><button data-tab="shopping">المشتريات</button><button data-tab="catalog">دليل الأغراض</button><button data-tab="history">تم الشراء</button></nav><section id="shopping"><div class="section-heading"><h2>المشتريات المتبقية</h2><span id="count" class="count"></span></div><div id="pending"></div></section><section id="catalog" hidden><h2>دليل الأغراض</h2><p class="muted">اختر ما تحتاجه وأضفه إلى قائمة البيت.</p><label>التصنيف<select id="category"></select></label><label>البحث<input id="search" type="search" placeholder="ابحث عن غرض"></label><label><input type="checkbox" id="favoritesOnly"> المفضلة فقط</label><div id="cards"></div><form id="customForm"><h3>غرض جديد</h3><label>اسم الغرض<input id="customName" maxlength="128" required></label><button>اختيار الكمية</button></form></section><section id="history" hidden><h2>الأغراض المشتراة</h2><div id="completed"></div><h3>الأرشيف السابق</h3><button id="loadArchive">عرض السجل السابق</button><div id="archive"></div></section></section><dialog id="quantityDialog" aria-labelledby="chosenName"><form id="quantityForm"><h2 id="chosenName"></h2><label>الكمية</label><div class="stepper"><button type="button" id="minus" aria-label="تقليل الكمية">−</button><output id="qty">1</output><button type="button" id="plus" aria-label="زيادة الكمية">+</button></div><div id="presets" class="stepper"></div><label>الوحدة<select id="unit"><option>حبة</option><option>كغ</option><option>غرام</option><option>لتر</option><option>عبوة</option><option>علبة</option><option>كرتون</option><option>ربطة</option></select></label><button type="submit">إضافة للقائمة</button> <button type="button" id="cancelQty">إلغاء</button></form></dialog></main><script type="module" src="./app.js"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101b16" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>منزل | MANZIL</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./manzil.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./manzil-180.png">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3zm4 1V7a4 4 0 0 1 8 0v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2 1-4.5 4.4 1 6.2-5.5-3-5.6 3 1.1-6.2L3 9.7l6.2-1z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5m-5-5h11a5 5 0 0 1 0 10"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5m4-13 5 5-5 5m-6-5h11"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18m-2-9a12 12 0 0 0-9-3m-7 3a14 14 0 0 1 4-2m0 6a8 8 0 0 1 5-2m0 5h.01m6-10a17 17 0 0 1 3 2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m13 6-6 6 6 6m-6-6h13"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C12 4 5 7 5 14a5 5 0 0 0 5 5c7 0 10-7 10-15ZM4 21l9-9"/></symbol>
+  </svg>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="masthead">
+    <div class="brand"><img src="./manzil.svg" alt="" width="42" height="42"><h1>مَنزل <bdi lang="en">MANZIL</bdi></h1></div>
+    <span id="connection" class="connection" role="status" hidden></span>
+  </header>
+  <main id="main">
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <section id="authShell" class="auth" aria-labelledby="authHeading">
+      <div class="welcome">
+        <svg class="welcome-art" viewBox="0 0 200 150" fill="none" aria-hidden="true">
+          <circle cx="109" cy="73" r="62" fill="#295344"/><circle cx="109" cy="73" r="49" stroke="#63846b" stroke-width="1" stroke-dasharray="3 6"/>
+          <path d="M69 72 109 38l40 34v49H69z" fill="#205043" stroke="#f2d7a6" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M87 85h44l-5 24H92zM98 87v-9a11 11 0 0 1 22 0v9M101 92l2 11m14-11-2 11" stroke="#d8e8ba" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M47 100c-14-8-11-23-9-28 12 7 16 17 9 28Zm0 0c-9 2-19-2-23-9 11-2 20 2 23 9Zm3 16-3-16m112-16c10-9 19-7 25-3-6 8-15 10-25 3Zm0 0c0-10 7-18 13-20 2 9-3 15-13 20Zm-4 18 4-18" stroke="#a1be93" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m63 37 5-5m-5 0 5 5m87 9 7-6m-7 0 7 6M101 10v5m-2.5-2.5h5" stroke="#f2d7a6" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <h2 id="authHeading">مشتريات البيت<br>في مكانٍ واحد</h2>
+        <p>قائمة مشتركة لأهل البيت.</p>
+      </div>
+      <form id="login" class="form-panel">
+        <h2>تسجيل الدخول</h2>
+        <label for="email">البريد الإلكتروني</label>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><input id="email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
+        <label for="password">كلمة المرور</label>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><input id="password" name="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button id="showPassword" type="button" class="icon-button" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+        <button type="submit" class="primary">دخول <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button type="button" id="resetPassword" class="text-button">تعيين كلمة المرور</button>
+      </form>
+      <form id="resetForm" class="form-panel" hidden>
+        <h2 id="resetHeading" tabindex="-1">تعيين كلمة المرور</h2>
+        <p class="muted">أدخل البريد المعتمد ليصلك رابط تعيين كلمة المرور.</p>
+        <label for="resetEmail">البريد الإلكتروني</label>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><input id="resetEmail" name="resetEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
+        <button class="primary" type="submit">إرسال الرابط</button>
+        <button class="text-button" id="backLogin" type="button">العودة إلى تسجيل الدخول</button>
+      </form>
+      <p class="privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> لأفراد البيت المصرّح لهم</p>
+    </section>
+    <section id="sessionGate" class="state-card" hidden>
+      <h2 id="gateHeading" tabindex="-1">التحقق من الحساب</h2>
+      <p id="gateCopy" class="muted"></p>
+      <div class="gate-actions"><button type="button" id="retryGate" class="secondary" hidden>إعادة المحاولة</button><button type="button" id="gateLogout" class="text-button">تسجيل الخروج</button></div>
+    </section>
+    <section id="home" hidden>
+      <section id="shopping">
+        <div class="section-head"><div><h2 tabindex="-1">قائمة البيت</h2><p>المشتريات المشتركة</p></div><button class="action-chip" type="button" data-go="catalog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> إضافة</button></div>
+        <div class="progress-card">
+          <div class="progress-heading"><div><h3>تقدّم المشتريات</h3><p id="progressCopy">تُحدّث لكما مباشرة</p></div><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></div>
+          <progress id="progressBar" value="0" max="1" aria-label="تقدّم المشتريات"></progress>
+          <div class="progress-stats"><div><b id="count">٠</b><span>متبقية</span></div><div><b id="completedCount">٠</b><span>تم شراؤها</span></div></div>
+        </div>
+        <div class="subheading"><h3>المشتريات المتبقية</h3><button class="text-button" type="button" data-go="history">عرض المكتملة</button></div>
+        <div id="pending" class="rows"></div>
+      </section>
+      <section id="catalog" hidden>
+        <div class="section-head"><div><h2 tabindex="-1">دليل الأغراض</h2><p>أضف احتياجات البيت إلى القائمة</p></div><button class="action-chip" type="button" id="openCustom"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> غرض جديد</button></div>
+        <label for="search" class="sr-only">ابحث عن غرض</label>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" name="search" type="search" placeholder="ابحث عن غرض…" autocomplete="off"></div>
+        <div class="filters"><label class="category-field">التصنيف<select id="category" name="category"><option value="">الكل</option></select></label><label class="favorite-filter"><input type="checkbox" id="favoritesOnly"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> المفضلة فقط</label></div>
+        <div id="cards" class="catalog-grid"></div>
+      </section>
+      <section id="history" hidden>
+        <div class="section-head"><div><h2 tabindex="-1">المشتريات السابقة</h2><p>تابع ما تم شراؤه ومن اشتراه</p></div></div>
+        <div class="segmented" aria-label="المكتملة والسجل"><button id="showCompleted" type="button" aria-pressed="true">تم الشراء</button><button id="loadArchive" type="button" aria-pressed="false">السجل السابق</button></div>
+        <section id="completedView" aria-labelledby="completedHeading"><h3 id="completedHeading" class="sr-only">الأغراض المشتراة</h3><div id="completed" class="rows"></div></section>
+        <section id="archiveView" aria-labelledby="archiveHeading" hidden><h3 id="archiveHeading" class="sr-only">السجل السابق</h3><div id="archive" class="rows" aria-live="polite"></div></section>
+      </section>
+      <section id="account" hidden>
+        <div class="section-head"><div><h2 tabindex="-1">الحساب</h2><p>عضويتك في قائمة البيت</p></div></div>
+        <div class="account-card"><span class="round-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span><div><h3>حسابك المعتمد</h3><bdi id="accountEmail"></bdi></div></div>
+        <button class="secondary logout" id="openLogout" type="button"><svg class="icon" aria-hidden="true"><use href="#i-exit"/></svg> تسجيل الخروج</button>
+      </section>
+      <nav class="dock" aria-label="أقسام التطبيق">
+        <div class="dock-inner">
+          <button data-tab="shopping" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>القائمة</span></button>
+          <button data-tab="catalog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>الأغراض</span></button>
+          <button data-tab="history"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>السجل</span></button>
+          <button data-tab="account"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>الحساب</span></button>
+        </div>
+      </nav>
+    </section>
+    <dialog id="quantityDialog" aria-labelledby="chosenName">
+      <form id="quantityForm">
+        <div class="dialog-head"><h2 id="chosenName"></h2><button id="cancelQty" type="button" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <fieldset><legend>الكمية</legend><div class="stepper"><button type="button" id="minus" aria-label="تقليل الكمية"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="qty" aria-live="polite">١</output><button type="button" id="plus" aria-label="زيادة الكمية"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><div id="presets" class="presets"></div></fieldset>
+        <label for="unit">الوحدة</label><select id="unit" name="unit"><option>حبة</option><option>كغ</option><option>غرام</option><option>لتر</option><option>عبوة</option><option>علبة</option><option>كرتون</option><option>ربطة</option></select>
+        <button type="submit" class="primary">إضافة للقائمة</button>
+      </form>
+    </dialog>
+    <dialog id="customDialog" aria-labelledby="customHeading">
+      <form id="customForm">
+        <div class="dialog-head"><h2 id="customHeading">غرض جديد</h2><button id="cancelCustom" type="button" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <label for="customName">اسم الغرض</label><input id="customName" name="customName" maxlength="128" placeholder="مثال: شاي أخضر" autocomplete="off" required>
+        <button class="primary" type="submit">اختيار الكمية <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </form>
+    </dialog>
+    <dialog id="logoutDialog" aria-labelledby="logoutHeading">
+      <form method="dialog">
+        <div class="dialog-head"><h2 id="logoutHeading">تسجيل الخروج؟</h2><button type="submit" value="cancel" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <p class="muted">ستحتاج إلى تسجيل الدخول مجدداً لفتح قائمة البيت.</p>
+        <button id="logout" type="submit" value="logout" class="primary">تسجيل الخروج</button>
+        <button type="submit" value="cancel" class="text-button">البقاء في المنزل</button>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

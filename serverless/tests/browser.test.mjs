@@ -36,7 +36,7 @@ before(async () => {
     if (!/^[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
     const extension = file.split('.').at(-1);
     const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
-      webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml' };
+      webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
     try {
       const asset = await readFile('.test-dist/' + file);
       response.writeHead(200, { 'Content-Type': mime[extension] ?? 'application/octet-stream' }).end(asset);
@@ -89,22 +89,28 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       }
       await a.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 
+      await a.locator('#resetPassword').click();
+      await a.locator('#resetEmail').fill(members[0].email);
+      await a.locator('#resetForm button[type=submit]').click();
+      await expect(a.locator('#notice')).toContainText('رابط تعيين كلمة المرور');
+      await a.locator('#backLogin').click();
       await signIn(a, { ...members[0], password: randomUUID() });
       await expect(a.locator('#notice')).toContainText('تعذر تسجيل الدخول');
       await Promise.all([signIn(a, members[0]), signIn(b, members[1])]);
       await expect(a.locator('#connection')).toContainText('متصل');
       await expect(b.locator('#connection')).toContainText('متصل');
       await a.locator('[data-tab=catalog]').click();
+      await a.locator('#openCustom').click();
       await a.locator('#customName').fill('شاي اختبار');
-      await a.locator('#customForm button').click();
-      await a.locator('#presets').getByRole('button', { name: '2', exact: true }).click();
+      await a.locator('#customForm button[type=submit]').click();
+      await a.locator('#presets').getByRole('button', { name: '٢', exact: true }).click();
       await a.locator('#unit').selectOption('علبة');
       await a.locator('#quantityForm button[type=submit]').click();
       const pending = b.locator('#pending article').filter({ hasText: 'شاي اختبار' });
-      await expect(pending).toContainText('2 علبة');
+      await expect(pending).toContainText('٢ علبة');
       await a.getByRole('button', { name: 'المفضلة: شاي اختبار' }).click();
       await a.locator('#favoritesOnly').check();
-      await expect(a.locator('#cards > div')).toHaveCount(1);
+      await expect(a.locator('#cards .product')).toHaveCount(1);
       await pending.getByRole('button', { name: 'تم الشراء' }).click();
       await a.locator('[data-tab=history]').click();
       await b.locator('[data-tab=history]').click();
@@ -112,19 +118,19 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(b.locator('#completed')).toContainText('اشتريته أنت');
       await b.locator('#completed').getByRole('button', { name: 'تراجع' }).click();
       await b.locator('[data-tab=shopping]').click();
-      await expect(pending).toContainText('2 علبة');
+      await expect(pending).toContainText('٢ علبة');
       await pending.getByRole('button', { name: 'تم الشراء' }).click();
       await expect(a.locator('#completed')).toContainText('اشتراه الطرف الآخر');
       await a.locator('[data-tab=catalog]').click();
-      await a.locator('#cards').getByRole('button', { name: '＋ شاي اختبار' }).click();
-      await a.locator('#presets').getByRole('button', { name: '5', exact: true }).click();
+      await a.locator('#cards').getByRole('button', { name: 'شاي اختبار', exact: true }).click();
+      await a.locator('#presets').getByRole('button', { name: '٥', exact: true }).click();
       await a.locator('#unit').selectOption('غرام');
       await a.locator('#quantityForm button[type=submit]').click();
-      await expect(pending).toContainText('5 غرام');
+      await expect(pending).toContainText('٥ غرام');
       await a.locator('[data-tab=history]').click();
       await a.locator('#loadArchive').click();
       await expect(a.locator('#archive article')).toHaveCount(1);
-      await expect(a.locator('#archive')).toContainText('2 علبة');
+      await expect(a.locator('#archive')).toContainText('٢ علبة');
       await expect(a.locator('#archive')).toContainText('اشتراه الطرف الآخر');
 
       await contextB.setOffline(true);
@@ -133,18 +139,20 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await contextB.setOffline(false);
       await expect(b.locator('#connection')).toContainText('متصل');
       await expect(pending.getByRole('button')).toBeEnabled();
+      await a.locator('[data-tab=account]').click();
+      await a.locator('#openLogout').click();
       await a.locator('#logout').click();
       await expect(a.locator('#home')).toBeHidden();
       await signIn(a, members[2]);
       await expect(a.locator('#notice')).toContainText('غير مصرح');
       await expect(a.locator('#pending')).toBeEmpty();
       await expect(a.locator('#archive')).toBeEmpty();
-      await a.locator('#logout').click();
+      await a.locator('#gateLogout').click();
       await signIn(a, members[1]);
       await expect(a.locator('#connection')).toContainText('متصل');
       await a.locator('[data-tab=catalog]').click();
       await a.locator('#favoritesOnly').check();
-      await expect(a.locator('#cards > div')).toHaveCount(0);
+      await expect(a.locator('#cards .product')).toHaveCount(0);
     } finally {
       await browser.close();
     }

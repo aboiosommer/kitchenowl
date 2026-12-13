@@ -4,20 +4,27 @@ const assetPaths = new Set(MANZIL_ASSETS.map(file => new URL(file, self.registra
 const indexPage = new URL('index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll([...assetPaths])));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll([...assetPaths].map(url => new Request(url, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(names => Promise.all(names
-    .filter(name => name.startsWith(prefix) && name !== cacheName)
-    .map(name => caches.delete(name)))));
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith(prefix) && name !== cacheName)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  const isHome = url.href === self.registration.scope || url.href === indexPage;
+  const isHome = request.mode === 'navigate' && [self.registration.scope, indexPage].includes(url.origin + url.pathname);
   if (!assetPaths.has(url.href) && !isHome) return;
 
   event.respondWith(caches.open(cacheName).then(async cache => {
