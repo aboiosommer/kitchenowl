@@ -1,0 +1,252 @@
+@frozen|produce|الخضار والفاكهة المجمدة|pack
+m3_frozen_peas~Frozen peas~بازلاء مجمدة
+m3_frozen_sweetcorn~Frozen sweetcorn~ذرة مجمدة
+m3_frozen_okra~Frozen okra~بامية مجمدة
+m3_frozen_molokhia~Frozen molokhia~ملوخية مجمدة
+m3_frozen_spinach~Frozen spinach~سبانخ مجمدة
+m3_frozen_broccoli~Frozen broccoli~بروكولي مجمد
+m3_frozen_cauliflower~Frozen cauliflower~قرنبيط مجمد
+m3_frozen_green_beans~Frozen green beans~فاصولياء خضراء مجمدة
+m3_frozen_chopped_onions~Frozen chopped onions~بصل مفروم مجمد
+m3_frozen_diced_carrots~Frozen diced carrots~جزر مكعبات مجمد
+m3_frozen_artichoke_hearts~Frozen artichoke hearts~قلوب خرشوف مجمدة
+m3_frozen_edamame~Frozen edamame~إدامامي مجمد
+m3_frozen_mushroom_mix~Frozen mushroom mix~فطر مشكل مجمد
+m3_frozen_bell_pepper_strips~Frozen bell pepper strips~شرائح فلفل رومي مجمدة
+m3_frozen_mashed_potatoes~Frozen mashed potatoes~بطاطا مهروسة مجمدة
+m3_frozen_fries~Frozen fries~بطاطا للقلي مجمدة
+m3_frozen_hash_browns~Frozen hash browns~هاش براون مجمد
+m3_frozen_strawberries~Frozen strawberries~فراولة مجمدة
+m3_frozen_berries~Frozen berries~توت مشكل مجمد
+m3_frozen_blueberries~Frozen blueberries~توت أزرق مجمد
+m3_frozen_mango~Frozen mango~مانجو مجمدة
+m3_frozen_acai_puree~Frozen açaí purée~هريس آساي مجمد
+m3_frozen_pineapple~Frozen pineapple~أناناس مجمد
+
+@frozen|ready|المعجنات والوجبات المجمدة|pack
+m3_frozen_beef_burgers~Frozen beef burgers~برغر بقري مجمد
+m3_frozen_falafel~Frozen falafel~فلافل مجمدة
+m3_frozen_kibbeh~Frozen kibbeh~كبة مجمدة
+m3_frozen_cheese_sambousek~Frozen cheese sambousek~سمبوسة جبن مجمدة
+m3_frozen_meat_sambousek~Frozen meat sambousek~سمبوسة لحم مجمدة
+m3_frozen_vegetable_samosas~Frozen vegetable samosas~سمبوسة خضار مجمدة
+m3_frozen_spring_rolls~Frozen spring rolls~سبرينغ رول مجمدة
+m3_frozen_gyoza~Frozen gyoza~غيوزا مجمدة
+m3_frozen_wontons~Frozen wontons~وونتون مجمد
+m3_frozen_bao_buns~Frozen bao buns~لفائف باو مجمدة
+m3_frozen_breaded_shrimp~Frozen breaded shrimp~روبيان بالبقسماط مجمد
+m3_frozen_onion_rings~Frozen onion rings~حلقات بصل مجمدة
+m3_frozen_mozzarella_sticks~Frozen mozzarella sticks~أصابع موزاريلا مجمدة
+m3_frozen_puff_pastry~Frozen puff pastry~عجين مورق مجمد
+m3_frozen_phyllo~Frozen phyllo~رقائق جلاش مجمدة
+m3_frozen_kunafa_dough~Frozen kunafa dough~عجينة كنافة مجمدة
+m3_frozen_paratha~Frozen paratha~براتا مجمدة
+m3_frozen_pizza~Frozen pizza~بيتزا مجمدة
+m3_frozen_lasagna~Frozen lasagna~لازانيا مجمدة
+m3_frozen_mac_and_cheese~Frozen mac and cheese~معكرونة بالجبن مجمدة
+m3_frozen_waffles~Frozen waffles~وافل مجمد
+m3_frozen_plain_croissants~Frozen plain croissants~كرواسون مجمد
+m3_frozen_chicken_strips~Frozen chicken strips~شرائح دجاج مجمدة
+m3_frozen_vegetable_burgers~Frozen vegetable burgers~برغر خضار مجمد
+m3_frozen_sausage_rolls~Frozen sausage rolls~لفائف سجق مجمدة
+
+@frozen|desserts|المثلجات والحلويات المجمدة|pack
+m3_dairy_ice_cream~Dairy ice cream~آيس كريم بالحليب
+m3_gelato~Gelato~جيلاتو
+m3_fruit_sorbet~Fruit sorbet~سوربيه فواكه
+m3_ice_pops~Ice pops~مصاصات مثلجة
+m3_ice_cream_sandwich~Ice cream sandwich~ساندويتش آيس كريم
+m3_frozen_yogurt~Frozen yogurt~زبادي مثلج
+m3_plant_based_ice_cream~Plant-based ice cream~آيس كريم نباتي
+m3_mochi_ice_cream~Mochi ice cream~موتشي آيس كريم
+m3_frozen_cheesecake~Frozen cheesecake~تشيزكيك مجمد
+m3_frozen_fruit_pie~Frozen fruit pie~فطيرة فواكه مجمدة
+m3_frozen_cream_puffs~Frozen cream puffs~كرات كريمة مجمدة
+m3_kulfi~Kulfi~كولفي
+m3_granita~Granita~غرانيتا
+m3_ice_cubes~Ice cubes~مكعبات ثلج
+
+@beverages|coffee|القهوة وملحقاتها|small
+m3_whole_coffee_beans~Whole coffee beans~بن حب
+m3_ground_coffee~Ground coffee~بن مطحون
+m3_turkish_coffee~Turkish coffee~قهوة تركية
+m3_instant_coffee~Instant coffee~قهوة سريعة الذوبان
+m3_decaffeinated_coffee~Decaffeinated coffee~قهوة منزوعة الكافيين
+m3_espresso_capsules~Espresso capsules~كبسولات إسبريسو
+m3_coffee_pods~Coffee pods~وسادات قهوة
+m3_cold_brew_concentrate~Cold brew concentrate~قهوة باردة مركزة
+m3_ready_iced_latte~Ready iced latte~لاتيه مثلج جاهز
+m3_coffee_whitener~Coffee whitener~مبيض قهوة
+m3_coffee_syrup~Coffee syrup~شراب منكّه للقهوة
+m3_coffee_paper_filters~Coffee paper filters~مرشحات قهوة ورقية
+m3_coffee_chicory_blend~Coffee chicory blend~خلطة قهوة وهندباء
+m3_spiced_qishr_coffee~Spiced qishr coffee~قهوة قشر بالبهارات
+m3_green_coffee_beans~Green coffee beans~بن أخضر
+m3_cocoa_drink_powder~Cocoa drink powder~بودرة شراب الكاكاو
+
+@beverages|tea|الشاي والمنقوع|small
+m3_loose_black_tea~Loose black tea~شاي أسود أوراق
+m3_black_tea_bags~Black tea bags~أكياس شاي أسود
+m3_green_tea~Green tea~شاي أخضر
+m3_white_tea~White tea~شاي أبيض
+m3_oolong_tea~Oolong tea~شاي أولونغ
+m3_matcha~Matcha~ماتشا
+m3_earl_grey_tea~Earl Grey tea~شاي إيرل غراي
+m3_english_breakfast_tea~English breakfast tea~شاي فطور إنجليزي
+m3_karak_tea_mix~Karak tea mix~خليط شاي كرك
+m3_masala_chai_blend~Masala chai blend~خلطة شاي ماسالا
+m3_rooibos_tea~Rooibos tea~شاي رويبوس
+m3_chamomile_tea~Chamomile tea~شاي بابونج
+m3_peppermint_tea~Peppermint tea~شاي نعناع
+m3_hibiscus_tea~Hibiscus tea~كركديه
+m3_fennel_tea~Fennel tea~شاي شمر
+m3_anise_tea~Anise tea~شاي يانسون
+m3_ginger_infusion~Ginger infusion~منقوع زنجبيل
+m3_lemon_verbena_tea~Lemon verbena tea~شاي لويزة
+m3_ginger_and_lemon_tea~Ginger and lemon tea~شاي زنجبيل وليمون
+m3_yerba_mate~Yerba mate~متة
+m3_jasmine_tea~Jasmine tea~شاي ياسمين
+m3_iced_tea~Iced tea~شاي مثلج
+
+@beverages|juice|العصائر والمياه والمشروبات|liquid
+m3_mineral_water~Mineral water~ماء معدني
+m3_coconut_water~Coconut water~ماء جوز الهند
+m3_tonic_water~Tonic water~ماء تونيك
+m3_ginger_ale~Ginger ale~مشروب زنجبيل غازي
+m3_ginger_beer_alcohol_free~Ginger beer alcohol free~شراب زنجبيل غير كحولي
+m3_lemon_lime_soda~Lemon-lime soda~مشروب غازي ليمون
+m3_orange_soda~Orange soda~مشروب برتقال غازي
+m3_root_beer_alcohol_free~Root beer alcohol free~مشروب جذور غير كحولي
+m3_club_soda~Club soda~صودا ماء
+m3_orange_juice~Orange juice~عصير برتقال
+m3_apple_juice~Apple juice~عصير تفاح
+m3_mango_nectar~Mango nectar~نكتار مانجو
+m3_pomegranate_juice~Pomegranate juice~عصير رمان
+m3_pineapple_juice~Pineapple juice~عصير أناناس
+m3_grape_juice~Grape juice~عصير عنب
+m3_carrot_juice~Carrot juice~عصير جزر
+m3_beetroot_juice~Beetroot juice~عصير شمندر
+m3_prune_juice~Prune juice~عصير برقوق مجفف
+m3_tomato_juice~Tomato juice~عصير طماطم
+m3_vegetable_juice_blend~Vegetable juice blend~عصير خضار مشكل
+m3_lemonade~Lemonade~ليمونادة
+m3_mint_lemonade~Mint lemonade~ليمون بالنعناع
+m3_tamarind_drink~Tamarind drink~شراب تمر هندي
+m3_jallab_drink~Jallab drink~جلاب
+m3_qamar_al_din_drink~Qamar al-din drink~شراب قمر الدين
+m3_carob_drink~Carob drink~شراب خروب
+m3_berry_cordial~Berry cordial~شراب توت مركز
+m3_sports_drink~Sports drink~مشروب رياضي
+m3_electrolyte_drink_powder~Electrolyte drink powder~بودرة مشروب أملاح
+m3_kombucha~Kombucha~كومبوتشا
+m3_protein_shake~Protein shake~مشروب بروتين
+m3_milkshake~Milkshake~ميلك شيك
+m3_drinking_chocolate_milk~Drinking chocolate milk~حليب بالشوكولاتة
+
+@snacks|nuts|المكسرات والبذور والفواكه المجففة|weight
+m3_almonds~Almonds~لوز
+m3_walnuts~Walnuts~جوز عين الجمل
+m3_pistachios~Pistachios~فستق حلبي
+m3_hazelnuts~Hazelnuts~بندق
+m3_pecans~Pecans~جوز بيكان
+m3_macadamia_nuts~Macadamia nuts~مكاديميا
+m3_brazil_nuts~Brazil nuts~جوز برازيلي
+m3_pine_nuts~Pine nuts~صنوبر
+m3_peanuts~Peanuts~فول سوداني
+m3_chestnuts~Chestnuts~كستناء
+m3_pumpkin_seeds~Pumpkin seeds~بذور قرع
+m3_sunflower_seeds~Sunflower seeds~بذور دوار الشمس
+m3_watermelon_seeds~Watermelon seeds~بذور بطيخ
+m3_flax_seeds~Flax seeds~بذور كتان
+m3_hemp_hearts~Hemp hearts~بذور قنب مقشورة
+m3_raisins~Raisins~زبيب
+m3_dried_apricots~Dried apricots~مشمش مجفف
+m3_dried_figs~Dried figs~تين مجفف
+m3_prunes~Prunes~برقوق مجفف
+m3_dried_mango~Dried mango~مانجو مجففة
+m3_dried_cranberries~Dried cranberries~توت بري مجفف
+m3_dried_cherries~Dried cherries~كرز مجفف
+m3_dried_mulberries~Dried mulberries~توت شامي مجفف
+m3_banana_chips~Banana chips~رقائق موز مجفف
+m3_coconut_chips~Coconut chips~رقائق جوز هند
+m3_trail_mix~Trail mix~خليط مكسرات وفواكه مجففة
+m3_roasted_chickpeas~Roasted chickpeas~حمص محمص
+m3_puffed_lotus_seeds~Puffed lotus seeds~بذور لوتس منفوشة
+
+@snacks|savory|المقرمشات والوجبات المالحة|pack
+m3_tortilla_chips~Tortilla chips~رقائق تورتيلا
+m3_pita_chips~Pita chips~رقائق خبز عربي
+m3_corn_puffs~Corn puffs~مقرمشات ذرة منفوشة
+m3_cheese_crackers~Cheese crackers~كراكرز جبن
+m3_water_crackers~Water crackers~كراكرز ماء
+m3_rice_crackers~Rice crackers~مقرمشات أرز
+m3_rice_cakes~Rice cakes~أقراص أرز منفوش
+m3_corn_cakes~Corn cakes~أقراص ذرة منفوشة
+m3_seaweed_snacks~Seaweed snacks~رقائق طحالب بحرية
+m3_pretzels~Pretzels~بريتزل مالح
+m3_breadsticks~Breadsticks~أعواد خبز
+m3_popcorn_kernels~Popcorn kernels~حبوب فشار
+m3_ready_popcorn~Ready popcorn~فشار جاهز
+m3_microwave_popcorn~Microwave popcorn~فشار للميكروويف
+m3_vegetable_crisps~Vegetable crisps~رقائق خضار مقلية
+m3_lentil_crisps~Lentil crisps~رقائق عدس
+m3_prawn_crackers~Prawn crackers~مقرمشات روبيان
+m3_poppadoms~Poppadoms~بابادوم
+m3_snack_mix~Snack mix~مقرمشات مشكلة
+m3_roasted_broad_beans~Roasted broad beans~فول محمص
+m3_roasted_corn_nuts~Roasted corn nuts~ذرة محمصة مقرمشة
+
+@snacks|sweets|الحلوى والشوكولاتة|pack
+m3_milk_chocolate_bar~Milk chocolate bar~لوح شوكولاتة بالحليب
+m3_dark_chocolate_bar~Dark chocolate bar~لوح شوكولاتة داكنة
+m3_white_chocolate_bar~White chocolate bar~لوح شوكولاتة بيضاء
+m3_chocolate_truffles~Chocolate truffles~ترافل شوكولاتة
+m3_chocolate_pralines~Chocolate pralines~برالين شوكولاتة
+m3_chocolate_wafer~Chocolate wafer~ويفر شوكولاتة
+m3_wafer_rolls~Wafer rolls~لفائف ويفر
+m3_sandwich_cookies~Sandwich cookies~بسكويت محشو
+m3_digestive_biscuits~Digestive biscuits~بسكويت دايجستف
+m3_oat_cookies~Oat cookies~بسكويت شوفان
+m3_ginger_biscuits~Ginger biscuits~بسكويت زنجبيل
+m3_tea_biscuits~Tea biscuits~بسكويت شاي
+m3_shortbread~Shortbread~شورت بريد
+m3_date_maamoul~Date maamoul~معمول تمر
+m3_nut_maamoul~Nut maamoul~معمول مكسرات
+m3_sesame_brittle~Sesame brittle~سمسمية
+m3_peanut_brittle~Peanut brittle~فولية
+m3_nougat~Nougat~نوغا
+m3_halva~Halva~حلاوة طحينية
+m3_turkish_delight~Turkish delight~راحة الحلقوم
+m3_marshmallows~Marshmallows~مارشميلو
+m3_gummy_candy~Gummy candy~حلوى جيلاتينية
+m3_hard_candy~Hard candy~حلوى صلبة
+m3_toffee~Toffee~توفي
+m3_caramels~Caramels~حلوى كراميل
+m3_fudge~Fudge~فادج
+m3_lollipops~Lollipops~مصاصات حلوى
+m3_mints_candy~Mints candy~حلوى نعناع
+m3_fruit_leather~Fruit leather~لفائف فاكهة مجففة
+m3_jelly_dessert_cups~Jelly dessert cups~أكواب جيلي جاهزة
+m3_chocolate_spread~Chocolate spread~كريمة شوكولاتة للدهن
+m3_peanut_butter~Peanut butter~زبدة فول سوداني
+m3_almond_butter~Almond butter~زبدة لوز
+m3_pistachio_spread~Pistachio spread~كريمة فستق للدهن
+
+@snacks|breakfast|الفطور والحبوب الجاهزة|pack
+m3_cornflakes~Cornflakes~رقائق ذرة للفطور
+m3_wheat_flakes~Wheat flakes~رقائق قمح للفطور
+m3_bran_flakes~Bran flakes~رقائق نخالة
+m3_chocolate_cereal~Chocolate cereal~حبوب فطور بالشوكولاتة
+m3_muesli~Muesli~موسلي
+m3_granola~Granola~غرانولا
+m3_porridge_sachets~Porridge sachets~أكياس عصيدة شوفان
+m3_granola_bars~Granola bars~ألواح غرانولا
+m3_protein_bars~Protein bars~ألواح بروتين
+m3_fruit_and_nut_bars~Fruit and nut bars~ألواح فاكهة ومكسرات
+m3_breakfast_biscuits~Breakfast biscuits~بسكويت فطور
+m3_date_bars~Date bars~ألواح تمر
+m3_honey_breakfast_cereal~Honey breakfast cereal~حبوب فطور بالعسل
+m3_shredded_wheat_cereal~Shredded wheat cereal~وسائد قمح للفطور
+m3_puffed_wheat_cereal~Puffed wheat cereal~قمح منفوش للفطور
+m3_instant_barley_porridge~Instant barley porridge~عصيدة شعير سريعة
+m3_instant_rice_porridge~Instant rice porridge~عصيدة أرز سريعة

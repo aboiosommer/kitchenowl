@@ -1,0 +1,296 @@
+@cleaning|surface|تنظيف الأسطح والأرضيات|liquid
+m3_all_purpose_cleaner~All-purpose cleaner~منظف متعدد الاستعمالات
+m3_disinfectant_spray~Disinfectant spray~بخاخ مطهر للأسطح
+m3_disinfectant_wipes~Disinfectant wipes~مناديل مطهرة للأسطح
+m3_wood_floor_cleaner~Wood floor cleaner~منظف أرضيات خشبية
+m3_marble_cleaner~Marble cleaner~منظف رخام
+m3_tile_cleaner~Tile cleaner~منظف بلاط
+m3_grout_cleaner~Grout cleaner~منظف فواصل البلاط
+m3_glass_cleaner~Glass cleaner~منظف زجاج
+m3_mirror_wipes~Mirror wipes~مناديل تنظيف المرايا
+m3_stainless_steel_cleaner~Stainless steel cleaner~منظف ستانلس ستيل
+m3_copper_polish~Copper polish~ملمع نحاس
+m3_silver_polish~Silver polish~ملمع فضة
+m3_furniture_polish~Furniture polish~ملمع أثاث
+m3_leather_cleaner~Leather cleaner~منظف جلد
+m3_granite_countertop_cleaner~Granite countertop cleaner~منظف أسطح جرانيت
+m3_carpet_shampoo~Carpet shampoo~شامبو سجاد
+m3_carpet_stain_remover~Carpet stain remover~مزيل بقع السجاد
+m3_upholstery_cleaner~Upholstery cleaner~منظف مفروشات
+m3_whiteboard_cleaner~Whiteboard cleaner~منظف سبورة بيضاء
+m3_screen_cleaning_spray~Screen cleaning spray~بخاخ تنظيف شاشات
+m3_eyeglass_cleaning_wipes~Eyeglass cleaning wipes~مناديل تنظيف نظارات
+m3_shoe_cleaner~Shoe cleaner~منظف أحذية
+m3_shoe_polish~Shoe polish~ملمع أحذية
+m3_dusting_spray~Dusting spray~بخاخ إزالة الغبار
+
+@cleaning|kitchen|تنظيف المطبخ والأواني|pack
+m3_dishwasher_tablets~Dishwasher tablets~أقراص غسالة الصحون
+m3_dishwasher_powder~Dishwasher powder~مسحوق غسالة الصحون
+m3_dishwasher_gel~Dishwasher gel~جل غسالة الصحون
+m3_dishwasher_rinse_aid~Dishwasher rinse aid~ملمع غسالة الصحون
+m3_dishwasher_salt~Dishwasher salt~ملح غسالة الصحون
+m3_dishwasher_machine_cleaner~Dishwasher machine cleaner~منظف غسالة الصحون
+m3_oven_cleaner~Oven cleaner~منظف أفران
+m3_stovetop_degreaser~Stovetop degreaser~مزيل دهون الموقد
+m3_ceramic_hob_cleaner~Ceramic hob cleaner~منظف موقد سيراميك
+m3_range_hood_filter~Range hood filter~فلتر شفاط مطبخ
+m3_kettle_descaler~Kettle descaler~مزيل ترسبات الغلاية
+m3_coffee_machine_cleaning_tablets~Coffee machine cleaning tablets~أقراص تنظيف ماكينة القهوة
+m3_coffee_machine_descaler~Coffee machine descaler~مزيل ترسبات ماكينة القهوة
+m3_refrigerator_deodorizer~Refrigerator deodorizer~مزيل روائح الثلاجة
+m3_bottle_brush~Bottle brush~فرشاة تنظيف الزجاجات
+m3_dish_brush~Dish brush~فرشاة جلي الصحون
+m3_steel_wool_pads~Steel wool pads~ليف سلكي
+m3_non_scratch_scouring_pad~Non-scratch scouring pad~ليفة جلي لا تخدش
+m3_sink_strainer~Sink strainer~مصفاة حوض
+m3_drain_cleaning_brush~Drain cleaning brush~فرشاة تنظيف المصرف
+m3_microfiber_cleaning_cloth~Microfiber cleaning cloth~قطعة تنظيف مايكروفايبر
+
+@cleaning|bath|تنظيف وتعقيم الحمام|pack
+m3_toilet_bowl_cleaner~Toilet bowl cleaner~منظف المرحاض
+m3_toilet_rim_block~Toilet rim block~قالب تنظيف حافة المرحاض
+m3_toilet_tank_tablets~Toilet tank tablets~أقراص تنظيف خزان المرحاض
+m3_toilet_brush~Toilet brush~فرشاة مرحاض
+m3_plunger~Plunger~مكبس تسليك
+m3_limescale_remover~Limescale remover~مزيل التكلس
+m3_mold_remover_spray~Mold remover spray~بخاخ إزالة العفن
+m3_shower_glass_squeegee~Shower glass squeegee~مساحة زجاج الدش
+m3_drain_unblocker~Drain unblocker~مزيل انسداد المجاري
+m3_drain_hair_catcher~Drain hair catcher~مصفاة شعر للمصرف
+m3_bleach~Bleach~مبيض كلوري
+m3_oxygen_bleach~Oxygen bleach~مبيض أكسجيني
+m3_household_disinfectant_liquid~Household disinfectant liquid~سائل تطهير منزلي
+m3_disposable_cleaning_gloves~Disposable cleaning gloves~قفازات تنظيف أحادية الاستخدام
+m3_reusable_rubber_gloves~Reusable rubber gloves~قفازات مطاطية للتنظيف
+m3_air_freshener_spray~Air freshener spray~معطر جو بخاخ
+m3_air_freshener_refill~Air freshener refill~عبوة معطر جو قابلة للتبديل
+m3_moisture_absorber~Moisture absorber~ماص رطوبة
+m3_bathroom_deodorizer~Bathroom deodorizer~مزيل روائح الحمام
+m3_descaling_tablets~Descaling tablets~أقراص إزالة الكلس
+
+@cleaning|laundry|الغسيل والعناية بالأقمشة|pack
+m3_powder_laundry_detergent~Powder laundry detergent~مسحوق غسيل الملابس
+m3_liquid_laundry_detergent~Liquid laundry detergent~سائل غسيل الملابس
+m3_laundry_detergent_pods~Laundry detergent pods~كبسولات غسيل الملابس
+m3_hand_wash_laundry_soap~Hand-wash laundry soap~صابون غسيل يدوي
+m3_delicate_fabric_detergent~Delicate fabric detergent~منظف أقمشة حساسة
+m3_dark_laundry_detergent~Dark laundry detergent~منظف ملابس داكنة
+m3_baby_laundry_detergent~Baby laundry detergent~منظف ملابس الأطفال
+m3_laundry_stain_pretreatment~Laundry stain pretreatment~مزيل بقع الملابس قبل الغسيل
+m3_color_catcher_sheets~Color catcher sheets~مناديل التقاط ألوان الغسيل
+m3_laundry_sanitizer~Laundry sanitizer~مطهر غسيل الملابس
+m3_dryer_sheets~Dryer sheets~مناديل مجفف الملابس
+m3_wool_dryer_balls~Wool dryer balls~كرات صوف للمجفف
+m3_laundry_starch_spray~Laundry starch spray~بخاخ نشا للكي
+m3_iron_descaling_solution~Iron descaling solution~سائل إزالة ترسبات المكواة
+m3_lint_roller~Lint roller~بكرة إزالة الوبر
+m3_lint_roller_refill~Lint roller refill~عبوة بديلة لبكرة الوبر
+m3_mesh_laundry_bag~Mesh laundry bag~كيس شبكي للغسيل
+m3_laundry_pegs~Laundry pegs~مشابك غسيل
+m3_clothesline~Clothesline~حبل غسيل
+m3_laundry_hamper~Laundry hamper~سلة غسيل
+m3_garment_steamer~Garment steamer~جهاز بخار للملابس
+m3_ironing_board_cover~Ironing board cover~غطاء طاولة الكي
+m3_clothes_drying_rack~Clothes drying rack~منشر ملابس
+m3_washing_machine_cleaner~Washing machine cleaner~منظف غسالة الملابس
+
+@cleaning|tools|أدوات التنظيف المنزلي|piece
+m3_broom~Broom~مكنسة يدوية
+m3_dustpan~Dustpan~جاروف غبار
+m3_floor_mop~Floor mop~ممسحة أرضيات
+m3_mop_refill_head~Mop refill head~رأس ممسحة بديل
+m3_mop_bucket~Mop bucket~دلو مسح
+m3_spray_mop~Spray mop~ممسحة بخاخ
+m3_disposable_mop_pads~Disposable mop pads~وسائد مسح أحادية الاستخدام
+m3_dusting_wand~Dusting wand~عصا إزالة الغبار
+m3_duster_refill~Duster refill~عبوة بديلة لمنفضة الغبار
+m3_scrub_brush~Scrub brush~فرشاة فرك
+m3_grout_brush~Grout brush~فرشاة فواصل البلاط
+m3_squeegee~Squeegee~مساحة مطاطية
+m3_vacuum_bags~Vacuum bags~أكياس مكنسة كهربائية
+m3_vacuum_filter~Vacuum filter~فلتر مكنسة كهربائية
+m3_reusable_cellulose_cloth~Reusable cellulose cloth~قطعة تنظيف سليلوز قابلة للغسل
+m3_melamine_cleaning_sponge~Melamine cleaning sponge~إسفنجة ميلامين
+m3_general_cleaning_caddy~General cleaning caddy~سلة أدوات تنظيف
+m3_spray_bottle~Spray bottle~زجاجة بخاخ فارغة
+m3_garden_hose_nozzle~Garden hose nozzle~فوهة خرطوم ماء
+m3_bucket~Bucket~دلو منزلي
+
+@care|oral|العناية بالفم والأسنان|pack
+m3_manual_toothbrush~Manual toothbrush~فرشاة أسنان يدوية
+m3_electric_toothbrush~Electric toothbrush~فرشاة أسنان كهربائية
+m3_electric_toothbrush_heads~Electric toothbrush heads~رؤوس فرشاة أسنان كهربائية
+m3_children_toothbrush~Children toothbrush~فرشاة أسنان أطفال
+m3_travel_toothbrush~Travel toothbrush~فرشاة أسنان للسفر
+m3_fluoride_toothpaste~Fluoride toothpaste~معجون أسنان بالفلورايد
+m3_sensitive_toothpaste~Sensitive toothpaste~معجون أسنان للحساسية
+m3_children_toothpaste~Children toothpaste~معجون أسنان للأطفال
+m3_dental_floss~Dental floss~خيط أسنان
+m3_floss_picks~Floss picks~أعواد خيط الأسنان
+m3_interdental_brushes~Interdental brushes~فرش بين الأسنان
+m3_tongue_scraper~Tongue scraper~منظف لسان
+m3_mouthwash~Mouthwash~غسول فم
+m3_alcohol_free_mouthwash~Alcohol-free mouthwash~غسول فم خالٍ من الكحول
+m3_orthodontic_wax~Orthodontic wax~شمع تقويم الأسنان
+m3_denture_cleanser_tablets~Denture cleanser tablets~أقراص تنظيف طقم الأسنان
+m3_denture_adhesive~Denture adhesive~لاصق طقم أسنان
+m3_miswak_stick~Miswak stick~مسواك
+m3_retainer_cleaning_tablets~Retainer cleaning tablets~أقراص تنظيف مثبت الأسنان
+
+@care|hair|العناية بالشعر|pack
+m3_hair_conditioner~Hair conditioner~بلسم شعر
+m3_leave_in_conditioner~Leave-in conditioner~بلسم شعر دون شطف
+m3_hair_mask~Hair mask~ماسك شعر
+m3_dry_shampoo~Dry shampoo~شامبو جاف
+m3_anti_dandruff_shampoo~Anti-dandruff shampoo~شامبو ضد القشرة
+m3_clarifying_shampoo~Clarifying shampoo~شامبو تنظيف عميق
+m3_children_detangling_spray~Children detangling spray~بخاخ فك تشابك شعر الأطفال
+m3_hair_oil~Hair oil~زيت شعر
+m3_hair_serum~Hair serum~سيروم شعر
+m3_hair_gel~Hair gel~جل شعر
+m3_hair_mousse~Hair mousse~رغوة تصفيف الشعر
+m3_hair_spray~Hair spray~بخاخ تثبيت الشعر
+m3_hair_wax~Hair wax~شمع تصفيف الشعر
+m3_heat_protectant_spray~Heat protectant spray~بخاخ حماية الشعر من الحرارة
+m3_hair_dye_kit~Hair dye kit~طقم صبغة شعر
+m3_henna_hair_powder~Henna hair powder~بودرة حناء للشعر
+m3_hair_styling_cream~Hair styling cream~كريم تصفيف الشعر
+m3_wide_tooth_comb~Wide tooth comb~مشط واسع الأسنان
+m3_hairbrush~Hairbrush~فرشاة شعر
+m3_hair_ties~Hair ties~ربطات شعر
+m3_hair_clips~Hair clips~مشابك شعر
+m3_shower_cap~Shower cap~قبعة استحمام
+m3_scalp_scrub~Scalp scrub~مقشر فروة الرأس
+
+@care|skin|العناية بالبشرة والجسم|pack
+m3_facial_cleanser~Facial cleanser~غسول وجه
+m3_micellar_water~Micellar water~ماء ميسيلار
+m3_makeup_remover~Makeup remover~مزيل مكياج
+m3_facial_toner~Facial toner~تونر وجه
+m3_face_moisturiser~Face moisturiser~مرطب وجه
+m3_body_lotion~Body lotion~لوشن جسم
+m3_hand_cream~Hand cream~كريم يدين
+m3_foot_cream~Foot cream~كريم قدمين
+m3_lip_balm~Lip balm~مرطب شفاه
+m3_petroleum_jelly~Petroleum jelly~هلام بترولي
+m3_aloe_vera_gel~Aloe vera gel~جل ألوفيرا
+m3_face_sunscreen~Face sunscreen~واقي شمس للوجه
+m3_body_sunscreen~Body sunscreen~واقي شمس للجسم
+m3_after_sun_lotion~After sun lotion~لوشن بعد الشمس
+m3_body_scrub~Body scrub~مقشر جسم
+m3_face_scrub~Face scrub~مقشر وجه
+m3_face_sheet_mask~Face sheet mask~قناع ورقي للوجه
+m3_clay_face_mask~Clay face mask~قناع طين للوجه
+m3_bath_salts~Bath salts~أملاح استحمام
+m3_bubble_bath~Bubble bath~رغوة استحمام
+m3_bath_sponge~Bath sponge~ليفة استحمام
+m3_loofah~Loofah~لوف طبيعي
+m3_pumice_stone~Pumice stone~حجر خفاف
+m3_facial_cotton_rounds~Facial cotton rounds~أقراص قطن للوجه
+m3_cotton_swabs~Cotton swabs~أعواد قطن
+m3_cotton_balls~Cotton balls~كرات قطن
+m3_unscented_body_powder~Unscented body powder~بودرة جسم غير معطرة
+m3_hand_sanitiser_gel~Hand sanitiser gel~جل تعقيم اليدين
+
+@care|grooming|الحلاقة والعناية اليومية|pack
+m3_disposable_razor~Disposable razor~شفرة حلاقة أحادية الاستخدام
+m3_razor_blade_cartridges~Razor blade cartridges~عبوة شفرات حلاقة بديلة
+m3_safety_razor~Safety razor~موس حلاقة آمن
+m3_shaving_foam~Shaving foam~رغوة حلاقة
+m3_shaving_gel~Shaving gel~جل حلاقة
+m3_shaving_brush~Shaving brush~فرشاة حلاقة
+m3_aftershave_balm~Aftershave balm~بلسم بعد الحلاقة
+m3_beard_oil~Beard oil~زيت لحية
+m3_beard_comb~Beard comb~مشط لحية
+m3_beard_trimmer~Beard trimmer~ماكينة تهذيب لحية
+m3_hair_removal_cream~Hair removal cream~كريم إزالة الشعر
+m3_wax_strips~Wax strips~شرائط شمع لإزالة الشعر
+m3_tweezers~Tweezers~ملقط
+m3_nail_clippers~Nail clippers~قصافة أظافر
+m3_nail_file~Nail file~مبرد أظافر
+m3_cuticle_oil~Cuticle oil~زيت جلد الأظافر
+m3_nail_polish_remover~Nail polish remover~مزيل طلاء الأظافر
+m3_contact_lens_solution~Contact lens solution~محلول عدسات لاصقة
+m3_contact_lens_case~Contact lens case~علبة عدسات لاصقة
+m3_scented_body_mist~Scented body mist~بخاخ عطري للجسم
+m3_solid_deodorant_stick~Solid deodorant stick~مزيل عرق صلب
+m3_antiperspirant_roll_on~Antiperspirant roll-on~مضاد تعرق رول
+
+@care|period|العناية الشهرية|pack
+m3_sanitary_pads~Sanitary pads~فوط صحية
+m3_overnight_sanitary_pads~Overnight sanitary pads~فوط صحية ليلية
+m3_pantyliners~Pantyliners~فوط يومية
+m3_tampons~Tampons~سدادات قطنية للدورة
+m3_menstrual_cup~Menstrual cup~كأس الدورة الشهرية
+m3_menstrual_disc~Menstrual disc~قرص الدورة الشهرية
+m3_period_underwear~Period underwear~ملابس داخلية للدورة
+m3_reusable_sanitary_pads~Reusable sanitary pads~فوط صحية قابلة للغسل
+m3_intimate_wash~Intimate wash~غسول للعناية بالمناطق الحساسة
+m3_personal_disposal_bags~Personal disposal bags~أكياس للتخلص من الفوط
+m3_reusable_heating_pad~Reusable heating pad~وسادة تدفئة قابلة لإعادة الاستخدام
+
+@baby|feeding|تغذية الرضع والأطفال|pack
+m3_infant_follow_on_formula~Infant follow-on formula~حليب متابعة للرضع
+m3_baby_cereal~Baby cereal~حبوب رضع
+m3_baby_vegetable_puree~Baby vegetable purée~هريس خضار للرضع
+m3_baby_fruit_puree~Baby fruit purée~هريس فواكه للرضع
+m3_baby_meat_puree~Baby meat purée~هريس لحم للرضع
+m3_baby_teething_biscuits~Baby teething biscuits~بسكويت تسنين
+m3_baby_feeding_bottle~Baby feeding bottle~رضاعة أطفال
+m3_feeding_bottle_teat~Feeding bottle teat~حلمة رضاعة بديلة
+m3_bottle_sterilizer_bags~Bottle sterilizer bags~أكياس تعقيم الرضّاعات
+m3_baby_bottle_sterilizer~Baby bottle sterilizer~معقم رضّاعات
+m3_bottle_warmer~Bottle warmer~مسخّن رضّاعات
+m3_formula_dispenser~Formula dispenser~علبة تقسيم الحليب المجفف
+m3_baby_sippy_cup~Baby sippy cup~كوب تدريب للأطفال
+m3_baby_feeding_spoons~Baby feeding spoons~ملاعق إطعام رضّع
+m3_suction_baby_bowl~Suction baby bowl~وعاء أطفال بقاع شفط
+m3_baby_bib~Baby bib~مريلة أطفال
+m3_feeding_mat~Feeding mat~مفرش إطعام للأطفال
+m3_breast_milk_storage_bags~Breast milk storage bags~أكياس حفظ حليب الأم
+m3_nursing_pads~Nursing pads~وسادات رضاعة
+m3_nipple_cream~Nipple cream~كريم للعناية بالحلمة
+m3_breast_pump~Breast pump~شفاط حليب الأم
+m3_breast_pump_replacement_valves~Breast pump replacement valves~صمامات بديلة لشفاط الحليب
+
+@baby|diaper-bath|الحفاض والاستحمام|pack
+m3_pull_up_training_pants~Pull-up training pants~حفاض تدريب على شكل سروال
+m3_swim_diapers~Swim diapers~حفاضات سباحة
+m3_reusable_cloth_diapers~Reusable cloth diapers~حفاضات قماش قابلة للغسل
+m3_diaper_liners~Diaper liners~بطانات حفاضات
+m3_diaper_rash_cream~Diaper rash cream~كريم طفح الحفاض
+m3_changing_mat~Changing mat~مفرش تغيير الحفاض
+m3_disposable_changing_pads~Disposable changing pads~مفارش تغيير حفاض أحادية الاستخدام
+m3_diaper_disposal_sacks~Diaper disposal sacks~أكياس للتخلص من الحفاضات
+m3_baby_bath_wash~Baby bath wash~غسول استحمام للرضع
+m3_baby_shampoo~Baby shampoo~شامبو الرضع
+m3_baby_lotion~Baby lotion~لوشن الأطفال
+m3_baby_oil~Baby oil~زيت أطفال
+m3_baby_bath_towel~Baby bath towel~منشفة استحمام للرضع
+m3_baby_washcloth~Baby washcloth~قطعة غسل للرضع
+m3_baby_nail_scissors~Baby nail scissors~مقص أظافر رضّع
+m3_baby_hairbrush~Baby hairbrush~فرشاة شعر رضّع
+m3_baby_bath_thermometer~Baby bath thermometer~ميزان حرارة حمام الرضيع
+
+@baby|maternity-safety|الأمومة والسلامة|piece
+m3_maternity_pads~Maternity pads~فوط ما بعد الولادة
+m3_maternity_support_belt~Maternity support belt~حزام دعم الحمل
+m3_maternity_nursing_bra~Maternity nursing bra~حمالة رضاعة
+m3_perineal_rinse_bottle~Perineal rinse bottle~زجاجة شطف للعناية بعد الولادة
+m3_postpartum_disposable_underwear~Postpartum disposable underwear~ملابس داخلية أحادية الاستخدام لما بعد الولادة
+m3_pacifier~Pacifier~لهاية
+m3_pacifier_clip~Pacifier clip~مشبك لهاية
+m3_teething_ring~Teething ring~حلقة تسنين
+m3_baby_nasal_aspirator~Baby nasal aspirator~شفاط أنف الرضيع
+m3_baby_medicine_syringe~Baby medicine syringe~محقنة فموية للأطفال
+m3_crib_fitted_sheet~Crib fitted sheet~شرشف سرير رضيع مطاطي
+m3_baby_thermometer~Baby thermometer~ميزان حرارة رضّع
+m3_socket_safety_covers~Socket safety covers~أغطية أمان لمقابس الكهرباء
+m3_furniture_corner_guards~Furniture corner guards~واقيات زوايا الأثاث
+m3_cabinet_safety_locks~Cabinet safety locks~أقفال أمان للخزائن
+m3_baby_bath_seat~Baby bath seat~مقعد استحمام رضيع
+m3_stroller_rain_cover~Stroller rain cover~غطاء مطر لعربة الطفل
+m3_baby_monitoring_camera~Baby monitoring camera~كاميرا مراقبة الرضيع
+m3_baby_carrier~Baby carrier~حمالة طفل
+m3_bed_rail_guard~Bed rail guard~حاجز أمان للسرير

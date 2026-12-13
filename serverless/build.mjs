@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { mkdir, cp, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
+import { buildCatalog } from './catalog/generate.mjs';
 
 const emulator = process.argv.includes('--emulator');
 const output = emulator ? '.test-dist' : 'dist';
 const staticFiles = [
-  'index.html', 'style.css', 'catalog.json', 'manifest.webmanifest', 'manzil.svg',
+  'index.html', 'style.css', 'catalog.json', 'catalog-v3.json', 'manifest.webmanifest', 'manzil.svg',
   'manzil-180.png', 'manzil-192.png', 'manzil-512.png', 'noto-sans-arabic.woff2',
 ];
 const keys = ['apiKey', 'authDomain', 'projectId', 'appId'];
@@ -21,7 +22,9 @@ const config = Object.fromEntries(keys.map(key => {
 if (!emulator && config.projectId !== 'manzil-bdcbf') throw new Error('Unexpected production project');
 
 await mkdir(output, { recursive: true });
-await Promise.all(staticFiles.map(file => cp('public/' + file, output + '/' + file)));
+await Promise.all(staticFiles.map(file => file === 'catalog-v3.json'
+  ? buildCatalog().then(catalog => writeFile(output + '/' + file, JSON.stringify(catalog)))
+  : cp('public/' + file, output + '/' + file)));
 await cp('public/OFL-noto-sans-arabic.txt', output + '/OFL-noto-sans-arabic.txt');
 await build({
   entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,

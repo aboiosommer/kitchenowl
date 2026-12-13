@@ -1,0 +1,462 @@
+@vegetables|roots|الجذور والدرنات|produce
+m3_sweet_potato~Sweet potato~بطاطا حلوة
+m3_cassava~Cassava~كسافا
+m3_taro~Taro~قلقاس
+m3_turnip~Turnip~لفت
+m3_rutabaga~Rutabaga~لفت سويدي
+m3_parsnip~Parsnip~جزر أبيض
+m3_white_radish~White radish~فجل أبيض
+m3_red_radish~Red radish~فجل أحمر
+m3_purple_yam~Purple yam~يام بنفسجي
+m3_fresh_turmeric_root~Fresh turmeric root~جذر كركم طازج
+m3_fresh_ginger~Fresh ginger~زنجبيل طازج
+m3_lotus_root~Lotus root~جذر اللوتس
+m3_celeriac~Celeriac~جذر الكرفس
+m3_jerusalem_artichoke~Jerusalem artichoke~طرطوفة
+m3_horseradish_root~Horseradish root~جذر فجل حار
+m3_water_chestnut~Water chestnut~كستناء الماء
+m3_jicama~Jicama~جيكاما
+
+@vegetables|leafy|الخضار الورقية|bunch
+m3_romaine_lettuce~Romaine lettuce~خس روماني
+m3_iceberg_lettuce~Iceberg lettuce~خس آيسبرغ
+m3_swiss_chard~Swiss chard~سلق
+m3_kale~Kale~كرنب أجعد
+m3_watercress~Watercress~جرجير مائي
+m3_collard_greens~Collard greens~أوراق الكرنب
+m3_molokhia_leaves~Molokhia leaves~ملوخية طازجة
+m3_purslane~Purslane~رجلة
+m3_endive~Endive~هندباء بيضاء
+m3_radicchio~Radicchio~خس إيطالي أحمر
+m3_bok_choy~Bok choy~بوك تشوي
+m3_napa_cabbage~Napa cabbage~ملفوف صيني
+m3_green_cabbage~Green cabbage~ملفوف أخضر
+m3_red_cabbage~Red cabbage~ملفوف أحمر
+m3_mustard_greens~Mustard greens~أوراق الخردل
+m3_tatsoi~Tatsoi~تاتسوي
+m3_sorrel~Sorrel~حماض
+m3_dandelion_greens~Dandelion greens~أوراق الطرخشقون
+m3_mature_spinach~Mature spinach~سبانخ
+
+@vegetables|fruiting|الخضار المثمرة|produce
+m3_cherry_tomato~Cherry tomato~طماطم كرزية
+m3_green_bell_pepper~Green bell pepper~فلفل رومي أخضر
+m3_red_bell_pepper~Red bell pepper~فلفل رومي أحمر
+m3_poblano_pepper~Poblano pepper~فلفل بوبلانو
+m3_jalapeno~Jalapeño~فلفل هالابينو
+m3_sweet_corn_on_the_cob~Sweet corn on the cob~ذرة حلوة بالكوز
+m3_baby_corn~Baby corn~ذرة صغيرة
+m3_pumpkin~Pumpkin~يقطين
+m3_acorn_squash~Acorn squash~قرع بلوطي
+m3_kabocha_squash~Kabocha squash~قرع ياباني
+m3_bottle_gourd~Bottle gourd~قرع قنيني
+m3_bitter_melon~Bitter melon~قرع مر
+m3_chayote~Chayote~شايوت
+m3_snake_gourd~Snake gourd~قرع ثعباني
+m3_ridge_gourd~Ridge gourd~قرع مضلع
+m3_tomatillo~Tomatillo~توماتيلو
+m3_pattypan_squash~Pattypan squash~كوسا قرصية
+m3_fresh_green_beans~Fresh green beans~فاصولياء خضراء طازجة
+m3_snow_peas~Snow peas~بازلاء مسطحة
+m3_sugar_snap_peas~Sugar snap peas~بازلاء سكرية
+m3_fresh_broad_beans~Fresh broad beans~فول أخضر
+m3_fresh_garden_peas~Fresh garden peas~بازلاء طازجة
+m3_moringa_pods~Moringa pods~قرون المورينغا
+
+@vegetables|stems|السوق والبراعم والفطر|produce
+m3_celery_stalks~Celery stalks~عيدان كرفس
+m3_fennel_bulb~Fennel bulb~رأس شمر
+m3_leek~Leek~كراث
+m3_spring_onions~Spring onions~بصل أخضر
+m3_shallots~Shallots~بصل شالوت
+m3_kohlrabi~Kohlrabi~كرنب سلقي
+m3_globe_artichoke~Globe artichoke~خرشوف
+m3_romanesco~Romanesco~قرنبيط رومانسكو
+m3_green_garlic~Green garlic~ثوم أخضر
+m3_garlic_scapes~Garlic scapes~سوق الثوم
+m3_mung_bean_sprouts~Mung bean sprouts~براعم الماش
+m3_alfalfa_sprouts~Alfalfa sprouts~براعم الفصفصة
+m3_bamboo_shoots~Bamboo shoots~براعم خيزران طازجة
+m3_button_mushrooms~Button mushrooms~فطر أبيض
+m3_cremini_mushrooms~Cremini mushrooms~فطر كريميني
+m3_portobello_mushrooms~Portobello mushrooms~فطر بورتوبيللو
+m3_oyster_mushrooms~Oyster mushrooms~فطر محاري
+m3_shiitake_mushrooms~Shiitake mushrooms~فطر شيتاكي
+m3_enoki_mushrooms~Enoki mushrooms~فطر إينوكي
+m3_king_oyster_mushrooms~King oyster mushrooms~فطر محاري ملكي
+m3_desert_truffles~Desert truffles~فقع
+m3_wood_ear_mushrooms~Wood ear mushrooms~فطر أذن الخشب
+
+@vegetables|herbs|الأعشاب الطازجة|bunch
+m3_dill~Dill~شبت
+m3_chives~Chives~ثوم معمر
+m3_fresh_thyme~Fresh thyme~زعتر طازج
+m3_fresh_rosemary~Fresh rosemary~إكليل الجبل الطازج
+m3_fresh_oregano~Fresh oregano~أوريغانو طازج
+m3_fresh_sage~Fresh sage~ميرمية طازجة
+m3_fresh_marjoram~Fresh marjoram~بردقوش طازج
+m3_fresh_tarragon~Fresh tarragon~طرخون طازج
+m3_lemongrass~Lemongrass~عشبة الليمون
+m3_curry_leaves~Curry leaves~أوراق الكاري
+m3_kaffir_lime_leaves~Kaffir lime leaves~أوراق الليمون الكفيري
+m3_fresh_fenugreek_leaves~Fresh fenugreek leaves~أوراق الحلبة الطازجة
+m3_pandan_leaves~Pandan leaves~أوراق الباندان
+m3_shiso_leaves~Shiso leaves~أوراق الشيسو
+m3_vietnamese_coriander~Vietnamese coriander~كزبرة فيتنامية
+m3_fresh_lovage~Fresh lovage~لوفاج طازج
+m3_fresh_galangal~Fresh galangal~خولنجان طازج
+m3_fresh_grape_leaves~Fresh grape leaves~ورق عنب طازج
+m3_lemon_balm~Lemon balm~مليسة
+m3_thai_basil~Thai basil~ريحان تايلندي
+
+@fruit|orchard|ثمار البساتين|produce
+m3_pear~Pear~كمثرى
+m3_quince~Quince~سفرجل
+m3_peach~Peach~خوخ
+m3_nectarine~Nectarine~نكتارين
+m3_plum~Plum~برقوق
+m3_fresh_fig~Fresh fig~تين طازج
+m3_pomegranate~Pomegranate~رمان
+m3_loquat~Loquat~أسكدنيا
+m3_persimmon~Persimmon~كاكا
+m3_fresh_mulberry~Fresh mulberry~توت شامي طازج
+m3_fresh_jujube~Fresh jujube~نبق طازج
+m3_crabapple~Crabapple~تفاح بري
+m3_medlar~Medlar~بشملة أوروبية
+m3_asian_pear~Asian pear~كمثرى آسيوية
+m3_white_sapote~White sapote~سابوت أبيض
+
+@fruit|citrus|الحمضيات|produce
+m3_mandarin~Mandarin~يوسفي
+m3_clementine~Clementine~كلمنتينا
+m3_grapefruit~Grapefruit~جريب فروت
+m3_pomelo~Pomelo~بوملي
+m3_lime~Lime~ليمون أخضر
+m3_kumquat~Kumquat~كمكوات
+m3_blood_orange~Blood orange~برتقال دموي
+m3_sweet_lime~Sweet lime~ليمون حلو
+m3_bergamot_orange~Bergamot orange~برتقال برغموت
+m3_citron~Citron~أترج
+m3_yuzu~Yuzu~يوزو
+m3_makrut_lime~Makrut lime~ليمون كفيري
+
+@fruit|tropical|الفواكه الاستوائية|produce
+m3_mango~Mango~مانجو
+m3_pineapple~Pineapple~أناناس
+m3_papaya~Papaya~بابايا
+m3_guava~Guava~جوافة
+m3_passion_fruit~Passion fruit~باشن فروت
+m3_kiwi~Kiwi~كيوي
+m3_dragon_fruit~Dragon fruit~فاكهة التنين
+m3_lychee~Lychee~ليتشي
+m3_rambutan~Rambutan~رامبوتان
+m3_mangosteen~Mangosteen~مانغوستين
+m3_longan~Longan~لونغان
+m3_jackfruit~Jackfruit~جاك فروت
+m3_durian~Durian~دوريان
+m3_star_fruit~Star fruit~كارامبولا
+m3_custard_apple~Custard apple~قشطة
+m3_soursop~Soursop~قشطة شائكة
+m3_sapodilla~Sapodilla~سابوديلا
+m3_plantain~Plantain~موز طبخ
+m3_fresh_coconut~Fresh coconut~جوز هند طازج
+m3_tamarillo~Tamarillo~تماريلو
+m3_persian_melon~Persian melon~شمام
+m3_honeydew_melon~Honeydew melon~شمام عسلي
+m3_breadfruit~Breadfruit~فاكهة الخبز
+m3_fresh_tamarind_pods~Fresh tamarind pods~قرون تمر هندي طازجة
+m3_fresh_carob_pods~Fresh carob pods~قرون خروب
+
+@fruit|berries-dates|التوت والتمور|produce
+m3_blueberry~Blueberry~توت أزرق
+m3_raspberry~Raspberry~توت العليق
+m3_blackberry~Blackberry~توت أسود
+m3_cranberry~Cranberry~توت بري أحمر
+m3_red_currant~Red currant~كشمش أحمر طازج
+m3_blackcurrant~Blackcurrant~كشمش أسود طازج
+m3_gooseberry~Gooseberry~عنب الثعلب
+m3_goldenberry~Goldenberry~حرنكش
+m3_fresh_dates_at_rutab_stage~Fresh dates at rutab stage~رطب
+m3_khalal_dates~Khalal dates~بلح طازج
+m3_sukkari_dates~Sukkari dates~تمر سكري
+m3_khalas_dates~Khalas dates~تمر خلاص
+m3_ajwa_dates~Ajwa dates~تمر عجوة
+m3_medjool_dates~Medjool dates~تمر مجدول
+m3_sagayi_dates~Sagayi dates~تمر صقعي
+
+@dairy|milk-yogurt|الحليب واللبن والزبادي|liquid
+m3_goat_milk~Goat milk~حليب ماعز
+m3_camel_milk~Camel milk~حليب إبل
+m3_sheep_milk~Sheep milk~حليب غنم
+m3_lactose_free_milk~Lactose-free milk~حليب خالٍ من اللاكتوز
+m3_uht_milk~UHT milk~حليب طويل الأجل
+m3_evaporated_milk~Evaporated milk~حليب مبخر
+m3_powdered_milk~Powdered milk~حليب مجفف
+m3_buttermilk~Buttermilk~مخيض الحليب
+m3_ayran~Ayran~عيران
+m3_kefir~Kefir~كفير
+m3_greek_yogurt~Greek yogurt~زبادي يوناني
+m3_set_yogurt~Set yogurt~زبادي متماسك
+m3_drinking_yogurt~Drinking yogurt~زبادي للشرب
+m3_skyr~Skyr~سكير
+m3_creme_fraiche~Crème fraîche~كريم فريش
+m3_sour_cream~Sour cream~كريمة حامضة
+m3_clotted_cream~Clotted cream~قشطة متخثرة
+m3_whipping_cream~Whipping cream~كريمة خفق
+m3_cooking_cream~Cooking cream~كريمة طبخ
+m3_ghee~Ghee~سمن حيواني
+m3_clarified_butter~Clarified butter~زبدة مصفاة
+m3_margarine~Margarine~مارغرين
+
+@dairy|cheese|الأجبان|weight
+m3_akkawi_cheese~Akkawi cheese~جبن عكاوي
+m3_nabulsi_cheese~Nabulsi cheese~جبن نابلسي
+m3_kashkaval_cheese~Kashkaval cheese~جبن قشقوان
+m3_feta~Feta~جبن فيتا
+m3_paneer~Paneer~جبن بانير
+m3_ricotta~Ricotta~جبن ريكوتا
+m3_mascarpone~Mascarpone~جبن ماسكاربوني
+m3_cream_cheese~Cream cheese~جبن كريمي
+m3_cottage_cheese~Cottage cheese~جبن قريش
+m3_burrata~Burrata~جبن بوراتا
+m3_cow_milk_mozzarella~Cow milk mozzarella~موتزاريلا بقري
+m3_parmesan~Parmesan~جبن بارميزان
+m3_pecorino~Pecorino~جبن بيكورينو
+m3_gouda~Gouda~جبن جودة
+m3_edam~Edam~جبن إيدام
+m3_emmental~Emmental~جبن إمنتال
+m3_gruyere~Gruyère~جبن غرويير
+m3_swiss_raclette_cheese~Swiss raclette cheese~جبن راكليت
+m3_brie~Brie~جبن بري
+m3_gorgonzola~Gorgonzola~جبن غورغونزولا
+m3_blue_cheese~Blue cheese~جبن أزرق
+m3_goat_cheese~Goat cheese~جبن ماعز
+m3_smoked_cheese~Smoked cheese~جبن مدخن
+m3_processed_cheese_slices~Processed cheese slices~شرائح جبن مطبوخ
+m3_cheese_spread~Cheese spread~جبن قابل للدهن
+m3_string_cheese~String cheese~جبن خيوط
+m3_dried_jameed~Dried jameed~جميد
+
+@dairy|eggs-chilled|البيض وبدائل الألبان|pack
+m3_quail_eggs~Quail eggs~بيض سمان
+m3_duck_eggs~Duck eggs~بيض بط
+m3_pasteurized_egg_whites~Pasteurized egg whites~بياض بيض مبستر
+m3_pasteurized_egg_yolks~Pasteurized egg yolks~صفار بيض مبستر
+m3_egg_substitute~Egg substitute~بديل البيض
+m3_oat_drink~Oat drink~مشروب الشوفان
+m3_soy_drink~Soy drink~مشروب الصويا
+m3_almond_drink~Almond drink~مشروب اللوز
+m3_rice_drink~Rice drink~مشروب الأرز
+m3_coconut_drinking_milk~Coconut drinking milk~مشروب جوز الهند
+m3_pea_drink~Pea drink~مشروب البازلاء
+m3_soy_yogurt~Soy yogurt~زبادي الصويا
+m3_coconut_yogurt~Coconut yogurt~زبادي جوز الهند
+m3_plant_cooking_cream~Plant cooking cream~كريمة طبخ نباتية
+m3_plant_cheese_slices~Plant cheese slices~شرائح جبن نباتي
+m3_silken_tofu~Silken tofu~توفو حريري
+m3_firm_tofu~Firm tofu~توفو متماسك
+m3_tempeh~Tempeh~تمبيه
+
+@meat|poultry|الدواجن والقطع|weight
+m3_chicken_drumsticks~Chicken drumsticks~سيقان دجاج
+m3_chicken_leg_quarters~Chicken leg quarters~أرباع دجاج
+m3_chicken_tenderloins~Chicken tenderloins~فيليه داخلي للدجاج
+m3_ground_chicken~Ground chicken~دجاج مفروم
+m3_chicken_liver~Chicken liver~كبدة دجاج
+m3_chicken_gizzards~Chicken gizzards~قوانص دجاج
+m3_chicken_hearts~Chicken hearts~قلوب دجاج
+m3_chicken_necks~Chicken necks~رقاب دجاج
+m3_chicken_feet~Chicken feet~أقدام دجاج
+m3_whole_turkey~Whole turkey~ديك رومي كامل
+m3_turkey_breast~Turkey breast~صدر ديك رومي
+m3_ground_turkey~Ground turkey~ديك رومي مفروم
+m3_turkey_drumstick~Turkey drumstick~ساق ديك رومي
+m3_whole_duck~Whole duck~بط كامل
+m3_duck_breast~Duck breast~صدر بط
+m3_whole_quail~Whole quail~سمان كامل
+m3_whole_pigeon~Whole pigeon~حمام كامل
+m3_cornish_hen~Cornish hen~دجاج كورنيش صغير
+
+@meat|beef|اللحم البقري والعجل|weight
+m3_beef_chuck~Beef chuck~كتف بقري
+m3_beef_brisket~Beef brisket~صدر بقري
+m3_beef_sirloin~Beef sirloin~خاصرة بقرية
+m3_beef_striploin~Beef striploin~ستريب لوين بقري
+m3_beef_tenderloin~Beef tenderloin~فيليه بقري
+m3_beef_ribeye~Beef ribeye~ريب آي بقري
+m3_beef_short_ribs~Beef short ribs~أضلاع بقرية قصيرة
+m3_beef_flank~Beef flank~خاصرة سفلية بقرية
+m3_beef_skirt_steak~Beef skirt steak~ستيك الحجاب الحاجز البقري
+m3_beef_shank~Beef shank~موزة بقرية
+m3_beef_round~Beef round~فخذ بقري
+m3_oxtail~Oxtail~ذيل بقري
+m3_beef_cubes~Beef cubes~مكعبات لحم بقري
+m3_ground_beef~Ground beef~لحم بقري مفروم
+m3_beef_liver~Beef liver~كبدة بقرية
+m3_beef_kidney~Beef kidney~كلاوي بقرية
+m3_beef_tongue~Beef tongue~لسان بقري
+m3_beef_tripe~Beef tripe~كرشة بقرية
+m3_beef_marrow_bones~Beef marrow bones~عظام نخاع بقرية
+m3_veal_cutlets~Veal cutlets~شرائح لحم عجل
+m3_veal_shank~Veal shank~موزة عجل
+
+@meat|lamb-goat|الغنم والماعز|weight
+m3_lamb_shoulder~Lamb shoulder~كتف غنم
+m3_lamb_leg~Lamb leg~فخذ غنم
+m3_lamb_chops~Lamb chops~ريش غنم
+m3_lamb_shank~Lamb shank~موزة غنم
+m3_lamb_breast~Lamb breast~صدر غنم
+m3_lamb_neck~Lamb neck~رقبة غنم
+m3_lamb_cubes~Lamb cubes~مكعبات لحم غنم
+m3_ground_lamb~Ground lamb~لحم غنم مفروم
+m3_lamb_liver~Lamb liver~كبدة غنم
+m3_lamb_kidney~Lamb kidney~كلاوي غنم
+m3_lamb_heart~Lamb heart~قلب غنم
+m3_lamb_tripe~Lamb tripe~كرشة غنم
+m3_lamb_trotters~Lamb trotters~كوارع غنم
+m3_lamb_tail_fat~Lamb tail fat~لية غنم
+m3_goat_meat~Goat meat~لحم ماعز
+m3_goat_shoulder~Goat shoulder~كتف ماعز
+m3_goat_leg~Goat leg~فخذ ماعز
+m3_camel_meat~Camel meat~لحم إبل
+m3_ground_camel_meat~Ground camel meat~لحم إبل مفروم
+m3_rabbit_meat~Rabbit meat~لحم أرنب
+
+@meat|deli|اللحوم المتبلة والمصنعة|weight
+m3_halal_beef_sausage~Halal beef sausage~سجق بقري حلال
+m3_chicken_sausage~Chicken sausage~سجق دجاج
+m3_merguez_sausage~Merguez sausage~مرقاز
+m3_beef_mortadella~Beef mortadella~مرتديلا بقري
+m3_chicken_mortadella~Chicken mortadella~مرتديلا دجاج
+m3_smoked_turkey_slices~Smoked turkey slices~شرائح ديك رومي مدخن
+m3_beef_pastrami~Beef pastrami~بسطرمة بقري
+m3_dried_beef_jerky~Dried beef jerky~شرائح لحم بقري مجفف
+m3_beef_salami~Beef salami~سلامي بقري
+m3_halal_beef_bacon~Halal beef bacon~شرائح لحم بقري مقدد حلال
+m3_uncooked_lamb_kofta~Uncooked lamb kofta~كفتة غنم غير مطهية
+m3_uncooked_chicken_kofta~Uncooked chicken kofta~كفتة دجاج غير مطهية
+m3_marinated_chicken_shawarma~Marinated chicken shawarma~دجاج شاورما متبل
+m3_marinated_beef_shawarma~Marinated beef shawarma~لحم شاورما متبل
+m3_marinated_shish_tawook~Marinated shish tawook~شيش طاووق متبل
+m3_raw_lamb_kebab_skewers~Raw lamb kebab skewers~أسياخ كباب غنم
+m3_marinated_chicken_tikka~Marinated chicken tikka~دجاج تكا متبل
+
+@seafood|gulf-fish|أسماك الخليج|weight
+m3_sea_bream~Sea bream~سمك دنيس
+m3_barramundi~Barramundi~سمك باراموندي
+m3_sea_bass~Sea bass~سمك قاروص
+m3_kingfish~Kingfish~سمك كنعد
+m3_orange_spotted_trevally~Orange-spotted trevally~سمك جش
+m3_emperor_fish~Emperor fish~سمك شعري
+m3_rabbitfish~Rabbitfish~سمك صافي
+m3_mullet~Mullet~سمك بياح
+m3_black_pomfret~Black pomfret~سمك حلوايوه
+m3_hilsa_shad~Hilsa shad~سمك صبور
+m3_spanish_mackerel~Spanish mackerel~إسقمري إسباني
+m3_needlefish~Needlefish~سمك إبرة
+m3_small_silver_sillago~Silver sillago~سمك سيلاغو
+m3_golden_trevally~Golden trevally~سمك تريفالي ذهبي
+m3_lizardfish~Lizardfish~سمك السحلية
+m3_threadfin_bream~Threadfin bream~سمك سلطان إبراهيم
+
+@seafood|fish|الأسماك الأخرى|weight
+m3_cod~Cod~سمك قد
+m3_haddock~Haddock~سمك حدوق
+m3_pollock~Pollock~سمك بولوك
+m3_trout~Trout~سمك تروتة
+m3_tilapia~Tilapia~سمك بلطي
+m3_sole~Sole~سمك موسى
+m3_halibut~Halibut~سمك هلبوت
+m3_swordfish~Swordfish~سمك أبو سيف
+m3_fresh_sardines~Fresh sardines~سردين طازج
+m3_fresh_anchovies~Fresh anchovies~أنشوجة طازجة
+m3_fresh_tuna_steaks~Fresh tuna steaks~شرائح تونة طازجة
+m3_mackerel~Mackerel~إسقمري
+m3_herring~Herring~رنجة
+m3_whitefish_fillets~Whitefish fillets~فيليه سمك أبيض
+m3_catfish~Catfish~سمك سلور
+m3_pangasius~Pangasius~سمك بانغاسيوس
+m3_carp~Carp~سمك شبوط
+m3_monkfish~Monkfish~سمك الراهب
+m3_red_snapper~Red snapper~سمك نهاش أحمر
+m3_smoked_salmon~Smoked salmon~سلمون مدخن
+
+@seafood|shellfish|القشريات والرخويات|weight
+m3_crab~Crab~سلطعون
+m3_lobster~Lobster~كركند
+m3_crayfish~Crayfish~جراد بحر نهري
+m3_langoustine~Langoustine~لانغوستين
+m3_squid~Squid~حبار
+m3_cuttlefish~Cuttlefish~سيبيا
+m3_octopus~Octopus~أخطبوط
+m3_mussels~Mussels~بلح البحر
+m3_clams~Clams~محار صغير
+m3_oysters~Oysters~محار صخري
+m3_scallops~Scallops~إسكالوب بحري
+m3_abalone~Abalone~أذن البحر
+m3_razor_clams~Razor clams~محار شفرة
+m3_sea_cucumber~Sea cucumber~خيار البحر
+m3_fish_roe~Fish roe~بطارخ السمك
+m3_dried_shrimp~Dried shrimp~روبيان مجفف
+m3_crab_sticks~Crab sticks~أصابع سوريمي
+
+@bakery|flatbread|الخبز العربي والمسطح|pack
+m3_markook_flatbread~Markook flatbread~خبز مرقوق
+m3_saj_bread~Saj bread~خبز صاج
+m3_tanour_bread~Tanour bread~خبز تنور
+m3_regag_bread~Regag bread~خبز رقاق
+m3_khubz_tawa~Khubz tawa~خبز طاوة
+m3_khubz_khameer~Khubz khameer~خبز خمير
+m3_paratha~Paratha~خبز براتا
+m3_chapati~Chapati~خبز شباتي
+m3_naan~Naan~خبز نان
+m3_puri_bread~Puri bread~خبز بوري
+m3_lavash~Lavash~خبز لافاش
+m3_focaccia~Focaccia~خبز فوكاتشيا
+m3_manakish_thyme~Manakish thyme~مناقيش زعتر
+m3_manakish_cheese~Manakish cheese~مناقيش جبن
+m3_injera~Injera~خبز إنجيرا
+m3_pizza_crust~Pizza crust~قاعدة بيتزا جاهزة
+m3_corn_tortillas~Corn tortillas~تورتيلا ذرة
+m3_rice_paper_wrappers~Rice paper wrappers~رقائق ورق الأرز
+
+@bakery|loaves|الأرغفة واللفائف|pack
+m3_whole_wheat_sandwich_bread~Whole wheat sandwich bread~توست قمح كامل
+m3_rye_bread~Rye bread~خبز الجاودار
+m3_sourdough_bread~Sourdough bread~خبز العجين المخمر
+m3_multigrain_bread~Multigrain bread~خبز متعدد الحبوب
+m3_gluten_free_bread~Gluten-free bread~خبز خالٍ من الغلوتين
+m3_ciabatta~Ciabatta~خبز تشاباتا
+m3_brioche_loaf~Brioche loaf~خبز بريوش
+m3_milk_bread~Milk bread~خبز الحليب
+m3_potato_bread~Potato bread~خبز البطاطا
+m3_english_muffins~English muffins~مافن إنجليزي
+m3_bagels~Bagels~خبز بيغل
+m3_hot_dog_rolls~Hot dog rolls~خبز هوت دوغ
+m3_dinner_rolls~Dinner rolls~خبز لفائف المائدة
+m3_pretzel_rolls~Pretzel rolls~لفائف بريتزل
+m3_pumpernickel_bread~Pumpernickel bread~خبز بومبرنيكل
+m3_cornbread~Cornbread~خبز الذرة
+m3_rusk~Rusk~بقسماط محمص
+m3_crispbread~Crispbread~خبز مقرمش
+m3_croutons~Croutons~مكعبات خبز محمص
+
+@bakery|pastry|الفطائر والمعجنات|pack
+m3_croissant~Croissant~كرواسون
+m3_pain_au_chocolat~Pain au chocolat~معجنات بالشوكولاتة
+m3_cinnamon_rolls~Cinnamon rolls~لفائف القرفة
+m3_danish_pastry~Danish pastry~معجنات دنماركية
+m3_doughnuts~Doughnuts~دونات
+m3_muffins~Muffins~مافن
+m3_madeleines~Madeleines~مادلين
+m3_scones~Scones~سكونز
+m3_profiteroles~Profiteroles~بروفيترول
+m3_eclairs~Éclairs~إكلير
+m3_ladyfingers~Ladyfingers~بسكويت أصابع السيدة
+m3_mini_tart_shells~Mini tart shells~قوالب تارت جاهزة
+m3_vol_au_vent_shells~Vol-au-vent shells~قوالب فولوڤان
+m3_cheese_fatayer~Cheese fatayer~فطائر جبن
+m3_spinach_fatayer~Spinach fatayer~فطائر سبانخ
+m3_meat_sfiha~Meat sfiha~صفيحة لحم
+m3_plain_pancakes~Plain pancakes~بان كيك جاهز
+m3_bakery_waffles~Bakery waffles~وافل طازج

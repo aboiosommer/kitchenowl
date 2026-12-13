@@ -93,7 +93,10 @@ async function matrix(browser, engine, theme, app, member) {
     await signIn(page, member);
     await expect(page.locator('#pending article')).toHaveCount(4);
     await page.locator('[data-tab=catalog]').click();
-    await page.getByRole('button', {name:'المفضلة: شاي'}).click();
+    await page.locator('#search').fill('شاي');
+    await page.getByRole('button', {name:'المفضلة: شاي',exact:true}).click();
+    await page.locator('#search').fill('');
+    await page.locator('#search').blur();
     for (const width of widths) {
       const root = 'after-' + engine + '-' + theme;
       let actual = 0;
@@ -177,6 +180,38 @@ async function matrix(browser, engine, theme, app, member) {
     await screenshot(page, 'after-' + engine + '-' + theme, '15-empty-results');
     await page.locator('#search').fill('');
     await page.locator('#search').blur();
+    await page.locator('#categories').getByRole('button',{name:'الخضار والأعشاب',exact:true}).click();
+    await page.locator('#subcategory').selectOption('vegetables/fruiting');
+    await page.locator('#search').fill('بندورة');
+    await page.locator('#search').blur();
+    await expect(page.locator('#cards')).toContainText('طماطم');
+    await screenshot(page,'after-'+engine+'-'+theme,'16-dialect-and-subcategory');
+    await page.locator('#categories').getByRole('button',{name:'الكل',exact:true}).click();
+    await page.locator('#search').fill('');
+    await page.locator('#search').blur();
+    await page.locator('[data-catalog-view=frequent]').click();
+    await expect(page.locator('#cards')).toContainText('مرات الشراء: ٢');
+    await screenshot(page,'after-'+engine+'-'+theme,'17-frequent-purchases');
+    await page.locator('[data-catalog-view=recent]').click();
+    await expect(page.locator('#cards')).toContainText('أرز بسمتي');
+    await screenshot(page,'after-'+engine+'-'+theme,'18-recent-purchases');
+    await page.locator('[data-catalog-view=browse]').click();
+    const timings = await page.locator('#search').evaluate(input=>{
+      const words = ['طماطم','بندورة','fish','شاي','potato','ماء','معجون','rice','قهوة','حليب','baking','زيت','sponge','حليب إبل'];
+      const samples = [];
+      for(const value of words) {
+        const start=performance.now();
+        input.value=value;
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        // Include the browser's synchronous layout work after each input.
+        document.querySelector('#cards').getBoundingClientRect();
+        samples.push(performance.now()-start);
+      }
+      input.value='';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      return samples.sort((a,b)=>a-b);
+    });
+    process.stdout.write(engine+' '+theme+' search+layout p95 '+timings[Math.ceil(timings.length*.95)-1].toFixed(1)+' ms\n');
     await page.locator('#openCustom').click();
     await page.locator('#customName').focus();
     await page.setViewportSize({width:393,height:475});
@@ -219,8 +254,10 @@ async function beforeShots(browser, theme, app, member) {
     await page.locator('#cards').getByRole('button', {name:/شاي/}).first().click();
     await screenshot(page, root, '07-quantity');
     await page.locator('#cancelQty').click();
-    await page.locator('#customForm').scrollIntoViewIfNeeded();
+    if (await page.locator('#openCustom').count()) await page.locator('#openCustom').click();
+    else await page.locator('#customForm').scrollIntoViewIfNeeded();
     await screenshot(page, root, '08-custom-product');
+    if (await page.locator('#cancelCustom').count()) await page.locator('#cancelCustom').click();
     await page.locator('[data-tab=history]').click();
     await screenshot(page, root, '09-completed');
     await page.locator('#loadArchive').click();
@@ -237,7 +274,7 @@ async function upgrade(browser, name) {
   try {
     const page = await context.newPage();
     await page.goto(app.url);
-    await expect(page.locator('#authShell')).toHaveCount(0);
+    await expect(page.locator('#catalogViews')).toHaveCount(0);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -253,15 +290,18 @@ async function upgrade(browser, name) {
       } finally {
         clearTimeout(timer);
       }
+    }).catch(error=>{
+      if (!/context was destroyed|because of a navigation/i.test(error.message)) throw error;
     });
     await page.waitForFunction(async () => {
       const keys = (await caches.keys()).filter(name => name.startsWith('manzil-static-'));
       if (keys.length !== 1) return false;
       const index = await (await caches.open(keys[0])).match('./index.html');
-      return (await index?.text())?.includes('id="authShell"');
+      return (await index?.text())?.includes('id="catalogViews"');
     });
     await page.reload();
     await expect(page.locator('#authShell')).toBeVisible();
+    await expect(page.locator('#catalogViews')).toHaveCount(1);
     await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', './manifest.webmanifest');
     await context.setOffline(true);
     await page.reload();

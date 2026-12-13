@@ -1,0 +1,395 @@
+@kitchen|cookware|أواني الطهي|piece
+m3_frying_pan~Frying pan~مقلاة
+m3_saucepan~Saucepan~قدر صلصة
+m3_stockpot~Stockpot~قدر مرق
+m3_pressure_cooker~Pressure cooker~قدر ضغط
+m3_dutch_oven~Dutch oven~قدر حديد مصبوب
+m3_wok~Wok~مقلاة ووك
+m3_grill_pan~Grill pan~مقلاة شواء
+m3_crepe_pan~Crepe pan~مقلاة كريب
+m3_griddle~Griddle~صاج طهي
+m3_double_boiler~Double boiler~قدر حمام مائي
+m3_pasta_pot_with_strainer~Pasta pot with strainer~قدر معكرونة بمصفاة
+m3_steamer_basket~Steamer basket~سلة طهي بالبخار
+m3_rice_cooker~Rice cooker~طباخة أرز
+m3_slow_cooker~Slow cooker~طباخة بطيئة
+m3_air_fryer~Air fryer~قلاية هوائية
+m3_microwave_egg_cooker~Microwave egg cooker~وعاء طهي البيض بالميكروويف
+m3_tagine_pot~Tagine pot~قدر طاجن
+m3_coffee_dallah~Coffee dallah~دلة قهوة
+m3_turkish_coffee_pot~Turkish coffee pot~ركوة قهوة
+m3_tea_kettle~Tea kettle~غلاية شاي
+m3_electric_kettle~Electric kettle~غلاية كهربائية
+m3_fondue_pot~Fondue pot~وعاء فوندو
+m3_roasting_tray~Roasting tray~صينية تحمير
+m3_baking_sheet~Baking sheet~صينية خبز مسطحة
+m3_pizza_stone~Pizza stone~حجر خبز البيتزا
+
+@kitchen|tools|أدوات التحضير|piece
+m3_chef_knife~Chef knife~سكين طاهٍ
+m3_paring_knife~Paring knife~سكين تقشير
+m3_bread_knife~Bread knife~سكين خبز مسننة
+m3_kitchen_shears~Kitchen shears~مقص مطبخ
+m3_cutting_board~Cutting board~لوح تقطيع
+m3_vegetable_peeler~Vegetable peeler~مقشرة خضار
+m3_grater~Grater~مبشرة
+m3_citrus_zester~Citrus zester~مبشرة قشر الحمضيات
+m3_garlic_press~Garlic press~مكبس ثوم
+m3_citrus_juicer~Citrus juicer~عصارة حمضيات
+m3_manual_can_opener~Manual can opener~فتاحة علب يدوية
+m3_jar_opener~Jar opener~فتاحة مرطبانات
+m3_bottle_opener~Bottle opener~فتاحة زجاجات
+m3_salt_mill~Salt mill~مطحنة ملح
+m3_pepper_mill~Pepper mill~مطحنة فلفل
+m3_spice_grinder~Spice grinder~مطحنة بهارات
+m3_mortar_and_pestle~Mortar and pestle~هاون ومدقة
+m3_digital_kitchen_scale~Digital kitchen scale~ميزان مطبخ رقمي
+m3_measuring_spoons~Measuring spoons~ملاعق قياس
+m3_measuring_jug~Measuring jug~إبريق قياس
+m3_kitchen_thermometer~Kitchen thermometer~ميزان حرارة طهي
+m3_kitchen_timer~Kitchen timer~مؤقت مطبخ
+m3_silicone_spatula~Silicone spatula~ملعقة سيليكون مسطحة
+m3_wooden_spoon~Wooden spoon~ملعقة طبخ خشبية
+m3_whisk~Whisk~خفاقة يدوية
+m3_slotted_spoon~Slotted spoon~ملعقة مثقبة
+m3_ladle~Ladle~مغرفة
+m3_kitchen_tongs~Kitchen tongs~ملقط مطبخ
+m3_potato_masher~Potato masher~هراسة بطاطا
+m3_salad_spinner~Salad spinner~مجفف سلطة دوار
+m3_funnel~Funnel~قمع
+m3_colander~Colander~مصفاة معكرونة
+m3_fine_mesh_sieve~Fine mesh sieve~منخل شبكي ناعم
+m3_mixing_bowl~Mixing bowl~وعاء خلط
+m3_immersion_blender~Immersion blender~خلاط يدوي غاطس
+m3_rolling_pin~Rolling pin~نشابة عجين
+
+@kitchen|bakeware|قوالب ومستلزمات الخَبز|piece
+m3_loaf_pan~Loaf pan~قالب خبز مستطيل
+m3_round_cake_pan~Round cake pan~قالب كيك دائري
+m3_springform_pan~Springform pan~قالب كيك قابل للفك
+m3_bundt_pan~Bundt pan~قالب كيك حلقي
+m3_muffin_tin~Muffin tin~قالب مافن
+m3_pie_dish~Pie dish~طبق فطيرة للفرن
+m3_tart_pan~Tart pan~قالب تارت
+m3_casserole_dish~Casserole dish~طبق فرن عميق
+m3_ramekins~Ramekins~أوعية رامكين
+m3_cooling_rack~Cooling rack~شبكة تبريد للخبز
+m3_silicone_baking_mat~Silicone baking mat~بساط خبز سيليكون
+m3_pastry_brush~Pastry brush~فرشاة دهن المعجنات
+m3_cookie_cutters~Cookie cutters~قطاعات بسكويت
+m3_piping_bag~Piping bag~كيس تزيين
+m3_piping_nozzles~Piping nozzles~رؤوس تزيين للحلويات
+m3_cake_turntable~Cake turntable~قاعدة تدوير الكيك
+m3_dough_scraper~Dough scraper~كاشطة عجين
+m3_pastry_blender~Pastry blender~قطاعة مزج عجين
+m3_sugar_thermometer~Sugar thermometer~ميزان حرارة السكر
+m3_flour_sifter~Flour sifter~منخل دقيق
+m3_bread_proofing_basket~Bread proofing basket~سلة تخمير الخبز
+m3_oven_mitts~Oven mitts~قفازات فرن
+m3_heatproof_trivet~Heatproof trivet~قاعدة للأواني الساخنة
+
+@kitchen|storage|الحفظ والتقديم|piece
+m3_glass_food_container~Glass food container~حافظة طعام زجاجية
+m3_plastic_food_container~Plastic food container~حافظة طعام بلاستيكية
+m3_freezer_food_container~Freezer food container~حافظة طعام للفريزر
+m3_lunch_box~Lunch box~علبة وجبة
+m3_insulated_lunch_bag~Insulated lunch bag~حقيبة وجبة معزولة
+m3_vacuum_flask~Vacuum flask~ترمس
+m3_reusable_water_bottle~Reusable water bottle~زجاجة ماء قابلة لإعادة الاستخدام
+m3_pitcher~Pitcher~إبريق تقديم
+m3_ceramic_mug~Ceramic mug~كوب خزفي
+m3_arabic_coffee_cups~Arabic coffee cups~فناجين قهوة عربية
+m3_glass_tea_cups~Glass tea cups~أكواب شاي زجاجية
+m3_water_glasses~Water glasses~أكواب ماء
+m3_dinner_plate~Dinner plate~طبق عشاء
+m3_soup_bowl~Soup bowl~وعاء شوربة
+m3_salad_bowl~Salad bowl~وعاء سلطة
+m3_serving_platter~Serving platter~طبق تقديم
+m3_serving_tray~Serving tray~صينية تقديم
+m3_cutlery_set~Cutlery set~طقم أدوات مائدة
+m3_salad_servers~Salad servers~أدوات تقديم سلطة
+m3_chopsticks~Chopsticks~عيدان أكل
+m3_spice_jars~Spice jars~مرطبانات بهارات
+m3_oil_dispenser~Oil dispenser~موزع زيت
+m3_salt_shaker~Salt shaker~مملحة
+m3_bread_bin~Bread bin~صندوق حفظ خبز
+m3_paper_towel_holder~Paper towel holder~حامل مناديل مطبخ
+m3_food_jar_labels~Food jar labels~ملصقات مرطبانات
+
+@kitchen|home|مستلزمات المنزل والتنظيم|piece
+m3_drawer_dividers~Drawer dividers~فواصل أدراج
+m3_plastic_storage_bin~Plastic storage bin~صندوق تنظيم بلاستيكي
+m3_vacuum_storage_bags~Vacuum storage bags~أكياس تخزين مفرغة
+m3_underbed_storage_bag~Underbed storage bag~حقيبة تخزين تحت السرير
+m3_shoe_organizer~Shoe organizer~منظم أحذية
+m3_coat_hangers~Coat hangers~علاقات ملابس
+m3_adhesive_wall_hooks~Adhesive wall hooks~خطافات جدارية لاصقة
+m3_door_stop~Door stop~مصد باب
+m3_anti_slip_mat~Anti-slip mat~بساط مانع للانزلاق
+m3_bath_mat~Bath mat~بساط حمام
+m3_shower_curtain~Shower curtain~ستارة استحمام
+m3_shower_curtain_rings~Shower curtain rings~حلقات ستارة الحمام
+m3_sink_soap_dispenser~Sink soap dispenser~موزع صابون للحوض
+m3_toothbrush_holder~Toothbrush holder~حامل فرش أسنان
+m3_towel_hooks~Towel hooks~خطافات مناشف
+m3_wastebasket~Wastebasket~سلة مهملات
+m3_recycling_bin~Recycling bin~حاوية إعادة تدوير
+m3_extension_cord~Extension cord~سلك تمديد كهربائي
+m3_travel_power_adapter~Travel power adapter~محول كهرباء للسفر
+m3_led_light_bulb~LED light bulb~مصباح ليد
+m3_flashlight~Flashlight~مصباح يدوي
+m3_rechargeable_batteries~Rechargeable batteries~بطاريات قابلة للشحن
+m3_battery_charger~Battery charger~شاحن بطاريات
+m3_sewing_kit~Sewing kit~طقم خياطة
+m3_safety_pins~Safety pins~دبابيس أمان
+m3_measuring_tape~Measuring tape~شريط قياس
+m3_small_screwdriver_set~Small screwdriver set~طقم مفكات صغير
+m3_picture_hanging_kit~Picture hanging kit~أدوات تعليق الصور
+m3_doormat~Doormat~دعاسة باب
+m3_water_filter_cartridge~Water filter cartridge~خرطوشة فلتر مياه
+m3_water_filter_jug~Water filter jug~إبريق فلترة مياه
+
+@disposables|paper|المنتجات الورقية|pack
+m3_kitchen_paper_towels~Kitchen paper towels~مناديل مطبخ ورقية
+m3_pocket_tissues~Pocket tissues~مناديل جيب
+m3_paper_napkins~Paper napkins~مناديل مائدة ورقية
+m3_paper_hand_towels~Paper hand towels~مناديل تجفيف اليدين
+m3_paper_tablecloth~Paper tablecloth~مفرش طاولة ورقي
+m3_paper_plates~Paper plates~صحون ورقية
+m3_paper_bowls~Paper bowls~أوعية ورقية
+m3_hot_drink_paper_cups~Hot drink paper cups~أكواب ورقية للمشروبات الساخنة
+m3_cold_drink_paper_cups~Cold drink paper cups~أكواب ورقية للمشروبات الباردة
+m3_paper_cup_lids~Paper cup lids~أغطية أكواب ورقية
+m3_paper_straws~Paper straws~مصاصات ورقية
+m3_kraft_takeaway_bags~Kraft takeaway bags~أكياس سفري كرافت
+m3_pastry_paper_boxes~Pastry paper boxes~علب معجنات ورقية
+m3_baking_cupcake_liners~Baking cupcake liners~أكواب ورقية للكب كيك
+m3_sandwich_paper_sleeves~Sandwich paper sleeves~أغلفة ساندويتش ورقية
+m3_greaseproof_food_wrap~Greaseproof food wrap~ورق تغليف مقاوم للدهون
+
+@disposables|wraps|أغلفة وأدوات الاستخدام الواحد|pack
+m3_aluminium_foil~Aluminium foil~ورق ألمنيوم
+m3_cling_film~Cling film~نايلون تغليف الطعام
+m3_freezer_bags~Freezer bags~أكياس تفريز
+m3_resealable_sandwich_bags~Resealable sandwich bags~أكياس ساندويتش بسحاب
+m3_vacuum_sealing_rolls~Vacuum sealing rolls~لفائف أكياس تفريغ الهواء
+m3_aluminium_takeaway_trays~Aluminium takeaway trays~صواني ألمنيوم للسفري
+m3_takeaway_meal_containers~Takeaway meal containers~علب وجبات للسفري
+m3_disposable_cutlery~Disposable cutlery~أدوات مائدة أحادية الاستخدام
+m3_wooden_cocktail_sticks~Wooden cocktail sticks~أعواد تقديم خشبية
+m3_bamboo_skewers~Bamboo skewers~أسياخ خيزران
+m3_plastic_party_cups~Plastic party cups~أكواب حفلات بلاستيكية
+m3_compostable_plates~Compostable plates~صحون قابلة للتحلل
+m3_compostable_food_waste_bags~Compostable food waste bags~أكياس نفايات عضوية قابلة للتحلل
+m3_pet_waste_bags~Pet waste bags~أكياس فضلات الحيوانات
+m3_disposable_piping_bags~Disposable piping bags~أكياس تزيين أحادية الاستخدام
+m3_food_handling_gloves~Food handling gloves~قفازات تحضير الطعام
+m3_disposable_aprons~Disposable aprons~مراييل أحادية الاستخدام
+m3_disposable_shoe_covers~Disposable shoe covers~أغطية أحذية أحادية الاستخدام
+
+@pets|cat|احتياجات القطط|pack
+m3_dry_cat_food~Dry cat food~طعام قطط جاف
+m3_wet_cat_food~Wet cat food~طعام قطط رطب
+m3_kitten_food~Kitten food~طعام قطط صغيرة
+m3_senior_cat_food~Senior cat food~طعام قطط كبيرة السن
+m3_cat_treats~Cat treats~مكافآت قطط
+m3_cat_hairball_paste~Cat hairball paste~معجون كرات الشعر للقطط
+m3_cat_grass_kit~Cat grass kit~طقم عشب للقطط
+m3_clumping_cat_litter~Clumping cat litter~رمل قطط متكتل
+m3_silica_cat_litter~Silica cat litter~رمل قطط سيليكا
+m3_paper_cat_litter~Paper cat litter~رمل قطط ورقي
+m3_litter_tray~Litter tray~صندوق رمل قطط
+m3_litter_scoop~Litter scoop~مغرفة رمل قطط
+m3_litter_tray_liners~Litter tray liners~بطانات صندوق رمل
+m3_cat_scratcher~Cat scratcher~لوح خدش للقطط
+m3_cat_carrier~Cat carrier~حقيبة نقل قطط
+m3_cat_collar~Cat collar~طوق قطط
+m3_cat_teaser_toy~Cat teaser toy~لعبة عصا للقطط
+m3_cat_grooming_brush~Cat grooming brush~فرشاة تمشيط قطط
+m3_cat_shampoo~Cat shampoo~شامبو قطط
+m3_pet_food_bowl~Pet food bowl~وعاء طعام للحيوانات
+m3_pet_water_fountain_filter~Pet water fountain filter~فلتر نافورة شرب للحيوانات
+
+@pets|dog|احتياجات الكلاب|pack
+m3_dry_dog_food~Dry dog food~طعام كلاب جاف
+m3_wet_dog_food~Wet dog food~طعام كلاب رطب
+m3_puppy_food~Puppy food~طعام جراء
+m3_senior_dog_food~Senior dog food~طعام كلاب كبيرة السن
+m3_dog_training_treats~Dog training treats~مكافآت تدريب الكلاب
+m3_dog_dental_chews~Dog dental chews~مضغيات أسنان للكلاب
+m3_dog_chew_toys~Dog chew toys~ألعاب مضغ للكلاب
+m3_dog_leash~Dog leash~مقود كلب
+m3_dog_harness~Dog harness~حزام صدر للكلب
+m3_dog_collar~Dog collar~طوق كلب
+m3_dog_waste_bag_dispenser~Dog waste bag dispenser~حامل أكياس فضلات الكلاب
+m3_dog_training_pads~Dog training pads~مفارش تدريب الكلاب
+m3_dog_shampoo~Dog shampoo~شامبو كلاب
+m3_pet_nail_trimmer~Pet nail trimmer~قصافة أظافر الحيوانات
+m3_pet_bed~Pet bed~سرير حيوان أليف
+m3_pet_grooming_wipes~Pet grooming wipes~مناديل تنظيف للحيوانات
+m3_tick_removal_tool~Tick removal tool~أداة إزالة القراد
+
+@pets|small|الطيور والأسماك والحيوانات الصغيرة|pack
+m3_budgie_seed_mix~Budgie seed mix~خلطة حبوب بادجي
+m3_canary_seed_mix~Canary seed mix~خلطة حبوب كناري
+m3_parrot_pellets~Parrot pellets~حبيبات طعام ببغاء
+m3_bird_mineral_block~Bird mineral block~قالب معادن للطيور
+m3_bird_cage_liner~Bird cage liner~بطانة قفص طيور
+m3_bird_perch~Bird perch~مجثم طيور
+m3_aquarium_fish_flakes~Aquarium fish flakes~رقائق طعام أسماك زينة
+m3_aquarium_fish_pellets~Aquarium fish pellets~حبيبات طعام أسماك زينة
+m3_aquarium_filter_media~Aquarium filter media~وسائط فلتر حوض السمك
+m3_aquarium_water_conditioner~Aquarium water conditioner~معالج مياه الحوض
+m3_aquarium_test_strips~Aquarium test strips~شرائط فحص مياه الحوض
+m3_aquarium_fish_net~Aquarium fish net~شبكة أسماك حوض
+m3_rabbit_hay~Rabbit hay~تبن أرانب
+m3_rabbit_pellets~Rabbit pellets~حبيبات طعام أرانب
+m3_hamster_bedding~Hamster bedding~فرشة هامستر
+m3_hamster_food~Hamster food~طعام هامستر
+m3_small_animal_water_bottle~Small animal water bottle~زجاجة شرب للحيوانات الصغيرة
+m3_turtle_food~Turtle food~طعام سلاحف
+
+@stationery|paper|الورق والدفاتر|pack
+m3_ruled_notebook~Ruled notebook~دفتر مسطر
+m3_graph_paper_notebook~Graph paper notebook~دفتر مربعات
+m3_plain_sketchbook~Plain sketchbook~دفتر رسم سادة
+m3_assignment_planner~Assignment planner~مفكرة واجبات
+m3_a4_printer_paper~A4 printer paper~ورق طباعة A4
+m3_colored_paper~Colored paper~ورق ملون
+m3_construction_paper~Construction paper~ورق أشغال ملون
+m3_cardstock~Cardstock~ورق مقوى
+m3_tracing_paper~Tracing paper~ورق شفاف للرسم
+m3_sticky_notes~Sticky notes~ملاحظات لاصقة
+m3_index_cards~Index cards~بطاقات فهرسة
+m3_flashcards~Flashcards~بطاقات مراجعة
+m3_report_covers~Report covers~أغلفة تقارير
+m3_document_sleeves~Document sleeves~جيوب مستندات شفافة
+m3_ring_binder~Ring binder~ملف حلقات
+m3_ring_binder_dividers~Ring binder dividers~فواصل ملف حلقات
+m3_accordion_folder~Accordion folder~ملف أكورديون
+m3_envelopes~Envelopes~مظاريف
+m3_shipping_labels~Shipping labels~ملصقات شحن
+m3_name_labels~Name labels~ملصقات أسماء للمدرسة
+m3_book_cover_rolls~Book cover rolls~لفائف تجليد كتب
+m3_notebook_labels~Notebook labels~ملصقات دفاتر
+m3_whiteboard_eraser~Whiteboard eraser~ممحاة سبورة بيضاء
+
+@stationery|writing|الكتابة والأعمال المدرسية|pack
+m3_graphite_pencils~Graphite pencils~أقلام رصاص
+m3_mechanical_pencil~Mechanical pencil~قلم رصاص ميكانيكي
+m3_mechanical_pencil_leads~Mechanical pencil leads~سنون قلم رصاص ميكانيكي
+m3_colored_pencils~Colored pencils~أقلام تلوين خشبية
+m3_wax_crayons~Wax crayons~ألوان شمعية
+m3_felt_tip_markers~Felt-tip markers~أقلام تلوين لبادية
+m3_ballpoint_pens~Ballpoint pens~أقلام حبر جاف
+m3_gel_pens~Gel pens~أقلام حبر جل
+m3_fountain_pen~Fountain pen~قلم حبر سائل
+m3_fountain_pen_cartridges~Fountain pen cartridges~خراطيش قلم حبر سائل
+m3_highlighters~Highlighters~أقلام تمييز
+m3_dry_erase_markers~Dry erase markers~أقلام سبورة قابلة للمسح
+m3_permanent_markers~Permanent markers~أقلام تخطيط دائمة
+m3_erasers~Erasers~ممحاة رصاص
+m3_pencil_sharpener~Pencil sharpener~براية أقلام
+m3_correction_tape~Correction tape~شريط تصحيح
+m3_glue_stick~Glue stick~لاصق عصا
+m3_white_craft_glue~White craft glue~صمغ أشغال أبيض
+m3_adhesive_tape~Adhesive tape~شريط لاصق
+m3_double_sided_tape~Double-sided tape~شريط لاصق بوجهين
+m3_school_scissors~School scissors~مقص مدرسي
+m3_ruler~Ruler~مسطرة
+m3_geometry_compass~Geometry compass~فرجار مدرسي
+m3_protractor~Protractor~منقلة
+m3_calculator~Calculator~آلة حاسبة
+m3_pencil_case~Pencil case~مقلمة
+m3_school_backpack~School backpack~حقيبة مدرسية
+m3_watercolor_paints~Watercolor paints~ألوان مائية
+m3_paintbrush_set~Paintbrush set~طقم فرش رسم
+m3_modeling_clay~Modeling clay~صلصال تشكيل
+m3_stapler~Stapler~دباسة
+m3_staples~Staples~دبابيس دباسة
+m3_paper_clips~Paper clips~مشابك ورق
+m3_binder_clips~Binder clips~مشابك ملفات
+m3_hole_punch~Hole punch~خرامة ورق
+
+@firstaid|wound|مستلزمات الجروح البسيطة|pack
+m3_assorted_adhesive_bandages~Assorted adhesive bandages~لصقات جروح مشكلة
+m3_waterproof_bandages~Waterproof bandages~لصقات جروح مقاومة للماء
+m3_sterile_gauze_pads~Sterile gauze pads~كمادات شاش معقمة
+m3_gauze_roll~Gauze roll~لفافة شاش
+m3_non_stick_wound_pads~Non-stick wound pads~ضمادات جروح غير لاصقة
+m3_medical_adhesive_tape~Medical adhesive tape~شريط طبي لاصق
+m3_elastic_bandage~Elastic bandage~رباط ضاغط مرن
+m3_self_adhering_bandage~Self-adhering bandage~رباط ذاتي التثبيت
+m3_triangular_bandage~Triangular bandage~رباط مثلث
+m3_finger_bandages~Finger bandages~ضمادات أصابع
+m3_hydrogel_burn_dressing~Hydrogel burn dressing~ضمادة هيدروجيل للحروق
+m3_saline_wound_wash~Saline wound wash~محلول ملحي لتنظيف الجروح
+m3_alcohol_prep_pads~Alcohol prep pads~مسحات كحولية
+m3_antiseptic_wipes~Antiseptic wipes~مناديل مطهرة للجلد
+m3_nitrile_examination_gloves~Nitrile examination gloves~قفازات فحص نيتريل
+m3_first_aid_scissors~First-aid scissors~مقص إسعافات أولية
+m3_first_aid_box~First aid box~علبة إسعافات أولية
+m3_wound_closure_strips~Wound closure strips~شرائط إغلاق الجروح
+m3_eye_wash_saline~Eye wash saline~محلول ملحي لغسل العين
+
+@firstaid|home|المراقبة والإسعافات المنزلية|piece
+m3_digital_thermometer~Digital thermometer~ميزان حرارة رقمي
+m3_infrared_thermometer~Infrared thermometer~ميزان حرارة بالأشعة تحت الحمراء
+m3_cold_pack~Cold pack~كمادة باردة
+m3_instant_cold_pack~Instant cold pack~كمادة باردة فورية
+m3_reusable_hot_and_cold_pack~Reusable hot and cold pack~كمادة ساخنة وباردة قابلة لإعادة الاستخدام
+m3_hot_water_bottle~Hot water bottle~قربة ماء ساخن
+m3_blood_pressure_monitor~Blood pressure monitor~جهاز قياس ضغط الدم
+m3_pulse_oximeter~Pulse oximeter~مقياس تأكسج نبضي
+m3_pill_organizer~Pill organizer~علبة تنظيم حبوب
+m3_medical_face_masks~Medical face masks~كمامات طبية
+m3_emergency_blanket~Emergency blanket~بطانية طوارئ
+m3_finger_splint~Finger splint~جبيرة إصبع
+m3_wrist_support~Wrist support~دعامة رسغ
+m3_ankle_support~Ankle support~دعامة كاحل
+m3_knee_support~Knee support~دعامة ركبة
+m3_arm_sling~Arm sling~حمالة ذراع
+m3_earplugs~Earplugs~سدادات أذن
+m3_reusable_eye_mask~Reusable eye mask~قناع عين قابل لإعادة الاستخدام
+
+@seasonal|ramadan|رمضان والعيد|piece
+m3_ramadan_lantern~Ramadan lantern~فانوس رمضان
+m3_iftar_serving_set~Iftar serving set~طقم تقديم الإفطار
+m3_date_serving_tray~Date serving tray~صينية تقديم تمر
+m3_eid_money_envelopes~Eid money envelopes~أظرف عيدية
+m3_eid_greeting_cards~Eid greeting cards~بطاقات تهنئة بالعيد
+m3_ramadan_table_runner~Ramadan table runner~مفرش طاولة رمضاني
+m3_prayer_mat~Prayer mat~سجادة صلاة
+m3_prayer_beads~Prayer beads~مسبحة
+m3_incense_burner~Incense burner~مبخرة
+m3_oud_chips~Oud chips~رقائق عود للبخور
+m3_bakhoor~Bakhoor~بخور
+m3_charcoal_tablets_for_incense~Charcoal tablets for incense~أقراص فحم للبخور
+m3_decorative_string_lights~Decorative string lights~سلسلة إضاءة للزينة
+m3_gift_wrap_paper~Gift wrap paper~ورق تغليف هدايا
+m3_gift_bags~Gift bags~أكياس هدايا
+m3_gift_ribbon~Gift ribbon~شريط هدايا
+m3_party_balloons~Party balloons~بالونات حفلات
+m3_birthday_candles~Birthday candles~شموع عيد ميلاد
+
+@seasonal|outdoor|الصيف والرحلات والبر|piece
+m3_insulated_cooler_box~Insulated cooler box~صندوق تبريد للرحلات
+m3_reusable_ice_packs~Reusable ice packs~عبوات تبريد قابلة لإعادة الاستخدام
+m3_picnic_blanket~Picnic blanket~بطانية نزهة
+m3_foldable_camping_chair~Foldable camping chair~كرسي تخييم قابل للطي
+m3_charcoal_briquettes~Charcoal briquettes~قوالب فحم للشواء
+m3_natural_lump_charcoal~Natural lump charcoal~فحم طبيعي مقطع
+m3_barbecue_grill_basket~Barbecue grill basket~سلة شواء
+m3_grill_cleaning_brush~Grill cleaning brush~فرشاة تنظيف شواية
+m3_barbecue_firelighters~Barbecue firelighters~مكعبات إشعال الشواء
+m3_camping_lantern~Camping lantern~مصباح تخييم
+m3_handheld_fan~Handheld fan~مروحة محمولة
+m3_cooling_towel~Cooling towel~منشفة تبريد
+m3_sun_hat~Sun hat~قبعة شمس
+m3_insulated_bottle_sleeve~Insulated bottle sleeve~غلاف عازل لزجاجة الماء
+m3_mosquito_repellent_lotion~Mosquito repellent lotion~لوشن طارد للبعوض
+m3_mosquito_net~Mosquito net~ناموسية
+m3_fly_swatter~Fly swatter~مضرب ذباب
+m3_rain_poncho~Rain poncho~معطف مطر خفيف
+m3_disposable_hand_warmers~Disposable hand warmers~مدفئات يد أحادية الاستخدام
+m3_reusable_beach_bag~Reusable beach bag~حقيبة شاطئ قابلة لإعادة الاستخدام

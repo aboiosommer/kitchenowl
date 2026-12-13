@@ -28,4 +28,4 @@ jobs:
           npm run build -- --emulator
           test -s .test-dist/app.js
           test -s .test-dist/index.html
-          node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('.test-dist/catalog.json','utf8')); if(c.length!==175 || new Set(c.map(x=>x.name)).size!==175) process.exit(1)"
+          node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('.test-dist/catalog-v3.json','utf8')); if(c.items.length<1500 || new Set(c.items.map(x=>x.key)).size!==c.items.length) process.exit(1)"

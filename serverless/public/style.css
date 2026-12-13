@@ -189,3 +189,24 @@ legend {font-weight:750;font-size:.84rem}
   dialog[open] {animation:sheet-in .18s ease-out}
   @keyframes sheet-in {from {transform:translateY(10px);opacity:.75} to {transform:translateY(0);opacity:1}}
 }
+
+.catalog-views {grid-template-columns: repeat(3,minmax(0,1fr));margin-block-start:12px}
+.catalog-views button {padding-inline:4px;font-size:.72rem;line-height:1.35}
+.catalog-categories {display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:3px 2px 8px;margin-block:8px 3px}
+.category-chip {border:1px solid var(--line);background:var(--surface);color:var(--ink);padding-inline:9px;font-size:.75rem}
+.category-chip .icon {inline-size:17px;block-size:17px;color:var(--action)}
+.category-chip[aria-pressed=true] {background:var(--active);border-color:var(--action)}
+#catalog .filters {align-items:center;flex-wrap:wrap}
+#catalog .category-field {flex:1 1 130px}
+#catalogCount {margin-inline-start:auto;font-size:.75rem;white-space:nowrap}
+.product {display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-block-size:124px;padding:5px;min-inline-size:0}
+.product-main {align-items:flex-start;min-block-size:76px;inline-size:100%;padding:5px 6px;gap:3px}
+.product-name,.product-en {max-inline-size:100%;overflow-wrap:anywhere}
+.product-en {color:var(--muted);font:400 .72rem/1.35 system-ui,sans-serif;display:block;text-align:start}
+.product-footer {display:flex;align-items:center;justify-content:space-between;gap:2px;border-block-start:1px solid var(--line);padding-block-start:3px}
+.product-footer .quick-add {color:var(--action);background:var(--active)}
+.already-listed {min-block-size:44px;display:flex;align-items:center;gap:3px;color:var(--muted);font-size:.7rem}
+.already-listed .icon {inline-size:13px;block-size:13px;color:var(--action)}
+.product-frequency {font-size:.71rem;color:var(--muted);padding-inline:6px}
+.catalog-pagination {display:flex;gap:8px;margin-block-start:10px}
+.catalog-pagination button {flex:1}

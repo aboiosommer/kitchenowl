@@ -1,0 +1,429 @@
+@grains|rice|أنواع الأرز|weight
+m3_calrose_rice~Calrose rice~أرز كالروز
+m3_jasmine_rice~Jasmine rice~أرز ياسمين
+m3_sella_parboiled_rice~Sella parboiled rice~أرز سيلا مبخر
+m3_brown_rice~Brown rice~أرز بني
+m3_arborio_rice~Arborio rice~أرز أربوريو
+m3_carnaroli_rice~Carnaroli rice~أرز كارنارولي
+m3_sushi_rice~Sushi rice~أرز سوشي
+m3_glutinous_rice~Glutinous rice~أرز دبق
+m3_wild_rice~Wild rice~أرز بري
+m3_black_rice~Black rice~أرز أسود
+m3_red_rice~Red rice~أرز أحمر
+m3_egyptian_short_grain_rice~Egyptian short grain rice~أرز مصري قصير الحبة
+m3_broken_rice~Broken rice~أرز مجروش
+m3_flattened_rice~Flattened rice~رقائق أرز بوها
+m3_puffed_rice~Puffed rice~أرز منفوش
+m3_rice_vermicelli~Rice vermicelli~شعيرية أرز
+m3_rice_noodles~Rice noodles~نودلز الأرز
+
+@grains|grains|الحبوب الكاملة والمجروشة|weight
+m3_freekeh~Freekeh~فريكة
+m3_pearl_barley~Pearl barley~شعير لؤلؤي
+m3_whole_barley~Whole barley~شعير كامل
+m3_whole_wheat_berries~Whole wheat berries~حبوب قمح كاملة
+m3_cracked_wheat~Cracked wheat~قمح مجروش
+m3_couscous~Couscous~كسكس
+m3_pearl_couscous~Pearl couscous~مفتول
+m3_quinoa~Quinoa~كينوا
+m3_millet~Millet~دخن
+m3_sorghum~Sorghum~ذرة رفيعة
+m3_buckwheat_groats~Buckwheat groats~حنطة سوداء حب
+m3_amaranth~Amaranth~حبوب القطيفة
+m3_teff~Teff~حبوب تيف
+m3_spelt_berries~Spelt berries~حبوب إسبلت
+m3_farro~Farro~قمح فارو
+m3_rye_berries~Rye berries~حبوب جاودار
+m3_wheat_bran~Wheat bran~نخالة القمح
+m3_oat_bran~Oat bran~نخالة الشوفان
+m3_steel_cut_oats~Steel cut oats~شوفان مجروش
+m3_wheat_germ~Wheat germ~جنين القمح
+m3_corn_grits~Corn grits~جريش ذرة
+m3_wheat_jareesh~Wheat jareesh~جريش قمح
+m3_harees_wheat~Harees wheat~قمح الهريس
+m3_pearl_millet~Pearl millet~دخن لؤلؤي
+
+@grains|legumes|البقول المجففة|weight
+m3_green_lentils~Green lentils~عدس أخضر
+m3_brown_lentils~Brown lentils~عدس بني
+m3_yellow_split_peas~Yellow split peas~بازلاء صفراء مجروشة
+m3_green_split_peas~Green split peas~بازلاء خضراء مجروشة
+m3_dried_broad_beans~Dried broad beans~فول مجفف
+m3_black_eyed_peas~Black-eyed peas~لوبيا عين سوداء
+m3_mung_beans~Mung beans~ماش
+m3_split_mung_beans~Split mung beans~ماش مجروش
+m3_adzuki_beans~Adzuki beans~فاصولياء أزوكي
+m3_urid_dal~Urid dal~أوراد دال
+m3_toor_dal~Toor dal~تور دال
+m3_chana_dal~Chana dal~حمص مجروش
+m3_black_chickpeas~Black chickpeas~حمص أسود
+m3_kidney_beans~Kidney beans~فاصولياء حمراء
+m3_navy_beans~Navy beans~فاصولياء بيضاء صغيرة
+m3_butter_beans~Butter beans~فاصولياء ليما
+m3_pinto_beans~Pinto beans~فاصولياء بنتو
+m3_cannellini_beans~Cannellini beans~فاصولياء كانيليني
+m3_soybeans~Soybeans~فول صويا جاف
+m3_lupin_beans~Lupin beans~ترمس مجفف
+m3_bambara_beans~Bambara beans~فاصولياء بامبارا
+
+@grains|pasta|المعكرونة والنودلز|pack
+m3_spaghetti~Spaghetti~سباغيتي
+m3_penne~Penne~معكرونة بيني
+m3_fusilli~Fusilli~معكرونة لولبية
+m3_farfalle~Farfalle~معكرونة فراشات
+m3_elbow_macaroni~Elbow macaroni~معكرونة أكواع
+m3_lasagna_sheets~Lasagna sheets~رقائق لازانيا
+m3_cannelloni_tubes~Cannelloni tubes~كانيلوني
+m3_orzo~Orzo~لسان عصفور
+m3_tagliatelle~Tagliatelle~تالياتيلي
+m3_linguine~Linguine~لينغويني
+m3_rigatoni~Rigatoni~ريغاتوني
+m3_conchiglie~Conchiglie~معكرونة صدف
+m3_gnocchi~Gnocchi~نيوكي
+m3_cheese_tortellini~Cheese tortellini~تورتيليني بالجبن
+m3_spinach_ravioli~Spinach ravioli~رافيولي بالسبانخ
+m3_soba_noodles~Soba noodles~نودلز سوبا
+m3_udon_noodles~Udon noodles~نودلز أودون
+m3_glass_noodles~Glass noodles~نودلز زجاجية
+m3_instant_ramen~Instant ramen~رامن سريع التحضير
+m3_whole_wheat_pasta~Whole wheat pasta~معكرونة قمح كامل
+m3_gluten_free_pasta~Gluten-free pasta~معكرونة خالية من الغلوتين
+m3_lentil_pasta~Lentil pasta~معكرونة العدس
+m3_chickpea_pasta~Chickpea pasta~معكرونة الحمص
+m3_vermicelli_pasta~Vermicelli pasta~شعيرية قمح
+
+@spices|seeds|البذور والبهارات الكاملة|small
+m3_cumin_seeds~Cumin seeds~حب كمون
+m3_coriander_seeds~Coriander seeds~بذور الكزبرة
+m3_fennel_seeds~Fennel seeds~بذور الشمر
+m3_anise_seeds~Anise seeds~يانسون
+m3_caraway_seeds~Caraway seeds~كراوية
+m3_fenugreek_seeds~Fenugreek seeds~حب حلبة
+m3_nigella_seeds~Nigella seeds~حبة البركة
+m3_white_sesame_seeds~White sesame seeds~سمسم أبيض
+m3_black_sesame_seeds~Black sesame seeds~سمسم أسود
+m3_mustard_seeds~Mustard seeds~حب خردل
+m3_poppy_seeds~Poppy seeds~حب خشخاش
+m3_whole_cloves~Whole cloves~قرنفل حب
+m3_nutmeg~Nutmeg~جوزة الطيب
+m3_mace~Mace~بسباسة
+m3_star_anise~Star anise~يانسون نجمي
+m3_black_peppercorns~Black peppercorns~فلفل أسود حب
+m3_white_peppercorns~White peppercorns~فلفل أبيض حب
+m3_pink_peppercorns~Pink peppercorns~فلفل وردي حب
+m3_sichuan_peppercorns~Sichuan peppercorns~فلفل سيتشوان
+m3_whole_allspice~Whole allspice~بهار حلو حب
+m3_juniper_berries~Juniper berries~حب العرعر
+m3_dried_black_lime~Dried black lime~لومي أسود
+m3_mastic_resin~Mastic resin~مستكة
+m3_dried_rosebuds~Dried rosebuds~براعم ورد مجففة
+
+@spices|ground|البهارات المطحونة والأعشاب المجففة|small
+m3_ground_cumin~Ground cumin~كمون مطحون
+m3_ground_coriander~Ground coriander~كزبرة مطحونة
+m3_ground_turmeric~Ground turmeric~كركم مطحون
+m3_ground_ginger~Ground ginger~زنجبيل مطحون
+m3_paprika~Paprika~بابريكا
+m3_smoked_paprika~Smoked paprika~بابريكا مدخنة
+m3_cayenne_pepper~Cayenne pepper~فلفل كايين
+m3_sumac~Sumac~سماق
+m3_ground_fennel~Ground fennel~شمر مطحون
+m3_ground_cardamom~Ground cardamom~هيل مطحون
+m3_ground_black_pepper~Ground black pepper~فلفل أسود مطحون
+m3_ground_white_pepper~Ground white pepper~فلفل أبيض مطحون
+m3_ground_cloves~Ground cloves~قرنفل مطحون
+m3_ground_allspice~Ground allspice~بهار حلو مطحون
+m3_dried_mint~Dried mint~نعناع مجفف
+m3_dried_oregano~Dried oregano~أوريغانو مجفف
+m3_dried_basil~Dried basil~ريحان مجفف
+m3_dried_rosemary~Dried rosemary~إكليل الجبل المجفف
+m3_dried_sage~Dried sage~ميرمية مجففة
+m3_dried_tarragon~Dried tarragon~طرخون مجفف
+m3_dried_marjoram~Dried marjoram~بردقوش مجفف
+m3_dried_dill~Dried dill~شبت مجفف
+m3_dried_parsley~Dried parsley~بقدونس مجفف
+m3_garlic_powder~Garlic powder~بودرة الثوم
+m3_onion_powder~Onion powder~بودرة البصل
+m3_celery_salt~Celery salt~ملح الكرفس
+m3_dried_chili_flakes~Dried chili flakes~رقائق فلفل حار
+m3_dried_kaffir_lime_peel~Dried kaffir lime peel~قشر ليمون كفيري مجفف
+
+@spices|blends|خلطات التتبيل|small
+m3_biryani_spice_blend~Biryani spice blend~بهارات برياني
+m3_kabsa_spice_blend~Kabsa spice blend~بهارات كبسة
+m3_mandi_spice_blend~Mandi spice blend~بهارات مندي
+m3_shawarma_spice_blend~Shawarma spice blend~بهارات شاورما
+m3_seven_spice_blend~Seven spice blend~سبع بهارات
+m3_fish_spice_blend~Fish spice blend~بهارات سمك
+m3_falafel_spice_blend~Falafel spice blend~بهارات فلافل
+m3_hawaij_blend~Hawaij blend~حوايج
+m3_ras_el_hanout~Ras el hanout~رأس الحانوت
+m3_dukkah~Dukkah~دقة
+m3_baharat_for_kofta~Baharat for kofta~بهارات كفتة
+m3_garam_masala~Garam masala~غارام ماسالا
+m3_tandoori_masala~Tandoori masala~تندوري ماسالا
+m3_curry_powder~Curry powder~بودرة الكاري
+m3_chaat_masala~Chaat masala~تشات ماسالا
+m3_chinese_five_spice~Chinese five spice~البهارات الصينية الخمس
+m3_cajun_seasoning~Cajun seasoning~بهار كاجون
+m3_jerk_seasoning~Jerk seasoning~تتبيلة جيرك
+m3_taco_seasoning~Taco seasoning~بهار تاكو
+m3_italian_herb_blend~Italian herb blend~خلطة أعشاب إيطالية
+m3_pickling_spice_blend~Pickling spice blend~خلطة بهارات التخليل
+m3_poultry_seasoning~Poultry seasoning~خلطة تتبيل الدواجن
+m3_barbecue_rub~Barbecue rub~بهار شواء جاف
+m3_lemon_pepper_seasoning~Lemon pepper seasoning~خلطة ليمون وفلفل
+
+@preserves|vegetables|الخضار والبقول المحفوظة|tin
+m3_canned_corn~Canned corn~ذرة معلبة
+m3_canned_baby_corn~Canned baby corn~ذرة صغيرة معلبة
+m3_canned_green_beans~Canned green beans~فاصولياء خضراء معلبة
+m3_canned_kidney_beans~Canned kidney beans~فاصولياء حمراء معلبة
+m3_canned_white_beans~Canned white beans~فاصولياء بيضاء معلبة
+m3_canned_lentils~Canned lentils~عدس معلب
+m3_baked_beans_in_tomato_sauce~Baked beans in tomato sauce~فاصولياء مطبوخة بصلصة الطماطم
+m3_canned_mushrooms~Canned mushrooms~فطر معلب
+m3_artichoke_hearts~Artichoke hearts~قلوب خرشوف محفوظة
+m3_canned_asparagus~Canned asparagus~هليون معلب
+m3_jarred_roasted_peppers~Jarred roasted peppers~فلفل مشوي محفوظ
+m3_sun_dried_tomatoes~Sun-dried tomatoes~طماطم مجففة بالشمس
+m3_tomato_passata~Tomato passata~طماطم مصفاة
+m3_stuffed_vine_leaves~Stuffed vine leaves~ورق عنب محشي معلب
+m3_canned_bamboo_shoots~Canned bamboo shoots~براعم خيزران معلبة
+m3_canned_water_chestnuts~Canned water chestnuts~كستناء ماء معلبة
+m3_canned_hearts_of_palm~Canned hearts of palm~قلوب نخيل معلبة
+m3_canned_okra~Canned okra~بامية معلبة
+m3_canned_mixed_vegetables~Canned mixed vegetables~خضار مشكلة معلبة
+
+@preserves|pickles|المخللات والزيتون|jar
+m3_green_olives~Green olives~زيتون أخضر
+m3_black_olives~Black olives~زيتون أسود
+m3_kalamata_olives~Kalamata olives~زيتون كالاماتا
+m3_pickled_cucumbers~Pickled cucumbers~خيار مخلل
+m3_pickled_turnips~Pickled turnips~لفت مخلل
+m3_pickled_peppers~Pickled peppers~فلفل مخلل
+m3_pickled_onions~Pickled onions~بصل مخلل
+m3_mixed_pickles~Mixed pickles~مخلل مشكل
+m3_pickled_cauliflower~Pickled cauliflower~قرنبيط مخلل
+m3_pickled_carrots~Pickled carrots~جزر مخلل
+m3_pickled_beetroot~Pickled beetroot~شمندر مخلل
+m3_pickled_lemon~Pickled lemon~ليمون مخلل
+m3_makdous~Makdous~مكدوس
+m3_capers~Capers~كبر مخلل
+m3_sauerkraut~Sauerkraut~ملفوف مخمر
+m3_kimchi~Kimchi~كيمتشي
+m3_pickled_ginger~Pickled ginger~زنجبيل مخلل
+m3_mango_pickle~Mango pickle~مخلل مانجو
+m3_pickled_garlic~Pickled garlic~ثوم مخلل
+m3_olive_tapenade~Olive tapenade~معجون زيتون
+
+@preserves|fish-meals|الأسماك والوجبات المعلبة|tin
+m3_canned_sardines~Canned sardines~سردين معلب
+m3_canned_salmon~Canned salmon~سلمون معلب
+m3_canned_mackerel~Canned mackerel~إسقمري معلب
+m3_canned_anchovies~Canned anchovies~أنشوجة معلبة
+m3_canned_crab_meat~Canned crab meat~لحم سلطعون معلب
+m3_canned_clams~Canned clams~محار معلب
+m3_canned_mussels~Canned mussels~بلح بحر معلب
+m3_corned_beef~Corned beef~لحم بقري مملح معلب
+m3_halal_luncheon_meat~Halal luncheon meat~لانشون حلال معلب
+m3_canned_chili_beans~Canned chili beans~فاصولياء حارة معلبة
+m3_canned_lentil_soup~Canned lentil soup~شوربة عدس معلبة
+m3_canned_mushroom_soup~Canned mushroom soup~شوربة فطر معلبة
+m3_canned_tomato_soup~Canned tomato soup~شوربة طماطم معلبة
+m3_canned_chicken_soup~Canned chicken soup~شوربة دجاج معلبة
+m3_vegetable_broth~Vegetable broth~مرق خضار
+m3_fish_stock~Fish stock~مرق سمك
+m3_mushroom_stock~Mushroom stock~مرق فطر
+m3_bouillon_cubes~Bouillon cubes~مكعبات مرق
+m3_canned_chickpea_stew~Canned chickpea stew~يخنة حمص معلبة
+
+@preserves|sweet|الفاكهة المحفوظة والمربى|jar
+m3_canned_peaches~Canned peaches~خوخ معلب
+m3_canned_pears~Canned pears~كمثرى معلبة
+m3_canned_fruit_cocktail~Canned fruit cocktail~كوكتيل فواكه معلب
+m3_canned_cherries~Canned cherries~كرز معلب
+m3_canned_lychee~Canned lychee~ليتشي معلبة
+m3_canned_mango_pulp~Canned mango pulp~لب مانجو معلب
+m3_canned_jackfruit~Canned jackfruit~جاك فروت معلب
+m3_strawberry_jam~Strawberry jam~مربى فراولة
+m3_apricot_jam~Apricot jam~مربى مشمش
+m3_fig_jam~Fig jam~مربى تين
+m3_berry_jam~Berry jam~مربى توت
+m3_cherry_jam~Cherry jam~مربى كرز
+m3_rose_petal_jam~Rose petal jam~مربى ورد
+m3_orange_marmalade~Orange marmalade~مرملاد البرتقال
+m3_quince_jam~Quince jam~مربى سفرجل
+m3_grape_jelly~Grape jelly~جيلي عنب
+m3_date_paste~Date paste~عجوة تمر للطبخ
+m3_preserved_quince_paste~Preserved quince paste~معجون سفرجل
+m3_carob_molasses~Carob molasses~دبس خروب
+m3_grape_molasses~Grape molasses~دبس عنب
+
+@condiments|oils|الزيوت ودهون الطهي|liquid
+m3_corn_oil~Corn oil~زيت ذرة
+m3_sunflower_oil~Sunflower oil~زيت دوار الشمس
+m3_soybean_oil~Soybean oil~زيت صويا
+m3_peanut_oil~Peanut oil~زيت فول سوداني
+m3_sesame_oil~Sesame oil~زيت سمسم
+m3_virgin_coconut_oil~Virgin coconut oil~زيت جوز هند بكر
+m3_avocado_oil~Avocado oil~زيت أفوكادو
+m3_grapeseed_oil~Grapeseed oil~زيت بذور العنب
+m3_rice_bran_oil~Rice bran oil~زيت نخالة الأرز
+m3_safflower_oil~Safflower oil~زيت العصفر
+m3_walnut_oil~Walnut oil~زيت جوز
+m3_mustard_oil~Mustard oil~زيت خردل
+m3_flaxseed_oil~Flaxseed oil~زيت بذر الكتان
+m3_cooking_oil_spray~Cooking oil spray~بخاخ زيت طبخ
+m3_vegetable_ghee~Vegetable ghee~سمن نباتي
+m3_vegetable_shortening~Vegetable shortening~دهن نباتي للخبز
+m3_chili_oil~Chili oil~زيت فلفل حار
+
+@condiments|vinegar|الخل والتتبيلات|liquid
+m3_white_vinegar~White vinegar~خل أبيض
+m3_apple_cider_vinegar~Apple cider vinegar~خل تفاح
+m3_rice_vinegar~Rice vinegar~خل أرز
+m3_malt_vinegar~Malt vinegar~خل شعير
+m3_red_grape_vinegar~Red grape vinegar~خل عنب أحمر
+m3_white_grape_vinegar~White grape vinegar~خل عنب أبيض
+m3_date_vinegar~Date vinegar~خل تمر
+m3_coconut_vinegar~Coconut vinegar~خل جوز الهند
+m3_pomegranate_molasses~Pomegranate molasses~دبس رمان
+m3_balsamic_glaze~Balsamic glaze~صوص بلسميك مركز
+m3_lemon_juice_concentrate~Lemon juice concentrate~عصير ليمون مركز
+m3_lime_juice_concentrate~Lime juice concentrate~عصير ليمون أخضر مركز
+m3_italian_dressing~Italian dressing~تتبيلة سلطة إيطالية
+m3_ranch_dressing~Ranch dressing~صلصة رانش
+m3_thousand_island_dressing~Thousand island dressing~صلصة ثاوزند آيلاند
+m3_honey_mustard_dressing~Honey mustard dressing~تتبيلة عسل وخردل
+m3_sesame_salad_dressing~Sesame salad dressing~تتبيلة سلطة بالسمسم
+m3_vinaigrette~Vinaigrette~خلطة فينيغريت
+
+@condiments|sauces|الصلصات والمعاجين|jar
+m3_ketchup~Ketchup~كاتشب
+m3_mayonnaise~Mayonnaise~مايونيز
+m3_yellow_mustard~Yellow mustard~خردل أصفر
+m3_dijon_mustard~Dijon mustard~خردل ديجون
+m3_wholegrain_mustard~Wholegrain mustard~خردل حب
+m3_barbecue_sauce~Barbecue sauce~صلصة باربكيو
+m3_pepper_hot_sauce~Pepper hot sauce~صلصة فلفل حارة
+m3_harissa_paste~Harissa paste~هريسة فلفل
+m3_gochujang~Gochujang~معجون غوتشوجانغ
+m3_sambal~Sambal~صلصة سامبال
+m3_chili_crisp~Chili crisp~زيت فلفل مقرمش
+m3_sweet_chili_sauce~Sweet chili sauce~صلصة فلفل حلوة
+m3_sriracha~Sriracha~صلصة سريراتشا
+m3_soy_sauce~Soy sauce~صلصة صويا
+m3_tamari~Tamari~صلصة تاماري
+m3_kecap_manis~Kecap manis~صلصة صويا حلوة
+m3_teriyaki_sauce~Teriyaki sauce~صلصة ترياكي
+m3_oyster_sauce~Oyster sauce~صلصة محار
+m3_fish_sauce~Fish sauce~صلصة سمك
+m3_hoisin_sauce~Hoisin sauce~صلصة هويسن
+m3_worcestershire_sauce~Worcestershire sauce~صلصة ورشستر
+m3_sweet_and_sour_sauce~Sweet and sour sauce~صلصة حلوة وحامضة
+m3_satay_sauce~Satay sauce~صلصة ساتاي
+m3_basil_pesto~Basil pesto~بيستو ريحان
+m3_red_pesto~Red pesto~بيستو أحمر
+m3_marinara~Marinara~صلصة مارينارا
+m3_pizza_sauce~Pizza sauce~صلصة بيتزا
+m3_alfredo_sauce~Alfredo sauce~صلصة ألفريدو
+m3_white_miso_paste~White miso paste~ميسو أبيض
+m3_red_miso_paste~Red miso paste~ميسو أحمر
+m3_thai_green_curry_paste~Thai green curry paste~معجون كاري أخضر
+m3_thai_red_curry_paste~Thai red curry paste~معجون كاري أحمر
+m3_tamarind_paste~Tamarind paste~معجون تمر هندي
+m3_garlic_sauce~Garlic sauce~صلصة ثوم
+m3_horseradish_sauce~Horseradish sauce~صلصة فجل حار
+m3_wasabi_paste~Wasabi paste~معجون واسابي
+m3_pomegranate_dressing~Pomegranate dressing~تتبيلة سلطة بالرمان
+m3_enchilada_sauce~Enchilada sauce~صلصة إنشيلادا
+
+@baking|flours|الدقيق والنشويات|weight
+m3_whole_wheat_flour~Whole wheat flour~دقيق قمح كامل
+m3_bread_flour~Bread flour~دقيق خبز
+m3_cake_flour~Cake flour~دقيق كيك
+m3_self_rising_flour~Self-rising flour~دقيق ذاتي التخمير
+m3_white_semolina~White semolina~سميد ناعم
+m3_coarse_semolina~Coarse semolina~سميد خشن
+m3_corn_flour~Whole corn flour~دقيق ذرة كاملة
+m3_cornstarch~Cornstarch~نشا الذرة
+m3_rice_flour~Rice flour~دقيق أرز
+m3_glutinous_rice_flour~Glutinous rice flour~دقيق أرز دبق
+m3_chickpea_flour~Chickpea flour~دقيق حمص
+m3_almond_flour~Almond flour~دقيق لوز
+m3_coconut_flour~Coconut flour~دقيق جوز هند
+m3_oat_flour~Oat flour~دقيق شوفان
+m3_rye_flour~Rye flour~دقيق جاودار
+m3_buckwheat_flour~Buckwheat flour~دقيق حنطة سوداء
+m3_tapioca_starch~Tapioca starch~نشا التابيوكا
+m3_potato_starch~Potato starch~نشا البطاطا
+m3_cassava_flour~Cassava flour~دقيق كسافا
+m3_millet_flour~Millet flour~دقيق دخن
+m3_sorghum_flour~Sorghum flour~دقيق ذرة رفيعة
+m3_arrowroot_powder~Arrowroot powder~نشا الأروروت
+m3_gluten_free_flour_blend~Gluten-free flour blend~خليط دقيق خالٍ من الغلوتين
+
+@baking|leavening|الروافع ومحسنات الخَبز|small
+m3_fresh_yeast~Fresh yeast~خميرة طازجة
+m3_sourdough_starter~Sourdough starter~بادئ العجين المخمر
+m3_cream_of_tartar~Cream of tartar~كريم التارتار
+m3_gelatin_powder~Gelatin powder~جيلاتين بودرة
+m3_gelatin_sheets~Gelatin sheets~صفائح جيلاتين
+m3_agar_agar~Agar agar~أغار أغار
+m3_pectin~Pectin~بكتين
+m3_xanthan_gum~Xanthan gum~صمغ الزانثان
+m3_guar_gum~Guar gum~صمغ الغوار
+m3_citric_acid~Citric acid~حمض الستريك
+m3_vital_wheat_gluten~Vital wheat gluten~غلوتين القمح
+m3_egg_replacer_powder~Egg replacer powder~بودرة بديل البيض
+m3_black_cocoa_powder~Black cocoa powder~كاكاو أسود للخبز
+m3_custard_powder~Custard powder~بودرة كاسترد
+m3_cake_emulsifier~Cake emulsifier~مستحلب كيك
+m3_dough_improver~Dough improver~محسن عجين
+
+@baking|sweeteners-flavor|المحليات والمنكهات والزينة|small
+m3_powdered_sugar~Powdered sugar~سكر بودرة
+m3_caster_sugar~Caster sugar~سكر ناعم للحلويات
+m3_demerara_sugar~Demerara sugar~سكر ديميرارا
+m3_coconut_sugar~Coconut sugar~سكر جوز هند
+m3_date_sugar~Date sugar~سكر تمر
+m3_honey~Honey~عسل
+m3_maple_syrup~Maple syrup~شراب القيقب
+m3_date_syrup~Date syrup~دبس تمر
+m3_golden_syrup~Golden syrup~شراب سكري ذهبي
+m3_blackstrap_molasses~Blackstrap molasses~دبس قصب مركز
+m3_glucose_syrup~Glucose syrup~شراب جلوكوز
+m3_stevia_sweetener~Stevia sweetener~محلي ستيفيا
+m3_erythritol~Erythritol~إريثريتول
+m3_vanilla_beans~Vanilla beans~قرون فانيلا
+m3_vanilla_extract~Vanilla extract~مستخلص فانيلا
+m3_almond_extract~Almond extract~مستخلص لوز
+m3_rose_water~Rose water~ماء ورد
+m3_orange_blossom_water~Orange blossom water~ماء زهر
+m3_food_coloring~Food coloring~ملون غذائي
+m3_chocolate_chips_for_baking~Chocolate chips for baking~رقائق شوكولاتة للخبز
+m3_sugar_sprinkles~Sugar sprinkles~حبيبات زينة سكرية
+m3_fondant~Fondant~عجينة سكر
+m3_marzipan~Marzipan~عجينة لوز
+m3_edible_wafer_paper~Edible wafer paper~ورق ويفر صالح للأكل
+m3_unsweetened_shredded_coconut~Unsweetened shredded coconut~جوز هند مبشور غير محلى
+
+@baking|mixes|خلطات الطبخ والحلويات|pack
+m3_pancake_mix~Pancake mix~خليط بان كيك
+m3_waffle_mix~Waffle mix~خليط وافل
+m3_brownie_mix~Brownie mix~خليط براونيز
+m3_sponge_cake_mix~Sponge cake mix~خليط كيك إسفنجي
+m3_pizza_dough_mix~Pizza dough mix~خليط عجين بيتزا
+m3_falafel_mix~Falafel mix~خليط فلافل
+m3_pudding_mix~Pudding mix~خليط بودينغ
+m3_mahalabia_mix~Mahalabia mix~خليط مهلبية
+m3_basbousa_mix~Basbousa mix~خليط بسبوسة
+m3_luqaimat_mix~Luqaimat mix~خليط لقيمات
+m3_caramel_custard_mix~Caramel custard mix~خليط كريم كراميل
+m3_tempura_batter_mix~Tempura batter mix~خليط تغليف تمبورا
+m3_panko_breadcrumbs~Panko breadcrumbs~بقسماط بانكو
+m3_cracker_meal~Cracker meal~فتات بسكويت مالح
+m3_cornflake_crumbs~Cornflake crumbs~فتات كورن فليكس
+m3_chocolate_frosting~Chocolate frosting~كريمة تزيين بالشوكولاتة
+m3_whipped_topping_mix~Whipped topping mix~بودرة كريمة تزيين
