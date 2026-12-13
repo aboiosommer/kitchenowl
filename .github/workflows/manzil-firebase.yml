@@ -13,18 +13,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Install prototype dependencies
+      - name: Install locked dependencies
         working-directory: serverless
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Verify rules in disposable emulator
         working-directory: serverless
         run: npx --no-install firebase emulators:exec --project demo-manzil --only firestore "npm test"
       - name: Build Arabic web client with synthetic configuration
         working-directory: serverless
-        env:
-          MANZIL_FIREBASE_CONFIG: '{"apiKey":"demo-key","authDomain":"demo-manzil.firebaseapp.com","projectId":"demo-manzil","appId":"1:123:web:demo"}'
         run: |
-          npm run build
-          test -s dist/app.js
-          test -s dist/index.html
-          node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('dist/catalog.json','utf8')); if(c.length!==175 || new Set(c.map(x=>x.name)).size!==175) process.exit(1)"
+          npm run build -- --emulator
+          test -s .test-dist/app.js
+          test -s .test-dist/index.html
+          node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('.test-dist/catalog.json','utf8')); if(c.length!==175 || new Set(c.map(x=>x.name)).size!==175) process.exit(1)"
