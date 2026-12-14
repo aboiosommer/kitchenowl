@@ -224,13 +224,15 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('#barcodeValue').fill('4006381333931');
       await a.locator('#barcodeManual button[type=submit]').click();
       await expect(a.locator('#barcodeMatch')).toBeVisible();
-      await a.evaluate(()=>{
-        if (navigator.mediaDevices) Object.defineProperty(navigator.mediaDevices,'getUserMedia',{
+      const cameraSupported=await a.evaluate(()=>{
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return false;
+        Object.defineProperty(navigator.mediaDevices,'getUserMedia',{
           configurable:true,value:()=>Promise.reject(new DOMException('Synthetic permission denial','NotAllowedError')),
         });
+        return true;
       });
       await a.locator('#startBarcodeCamera').click();
-      await expect(a.locator('#barcodeStatus')).toContainText('تعذر فتح الكاميرا');
+      await expect(a.locator('#barcodeStatus')).toContainText(cameraSupported?'تعذر فتح الكاميرا':'الكاميرا غير متاحة هنا');
       await expect(a.locator('#barcodeVideo')).toBeHidden();
       const barcode=await a.evaluate(()=>{
         const code='4006381333931', parity='LGLLGG';
