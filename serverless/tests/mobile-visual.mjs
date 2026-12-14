@@ -118,6 +118,26 @@ async function matrix(browser, engine, theme, app, member) {
 
       await page.locator('[data-tab=shopping]').click();
       await inspect(page, '03-dashboard');
+      await page.locator('#openBarcode').click();
+      await inspect(page,'30-barcode-manual');
+      await page.locator('#barcodeValue').fill('4006381333931');
+      await page.locator('#barcodeManual button[type=submit]').click();
+      await expect(page.locator('#barcodeMapping')).toBeVisible();
+      await inspect(page,'31-barcode-registration');
+      await page.locator('#closeBarcode').click();
+      await page.locator('#openReceipt').click();
+      await inspect(page,'32-receipt-review');
+      await page.locator('#closeReceipt').click();
+      await page.locator('[data-tab=account]').click();
+      await page.locator('#openSpending').click();
+      await expect(page.locator('#spendingTotals')).toContainText('لا توجد فواتير');
+      await inspect(page,'33-spending-empty');
+      await page.locator('#closeSpending').click();
+      await page.locator('#openFamily').click();
+      await expect(page.locator('#familyCreateInvite')).toBeVisible();
+      await inspect(page,'34-family-invitations');
+      await page.locator('#closeFamily').click();
+      await page.locator('[data-tab=shopping]').click();
       await page.locator('#pending article').last().scrollIntoViewIfNeeded();
       await inspect(page, '04-shopping');
       const pendingMenu=page.getByRole('button',{name:'إجراءات حليب طازج'});
@@ -347,6 +367,12 @@ try {
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
     await setDoc(doc(db,'households/home'), {memberUids:[member.uid,partner.uid]});
+    await setDoc(doc(db,'households/home/access/roster'),{
+      schema:1,ownerUid:member.uid,lastChangedUid:member.uid,updatedAt:now,members:{
+        [member.uid]:{name:'أنت',role:'owner',invitationId:null},
+        [partner.uid]:{name:'أحد أفراد العائلة',role:'member',invitationId:null},
+      },
+    });
     const sample = [
       ['milk-fixture','حليب طازج','الألبان',2,'لتر','pending'],
       ['bread-fixture','خبز أسمر','المخبوزات',1,'ربطة','pending'],

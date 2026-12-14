@@ -1,3 +1,6 @@
+import { initializeReceipts } from './receipts.js';
+import { initializeScanner } from './scanner.js';
+import { initializeFamily } from './family.js';
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
 import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, query, orderBy, limit, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
@@ -21,7 +24,7 @@ const date = new Intl.DateTimeFormat('ar-KW', { day: 'numeric', month: 'long', y
 const normalize = name => name.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 const categoryLabel = category => category.replace(/^[^\p{L}\p{N}]+/u, '');
 const busy = new Set();
-let current = null, session = 0, stop = null, allowed = false, online = false;
+let current = null, session = 0, stop = null, stopRoster = null, allowed = false, online = false;
 let rows = [], catalogState = 'idle', favorites = new Set();
 let chosen = null, quantity = 1, archiveRequest = 0, currentTab = 'shopping';
 
@@ -828,7 +831,9 @@ function clearHousehold() {
 function subscribe(user) {
   const active = ++session;
   stop?.();
+  stopRoster?.();
   stop = null;
+  stopRoster = null;
   current = user;
   clearHousehold();
   $('authShell').hidden = Boolean(user);
@@ -851,6 +856,12 @@ function subscribe(user) {
   if (!user) return;
   showGate('جارٍ التحقق من الحساب…', 'نفتح قائمة البيت بعد التحقق من صلاحية الحساب.');
   try { favorites = new Set(JSON.parse(localStorage.getItem('manzil-favorites-' + user.uid) ?? '[]')); } catch {}
+  stopRoster = onSnapshot(doc(db,'households/home/access/roster'),{includeMetadataChanges:true},()=>{},error=>{
+    if (active!==session || error.code!=='permission-denied' || !allowed) return;
+    stop?.();
+    clearHousehold();
+    showGate('الحساب غير مصرح له','قائمة البيت متاحة لأفراده المعتمدين.');
+  });
   stop = onSnapshot(itemRef, { includeMetadataChanges: true }, snapshot => {
     if (active !== session || snapshot.metadata.hasPendingWrites) return;
     if (snapshot.metadata.fromCache && !allowed) {
@@ -896,6 +907,12 @@ window.addEventListener('online', async () => {
     // Wait for the live listener to reconnect before enabling writes.
   }
 });
+initializeReceipts({db,auth,open:openDialog,available:()=>allowed&&online});
+initializeScanner({db,auth,open:openDialog,available:()=>allowed&&online,choose,catalog:async()=>{
+  if (catalogState==='idle') await loadCatalog();
+  return [...productByKey.values(),...customCatalogItems()];
+}});
+initializeFamily({db,auth,open:openDialog,allowed:()=>allowed&&online});
 onAuthStateChanged(auth, subscribe);
 
 if ('serviceWorker' in navigator) {

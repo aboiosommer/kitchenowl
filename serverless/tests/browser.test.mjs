@@ -62,7 +62,7 @@ async function signIn(page, account) {
 }
 
 for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
-  test(name + ' household workflow, isolation and mobile PWA', { timeout: 100000 }, async () => {
+  test(name + ' household workflow, isolation and mobile PWA', { timeout: 170000 }, async () => {
     await env.clearFirestore();
     await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), 'households/home'), {
       memberUids: members.slice(0, 2).map(member => member.uid),
@@ -205,6 +205,55 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('[data-tab=catalog]').click();
       await a.locator('#favoritesOnly').check();
       await expect(a.locator('#cards .product')).toHaveCount(0);
+      await a.locator('[data-tab=shopping]').click();
+      await a.locator('#openBarcode').click();
+      await a.locator('#barcodeValue').fill('4006381333932');
+      await a.locator('#barcodeManual button[type=submit]').click();
+      await expect(a.locator('#barcodeStatus')).toContainText('الرمز غير صالح');
+      await a.locator('#barcodeValue').fill('4006381333931');
+      await a.locator('#barcodeManual button[type=submit]').click();
+      await expect(a.locator('#barcodeMapping')).toBeVisible();
+      await a.locator('#barcodeBrand').fill('Fixture');
+      await a.locator('#barcodeSize').fill('100');
+      await a.locator('#barcodeMapping button[type=submit]').click();
+      await expect(a.locator('#quantityDialog')).toBeVisible();
+      await a.locator('#cancelQty').click();
+      await a.locator('#openBarcode').click();
+      await a.locator('#barcodeValue').fill('4006381333931');
+      await a.locator('#barcodeManual button[type=submit]').click();
+      await expect(a.locator('#barcodeMatch')).toBeVisible();
+      await a.locator('#closeBarcode').click();
+
+      await a.locator('#openReceipt').click();
+      if (name==='Chromium') {
+        const png=await a.evaluate(()=>{
+          const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=420;
+          const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,420);
+          ctx.fillStyle='#000';ctx.font='bold 64px Arial';ctx.fillText('MANZIL TEST',55,100);
+          ctx.font='52px Arial';ctx.fillText('GRAND TOTAL 1.250',55,220);
+          return canvas.toDataURL('image/png').split(',')[1];
+        });
+        await a.locator('#receiptImage').setInputFiles({name:'synthetic-receipt.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+        await a.locator('#scanReceiptOcr').click();
+        await expect(a.locator('#receiptStatus')).toContainText('راجع البيانات المقترحة',{timeout:40000});
+        await expect(a.locator('#receiptHints')).toContainText('MANZIL');
+        await expect(a.locator('#receiptTotal')).toHaveValue('1.250');
+      }
+      await a.locator('#receiptRetailer').fill('متجر الاختبار');
+      await a.locator('#receiptLines input[name=label]').fill('أرز');
+      await a.locator('#receiptLines input[name=unitPrice]').fill('1.250');
+      await a.locator('#receiptLines input[name=total]').fill('1.250');
+      await a.locator('#receiptTotal').fill('1.000');
+      await a.locator('#approveReceipt').click();
+      await expect(a.locator('#receiptStatus')).toContainText('تطابق الإجمالي');
+      await a.locator('#receiptTotal').fill('1.250');
+      await a.locator('#approveReceipt').click();
+      await expect(a.locator('#notice')).toContainText('تم اعتماد الفاتورة');
+      await a.locator('[data-tab=account]').click();
+      await a.locator('#openSpending').click();
+      await expect(a.locator('#spendingTotals')).toContainText('متجر الاختبار');
+      await a.locator('#closeSpending').click();
+
     } finally {
       await browser.close();
     }

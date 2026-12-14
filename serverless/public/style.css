@@ -228,3 +228,20 @@ legend {font-weight:750;font-size:.84rem}
 
 .priority-field {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:0 10px}
 .priority-field select {inline-size:min(55%,155px);min-block-size:44px}
+
+.family-controls {display:grid;gap:6px;margin-block-start:12px}
+.family-row {flex-wrap:wrap}
+.family-row button {min-block-size:44px;font-size:.8rem}
+#familyCreateInvite, #familyInvitations {margin-block-start:14px}
+#familyInviteCode, #familyRedeemCode {text-align:start}
+
+.quick-tools {display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+#barcodeVideo {display:block;margin-block:8px;inline-size:100%;max-block-size:250px;background:var(--soft);border-radius:12px}
+#barcodeManual button, #barcodeMapping button {margin-block-start:8px}
+
+#receiptPreview {display:block;object-fit:contain;margin-block:8px;inline-size:100%;max-block-size:190px}
+.receipt-line {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border:1px solid var(--line);border-radius:12px}
+.receipt-line label:first-child {grid-column:1/-1}
+#receiptLines {margin-block:12px}
+#receiptHints {white-space:pre-wrap;overflow-wrap:anywhere;max-block-size:160px;overflow:auto;color:var(--muted)}
+#approveReceipt {margin-block-start:12px}

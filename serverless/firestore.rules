@@ -8,13 +8,31 @@ service cloud.firestore {
     function isAuthenticated() {
       return request.auth != null;
     }
-    function member() {
+    function rosterPath(household) {
+      return /databases/$(database)/documents/households/$(household)/access/roster;
+    }
+    function invitationPath(household, invite) {
+      return /databases/$(database)/documents/households/$(household)/invitations/$(invite);
+    }
+    function role(household) {
+      return get(rosterPath(household)).data.members.get(request.auth.uid, {}).get('role','');
+    }
+    function manager(household) {
+      return isAuthenticated() && exists(rosterPath(household)) && role(household) in ['owner','admin'];
+    }
+    function legacyMember() {
       let home = get(/databases/$(database)/documents/households/home).data;
-      return isAuthenticated() && home.memberUids is list && home.memberUids.size() == 2 &&
+      return home.memberUids is list && home.memberUids.size() == 2 &&
         home.memberUids[0] is string && home.memberUids[0].size() > 0 &&
         home.memberUids[1] is string && home.memberUids[1].size() > 0 &&
         home.memberUids[0] != home.memberUids[1] && request.auth.uid in home.memberUids;
     }
+    function memberOf(household) {
+      return isAuthenticated() && (exists(rosterPath(household))
+        ? role(household) in ['owner','admin','member']
+        : (household == 'home' && legacyMember()));
+    }
+    function member() { return memberOf('home'); }
     function cycle(item) { return item.get('cycle','legacy'); }
     function itemPath(id) { return /databases/$(database)/documents/households/home/items/$(id); }
     function archivePath(id, purchaseId) {
@@ -109,6 +127,141 @@ service cloud.firestore {
       return 'cycle' in next && old.status == 'completed' && next.status == 'pending' &&
         samePreferences(old,next) && !exists(archivePath(itemId,cycle(next))) &&
         !exists(prior) && getAfter(prior).data == old;
+    }
+    function validRosterChange(household, old, next) {
+      let uid = next.lastChangedUid;
+      let before = old.members.get(uid, {});
+      let after = next.members.get(uid, {});
+      let isOwner = role(household) == 'owner';
+      let adding = before.keys().size() == 0;
+      let removing = after.keys().size() == 0;
+      return fields(next,['schema','ownerUid','members','updatedAt','lastChangedUid']) &&
+        next.schema == 1 && old.schema == 1 && next.updatedAt == request.time &&
+        uid is string && uid.matches('^[A-Za-z0-9_-]{1,128}$') &&
+        uid != old.ownerUid && uid != request.auth.uid && next.ownerUid == old.ownerUid &&
+        next.members is map && next.members.size() > 0 && next.members.size() <= 10 &&
+        next.members.diff(old.members).affectedKeys().hasOnly([uid]) &&
+        next.members.diff(old.members).affectedKeys().hasAll([uid]) &&
+        (isOwner || (before.get('role','member') == 'member' && after.get('role','member') == 'member')) &&
+        (removing || (fields(after,['name','role','invitationId']) &&
+          text(after.name, 60) && after.name.size() > 0 && after.role in ['admin','member'] &&
+          (adding ? after.role == 'member' && validActivation(household,after.invitationId,uid) :
+            after.invitationId == before.invitationId)));
+    }
+    function validActivation(household,inviteId,uid) {
+      let path = invitationPath(household,inviteId);
+      let before = get(path).data;
+      let after = getAfter(path).data;
+      return id(inviteId) && before.state == 'requested' && before.recipientUid == uid &&
+        before.expiresAt > request.time && after.state == 'approved' && after.updatedAt == request.time;
+    }
+    function verifiedRecipient(invite) {
+      return isAuthenticated() && request.auth.token.get('email_verified',false) == true &&
+        request.auth.token.get('email','') == invite.email && invite.expiresAt > request.time;
+    }
+    function validNewInvitation(i) {
+      return fields(i,['schema','email','displayName','state','recipientUid','createdBy','createdAt','updatedAt','expiresAt']) &&
+        i.schema == 1 && text(i.email,254) && i.email.matches('^[^ @]+@[^ @]+[.][^ @]+$') &&
+        text(i.displayName,60) && i.displayName.size() > 0 && i.state == 'pending' &&
+        i.recipientUid == null && i.createdBy == request.auth.uid && i.createdAt == request.time &&
+        i.updatedAt == request.time && i.expiresAt is timestamp &&
+        i.expiresAt > request.time && i.expiresAt <= request.time + duration.value(8,'d');
+    }
+    function validInvitationChange(household, inviteId, old, next) {
+      return next.updatedAt == request.time && (
+        (old.state == 'pending' && verifiedRecipient(old) && next.state == 'requested' &&
+          next.recipientUid == request.auth.uid && next.diff(old).affectedKeys().hasOnly(['updatedAt','state','recipientUid'])) ||
+        (manager(household) && old.state in ['pending','requested'] &&
+          next.diff(old).affectedKeys().hasOnly(['updatedAt','state']) &&
+          (next.state == 'revoked' || (old.state == 'requested' && next.state == 'approved' &&
+            validActivation(household,inviteId,old.recipientUid) &&
+            !(old.recipientUid in get(rosterPath(household)).data.members) &&
+            getAfter(rosterPath(household)).data.members[old.recipientUid].invitationId == inviteId))));
+    }
+    match /households/{household}/access/roster {
+      allow get: if memberOf(household);
+      allow update: if manager(household) && validRosterChange(household,resource.data,request.resource.data);
+    }
+    match /households/{household}/invitations/{inviteId} {
+      allow get: if manager(household) || verifiedRecipient(resource.data);
+      allow list: if manager(household) && request.query.limit <= 25;
+      allow create: if manager(household) && id(inviteId) && validNewInvitation(request.resource.data);
+      allow update: if validInvitationChange(household,inviteId,resource.data,request.resource.data);
+    }
+
+    match /households/{household}/barcodes/{codeId} {
+      allow get: if memberOf(household);
+      function validBarcode(d) {
+        return fields(d,['schema','genericId','format','value','nameAr','nameEn','brand','variant',
+          'netQuantity','netUnit','packCount','source','createdBy','createdAt']) &&
+          d.schema == 1 && text(d.genericId,128) && d.genericId.matches('^[a-z0-9_-]+$') &&
+          ((d.format == 'GTIN' && codeId.matches('^[0-9]{14}$') && d.value.matches('^[0-9]{8,14}$')) ||
+           (d.format == 'CODE_128' && codeId.matches('^c128-[0-9a-f]{2,96}$') &&
+            d.value.matches('^[A-Za-z0-9_-][A-Za-z0-9._ -]{0,47}$'))) &&
+          text(d.nameAr,128) && d.nameAr.size() > 0 && text(d.nameEn,128) &&
+          text(d.brand,80) && d.brand.size() > 0 && text(d.variant,80) &&
+          d.netQuantity is number && d.netQuantity >= 0.001 && d.netQuantity <= 100000 &&
+          d.netUnit in ['غرام','كغ','مل','لتر','حبة'] && d.packCount is int && d.packCount >= 1 &&
+          d.packCount <= 100 && d.source == 'household-manual' &&
+          d.createdBy == request.auth.uid && d.createdAt == request.time;
+      }
+      allow create: if memberOf(household) && validBarcode(request.resource.data);
+    }
+    function fils(v) { return v is int && v >= -100000000 && v <= 100000000; }
+    function receiptLineTotal(lines,index) { return lines.size() > index ? lines[index].totalFils : 0; }
+    function validReceiptLine(lines,index) {
+      let line = lines.size() > index ? lines[index] : null;
+      return line == null || (fields(line,['label','quantityMilli','unit','unitFils','discountFils','totalFils','genericId']) &&
+        text(line.label,100) && line.label.size() > 0 &&
+        line.quantityMilli is int && line.quantityMilli != 0 &&
+        line.quantityMilli >= -100000000 && line.quantityMilli <= 100000000 &&
+        line.unit in ['حبة','كغ','لتر','عبوة','علبة','كرتون','ربطة','غرام'] &&
+        fils(line.unitFils) && line.unitFils >= 0 &&
+        fils(line.discountFils) && line.discountFils >= 0 && fils(line.totalFils) &&
+        (line.genericId == null || (text(line.genericId,128) && line.genericId.matches('^[a-z0-9_-]+$'))) &&
+        (line.totalFils+line.discountFils)*1000-500 <= line.quantityMilli*line.unitFils &&
+        line.quantityMilli*line.unitFils <= (line.totalFils+line.discountFils)*1000+500);
+    }
+    match /households/{household}/receipts/{receiptId} {
+      allow get: if memberOf(household);
+      allow list: if memberOf(household) && request.query.limit <= 100;
+      function validReceipt(r) {
+        return fields(r,['schema','retailer','day','currency','lines','subtotalFils','discountFils',
+          'feeFils','totalFils','importedBy','createdAt','status']) &&
+          r.schema == 1 && r.status == 'approved' && r.currency == 'KWD' &&
+          r.importedBy == request.auth.uid && r.createdAt == request.time &&
+          text(r.retailer,80) && r.retailer.size() > 0 &&
+          r.day.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+          r.lines is list && r.lines.size() > 0 && r.lines.size() <= 10 &&
+          fils(r.subtotalFils) && fils(r.totalFils) && fils(r.discountFils) &&
+          r.discountFils >= 0 && fils(r.feeFils) && r.feeFils >= 0 &&
+          r.subtotalFils-r.discountFils+r.feeFils == r.totalFils &&
+          validReceiptLine(r.lines,0) &&
+          validReceiptLine(r.lines,1) &&
+          validReceiptLine(r.lines,2) &&
+          validReceiptLine(r.lines,3) &&
+          validReceiptLine(r.lines,4) &&
+          validReceiptLine(r.lines,5) &&
+          validReceiptLine(r.lines,6) &&
+          validReceiptLine(r.lines,7) &&
+          validReceiptLine(r.lines,8) &&
+          validReceiptLine(r.lines,9) &&
+          r.subtotalFils == (receiptLineTotal(r.lines,0) +
+          receiptLineTotal(r.lines,1) +
+          receiptLineTotal(r.lines,2) +
+          receiptLineTotal(r.lines,3) +
+          receiptLineTotal(r.lines,4) +
+          receiptLineTotal(r.lines,5) +
+          receiptLineTotal(r.lines,6) +
+          receiptLineTotal(r.lines,7) +
+          receiptLineTotal(r.lines,8) +
+          receiptLineTotal(r.lines,9));
+      }
+      allow create: if memberOf(household) && receiptId.matches('^[0-9a-f]{64}$') && validReceipt(request.resource.data);
+      allow update: if memberOf(household) && (resource.data.importedBy == request.auth.uid || manager(household)) &&
+        resource.data.status == 'approved' && request.resource.data.status == 'void' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','voidedAt','voidedBy']) &&
+        request.resource.data.voidedAt == request.time && request.resource.data.voidedBy == request.auth.uid;
     }
     match /households/home/items/{itemId} {
       allow read: if member();

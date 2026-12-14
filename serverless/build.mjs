@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, cp, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
+import { relative } from 'node:path';
 import { buildCatalog } from './catalog/generate.mjs';
 
 const emulator = process.argv.includes('--emulator');
@@ -26,9 +27,19 @@ await Promise.all(staticFiles.map(file => file === 'catalog-v3.json'
   ? buildCatalog().then(catalog => writeFile(output + '/' + file, JSON.stringify(catalog)))
   : cp('public/' + file, output + '/' + file)));
 await cp('public/OFL-noto-sans-arabic.txt', output + '/OFL-noto-sans-arabic.txt');
-await build({
+const optionalAssets = {
+  'ocr-worker.js':'node_modules/tesseract.js/dist/worker.min.js',
+  'tesseract-core-lstm.wasm.js':'node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js',
+  'tesseract-core-lstm.wasm':'node_modules/tesseract.js-core/tesseract-core-lstm.wasm',
+  'ara.traineddata.gz':'node_modules/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz',
+  'eng.traineddata.gz':'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+  'LICENSE-tesseract.txt':'node_modules/tesseract.js/LICENSE.md',
+  'LICENSE-tesseract-core.txt':'node_modules/tesseract.js-core/LICENSE',
+};
+await Promise.all(Object.entries(optionalAssets).map(([target,source])=>cp(source,output+'/'+target)));
+const bundled = await build({
   entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,
-  outfile: output + '/app.js', define: { MANZIL_EMULATOR: String(emulator) },
+  outdir: output, splitting: true, chunkNames: '[name]-[hash]', metafile:true, define: { MANZIL_EMULATOR: String(emulator) },
   plugins: [{
     name: 'firebase-config',
     setup(builder) {
@@ -39,7 +50,17 @@ await build({
 });
 
 const worker = await readFile('public/service-worker.js', 'utf8');
-const cached = [...staticFiles, 'app.js'];
+const incoming = bundled.metafile.outputs;
+const visited = new Set();
+function preload(file) {
+  if (visited.has(file)) return;
+  visited.add(file);
+  for (const imported of incoming[file]?.imports ?? []) {
+    if (!imported.external && imported.kind !== 'dynamic-import') preload(imported.path);
+  }
+}
+preload(Object.keys(incoming).find(file=>incoming[file].entryPoint==='public/app.js'));
+const cached = [...staticFiles, ...[...visited].map(file=>relative(output,file).replaceAll('\\','/'))];
 const hash = createHash('sha256').update(worker);
 for (const file of cached) hash.update(await readFile(output + '/' + file));
 await writeFile(output + '/service-worker.js', worker
