@@ -245,3 +245,6 @@ legend {font-weight:750;font-size:.84rem}
 #receiptLines {margin-block:12px}
 #receiptHints {white-space:pre-wrap;overflow-wrap:anywhere;max-block-size:160px;overflow:auto;color:var(--muted)}
 #approveReceipt {margin-block-start:12px}
+
+.picker-label {display:inline-flex;align-items:center;min-block-size:44px;padding-inline:12px;cursor:pointer;margin-inline-end:6px}
+.file-picker:focus-visible + .picker-label {outline:2px solid var(--focus);outline-offset:3px}

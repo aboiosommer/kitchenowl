@@ -67,7 +67,7 @@ async function check(page, width, name) {
     const issues = [];
     if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('horizontal overflow');
     const dialog = document.querySelector('dialog[open]');
-    const controls = [...(dialog ?? document).querySelectorAll('input:not([type="checkbox"]),select,textarea')].filter(visible);
+    const controls = [...(dialog ?? document).querySelectorAll('input:not([type="checkbox"],.sr-only),select,textarea')].filter(visible);
     if (controls.some(el => parseFloat(getComputedStyle(el).fontSize) < 16)) issues.push('native input zoom');
     const buttons = [...(dialog ?? document).querySelectorAll('button')].filter(visible);
     if (buttons.some(el => el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44)) issues.push('undersized touch targets');

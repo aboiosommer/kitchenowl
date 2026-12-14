@@ -201,7 +201,7 @@
     </dialog>
     <dialog id="receiptDialog" aria-labelledby="receiptHeading">
       <div class="dialog-head"><h2 id="receiptHeading">مراجعة الفاتورة</h2><button type="button" id="closeReceipt" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-      <label for="receiptImage">التقاط صورة أو اختيارها</label><input type="file" id="receiptImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment">
+      <input class="sr-only file-picker" type="file" id="receiptImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment"><label for="receiptImage" class="secondary picker-label">التقاط صورة الفاتورة أو اختيارها</label>
       <div class="quick-tools"><button type="button" id="rotateReceipt" class="secondary">تدوير</button><button type="button" id="scanReceiptOcr" class="secondary">قراءة الصورة</button></div>
       <img id="receiptPreview" alt="معاينة الفاتورة على الجهاز" hidden>
       <progress id="receiptProgress" max="1" aria-label="تقدّم قراءة الفاتورة" hidden></progress><button type="button" id="stopReceiptOcr" class="text-button" hidden>إيقاف القراءة</button>
@@ -228,7 +228,7 @@
       <div class="dialog-head"><h2 id="barcodeHeading">مسح الباركود</h2><button class="icon-button" type="button" id="closeBarcode" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <button type="button" class="secondary" id="startBarcodeCamera">فتح الكاميرا</button>
       <video id="barcodeVideo" playsinline muted aria-label="معاينة الكاميرا" hidden></video>
-      <label for="barcodeImage">اختيار صورة الباركود</label><input type="file" id="barcodeImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+      <input class="sr-only file-picker" type="file" id="barcodeImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><label for="barcodeImage" class="secondary picker-label">اختيار صورة الباركود</label>
       <form id="barcodeManual">
         <label for="barcodeValue">إدخال الرمز يدوياً</label><input id="barcodeValue" dir="ltr" maxlength="48" autocapitalize="none" spellcheck="false" required>
         <label for="barcodeFormat">نوع الرمز</label><select id="barcodeFormat"><option value="auto">رمز المنتج</option><option value="UPC_E">UPC-E</option><option value="CODE_128">Code 128</option></select>

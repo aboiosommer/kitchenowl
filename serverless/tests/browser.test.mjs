@@ -224,6 +224,31 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('#barcodeValue').fill('4006381333931');
       await a.locator('#barcodeManual button[type=submit]').click();
       await expect(a.locator('#barcodeMatch')).toBeVisible();
+      await a.evaluate(()=>{
+        if (navigator.mediaDevices) Object.defineProperty(navigator.mediaDevices,'getUserMedia',{
+          configurable:true,value:()=>Promise.reject(new DOMException('Synthetic permission denial','NotAllowedError')),
+        });
+      });
+      await a.locator('#startBarcodeCamera').click();
+      await expect(a.locator('#barcodeStatus')).toContainText('تعذر فتح الكاميرا');
+      await expect(a.locator('#barcodeVideo')).toBeHidden();
+      const barcode=await a.evaluate(()=>{
+        const code='4006381333931', parity='LGLLGG';
+        const left=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+        const invert=value=>[...value].map(bit=>bit==='0'?'1':'0').join('');
+        const leftSide=[...code.slice(1,7)].map((digit,index)=>parity[index]==='L'?left[Number(digit)]:[...invert(left[Number(digit)])].reverse().join('')).join('');
+        const rightSide=[...code.slice(7)].map(digit=>invert(left[Number(digit)])).join('');
+        const barcode='0'.repeat(15)+'101'+leftSide+'01010'+rightSide+'101'+'0'.repeat(15);
+        const canvas=document.createElement('canvas');canvas.width=barcode.length*5;canvas.height=250;
+        const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='black';
+        [...barcode].forEach((bar,index)=>{if(bar==='1')ctx.fillRect(index*5,35,5,180);});
+        return canvas.toDataURL('image/png').split(',')[1];
+      });
+      await a.locator('#barcodeImage').setInputFiles({name:'synthetic-ean13.png',mimeType:'image/png',buffer:Buffer.from(barcode,'base64')});
+      await expect(a.locator('#barcodeStatus')).toContainText('بيانات الصنف مسجلة',{timeout:15000});
+      await expect(a.locator('#barcodeMatch')).toBeVisible();
+      await expect(a.locator('#barcodeVideo')).toBeHidden();
       await a.locator('#closeBarcode').click();
 
       await a.locator('#openReceipt').click();
