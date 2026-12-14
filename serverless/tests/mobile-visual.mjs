@@ -67,7 +67,7 @@ async function check(page, width, name) {
     const issues = [];
     if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('horizontal overflow');
     const dialog = document.querySelector('dialog[open]');
-    const controls = [...(dialog ?? document).querySelectorAll('input:not([type="checkbox"]),select')].filter(visible);
+    const controls = [...(dialog ?? document).querySelectorAll('input:not([type="checkbox"]),select,textarea')].filter(visible);
     if (controls.some(el => parseFloat(getComputedStyle(el).fontSize) < 16)) issues.push('native input zoom');
     const buttons = [...(dialog ?? document).querySelectorAll('button')].filter(visible);
     if (buttons.some(el => el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44)) issues.push('undersized touch targets');
@@ -120,6 +120,27 @@ async function matrix(browser, engine, theme, app, member) {
       await inspect(page, '03-dashboard');
       await page.locator('#pending article').last().scrollIntoViewIfNeeded();
       await inspect(page, '04-shopping');
+      const pendingMenu=page.getByRole('button',{name:'إجراءات حليب طازج'});
+      await pendingMenu.click();
+      await inspect(page,'15-item-actions');
+      await page.getByRole('button',{name:'تعديل الغرض',exact:true}).click();
+      await inspect(page,'16-edit-item');
+      await page.locator('#backItemActions').click();
+      await page.getByRole('button',{name:'تأجيل',exact:true}).click();
+      await page.locator('#postponeWhen').selectOption('custom');
+      await inspect(page,'17-postponement');
+      await page.locator('#backItemActions').click();
+      await page.getByRole('button',{name:'إلغاء الغرض',exact:true}).click();
+      await inspect(page,'18-cancellation');
+      await page.locator('#backItemActions').click();
+      await page.getByRole('button',{name:'تسجيل الشراء والتكلفة',exact:true}).click();
+      await inspect(page,'19-spending');
+      await page.locator('#closeItemActions').click();
+      await page.locator('[data-list-view=postponed]').click();
+      await inspect(page,'20-postponed-list');
+      await page.locator('[data-list-view=cancelled]').click();
+      await inspect(page,'21-cancelled-list');
+      await page.locator('[data-list-view=pending]').click();
       await page.locator('[data-tab=catalog]').click();
       await inspect(page, '05-catalog');
       await page.locator('#search').fill('شاي');
@@ -144,6 +165,9 @@ async function matrix(browser, engine, theme, app, member) {
       await page.locator('#loadArchive').click();
       await expect(page.locator('#archive article')).toHaveCount(2);
       await inspect(page, '10-purchase-history');
+      await page.locator('#showActivity').click();
+      await expect(page.locator('#activity article')).toHaveCount(1);
+      await inspect(page,'22-activity');
       await page.locator('[data-tab=account]').click();
       await inspect(page, '11-account');
       await page.locator('#openLogout').click();
@@ -274,7 +298,7 @@ async function upgrade(browser, name) {
   try {
     const page = await context.newPage();
     await page.goto(app.url);
-    await expect(page.locator('#catalogViews')).toHaveCount(0);
+    await expect(page.locator('#itemActions')).toHaveCount(0);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -297,11 +321,11 @@ async function upgrade(browser, name) {
       const keys = (await caches.keys()).filter(name => name.startsWith('manzil-static-'));
       if (keys.length !== 1) return false;
       const index = await (await caches.open(keys[0])).match('./index.html');
-      return (await index?.text())?.includes('id="catalogViews"');
+      return (await index?.text())?.includes('id="itemActions"');
     });
     await page.reload();
     await expect(page.locator('#authShell')).toBeVisible();
-    await expect(page.locator('#catalogViews')).toHaveCount(1);
+    await expect(page.locator('#itemActions')).toHaveCount(1);
     await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', './manifest.webmanifest');
     await context.setOffline(true);
     await page.reload();
@@ -335,6 +359,9 @@ try {
       name,category,quantity,unit,status,addedBy:member.uid,completedBy:status==='completed'?partner.uid:null,updatedAt:now,
     })));
     await Promise.all([
+      setDoc(doc(db,'households/home/items/date-fixture'),{name:'تمر',category:'الفواكه',quantity:1,unit:'عبوة',status:'postponed',addedBy:member.uid,completedBy:null,updatedAt:now,postponement:{actorUid:member.uid,at:now,from:'pending',dueAt:null,reason:'للأسبوع القادم'}}),
+      setDoc(doc(db,'households/home/items/soap-fixture'),{name:'صابون',category:'العناية الشخصية',quantity:2,unit:'حبة',status:'cancelled',addedBy:member.uid,completedBy:null,updatedAt:now,cancellation:{actorUid:member.uid,at:now,from:'pending',reason:'at_home',explanation:''}}),
+      setDoc(doc(db,'households/home/activity/ABCDEFGHIJKLMNOPQRST'),{kind:'cancelled',at:now,actorUid:member.uid,itemId:'soap-fixture',itemName:'صابون',cancellation:{reason:'at_home',explanation:''}}),
       setDoc(doc(db,'households/home/items/rice-fixture/purchases/fixture'),{name:'أرز بسمتي',category:'أساسيات المطبخ',quantity:2,unit:'كغ',status:'completed',addedBy:member.uid,completedBy:member.uid,updatedAt:now}),
       setDoc(doc(db,'households/home/items/lemon-fixture/purchases/fixture'),{name:'ليمون',category:'الفواكه',quantity:8,unit:'حبة',status:'completed',addedBy:member.uid,completedBy:partner.uid,updatedAt:now}),
     ]);

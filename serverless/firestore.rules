@@ -1,81 +1,155 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // home.memberUids is administered outside the client. Items have immutable
+    // creator, name and category. Existing items start with implicit revision 0
+    // and may use implicit cycle "legacy". Each new write binds an event to the
+    // next revision. Archives are exact, immutable snapshots of completed cycles.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
     function member() {
-      let household = get(/databases/$(database)/documents/households/home).data;
-      return request.auth != null &&
-        household.memberUids is list && household.memberUids.size() == 2 &&
-        household.memberUids[0] is string && household.memberUids[0].size() > 0 &&
-        household.memberUids[1] is string && household.memberUids[1].size() > 0 &&
-        household.memberUids[0] != household.memberUids[1] &&
-        request.auth.uid in household.memberUids;
+      let home = get(/databases/$(database)/documents/households/home).data;
+      return isAuthenticated() && home.memberUids is list && home.memberUids.size() == 2 &&
+        home.memberUids[0] is string && home.memberUids[0].size() > 0 &&
+        home.memberUids[1] is string && home.memberUids[1].size() > 0 &&
+        home.memberUids[0] != home.memberUids[1] && request.auth.uid in home.memberUids;
     }
-    // An item represents its current shopping cycle. Archives retain the exact
-    // completed snapshot of earlier cycles. Items predating cycle use 'legacy'.
-    function cycle(item) {
-      return item.get('cycle', 'legacy');
-    }
-    function itemPath(id) {
-      return /databases/$(database)/documents/households/home/items/$(id);
-    }
+    function cycle(item) { return item.get('cycle','legacy'); }
+    function itemPath(id) { return /databases/$(database)/documents/households/home/items/$(id); }
     function archivePath(id, purchaseId) {
       return /databases/$(database)/documents/households/home/items/$(id)/purchases/$(purchaseId);
     }
+    function eventPath(id) { return /databases/$(database)/documents/households/home/activity/$(id); }
+    function fields(d, names) { return d is map && d.keys().hasOnly(names) && d.keys().hasAll(names); }
+    function text(s, maximum) { return s is string && s.size() <= maximum; }
+    function id(s) { return s is string && s.matches('^[A-Za-z0-9]{20}$'); }
+    function validSpending(d) {
+      return d == null || (fields(d,['totalFils','retailer','date']) &&
+        d.totalFils is int && d.totalFils >= 0 && d.totalFils <= 999999999 &&
+        text(d.retailer,100) && (d.date == null || (d.date is timestamp && d.date <= request.time)));
+    }
+    function validPostponement(d) {
+      return fields(d,['actorUid','at','from','dueAt','reason']) && text(d.actorUid,128) &&
+        d.at is timestamp && d.from in ['pending','postponed'] && text(d.reason,240) &&
+        (d.dueAt == null || (d.dueAt is timestamp && d.dueAt > d.at));
+    }
+    function validCancellation(d) {
+      return fields(d,['actorUid','at','from','reason','explanation']) && text(d.actorUid,128) &&
+        d.at is timestamp && d.from in ['pending','postponed'] && text(d.explanation,240) &&
+        d.reason in [null,'unneeded','at_home','mistake','expensive','alternative','other'];
+    }
     function validItem(d) {
-      return d.keys().hasAll(['name','category','quantity','unit','status','addedBy','updatedAt','completedBy']) &&
-        d.keys().hasOnly(['name','category','quantity','unit','status','addedBy','updatedAt','completedBy','cycle']) &&
-        (!('cycle' in d) || (d.cycle is string && d.cycle.matches('^[A-Za-z0-9]{20}$'))) &&
-        d.name is string && d.name.size() > 0 && d.name.size() <= 128 &&
-        d.category is string && d.category.size() <= 128 &&
-        d.quantity is number && d.quantity > 0 && d.quantity <= 10000 &&
-        d.unit is string && d.unit.size() <= 32 &&
-        d.status in ['pending','completed'] &&
-        d.addedBy is string && d.updatedAt == request.time &&
-        (d.status == 'pending' ? d.completedBy == null : d.completedBy is string);
+      let names = ['name','category','quantity','unit','status','addedBy','updatedAt','completedBy',
+        'priority','notes','postponement','cancellation','spending','revision','eventId'];
+      return d.keys().hasAll(names) && d.keys().hasOnly(names.concat(['cycle'])) &&
+        (!('cycle' in d) || id(d.cycle)) && text(d.name,128) && d.name.size() > 0 &&
+        text(d.category,128) && d.quantity is number && d.quantity > 0 && d.quantity <= 10000 &&
+        text(d.unit,32) && text(d.addedBy,128) && d.updatedAt == request.time &&
+        d.status in ['pending','completed','postponed','cancelled'] &&
+        d.priority in ['urgent','normal','low'] && text(d.notes,500) &&
+        d.revision is int && d.revision > 0 && id(d.eventId) &&
+        (d.status == 'postponed' ? validPostponement(d.postponement) : d.postponement == null) &&
+        (d.status == 'cancelled' ? validCancellation(d.cancellation) : d.cancellation == null) &&
+        (d.status == 'completed' ? text(d.completedBy,128) && validSpending(d.spending) :
+          d.completedBy == null && d.spending == null);
     }
-    match /approvedUsers/{uid} {
-      allow read, write: if false;
+    function kind(old,next) {
+      return old == null ? 'added' :
+        cycle(old) != cycle(next) ? 'repeated' :
+        next.status == 'cancelled' ? 'cancelled' :
+        next.status == 'postponed' && (old.status != 'postponed' || old.get('postponement',null) != next.postponement) ? 'postponed' :
+        next.status == 'completed' ? 'completed' :
+        old.status == 'completed' ? 'undone' :
+        old.status != next.status ? 'restored' : 'edited';
     }
-    match /households/home/items/{id} {
+    function eventMatches(e, itemId, old, next) {
+      return e == {
+        'itemId':itemId,'itemName':next.name,'cycle':cycle(next),
+        'revision':next.revision,'actorUid':request.auth.uid,'at':request.time,
+        'kind':kind(old,next),'from':old == null ? null : old.status,'to':next.status,
+        'previousQuantity':old == null ? null : old.quantity,
+        'quantity':next.quantity,'unit':next.unit,'previousUnit':old == null ? null : old.unit,
+        'priority':next.priority,'postponement':next.postponement,
+        'cancellation':next.cancellation,'spending':next.spending
+      };
+    }
+    function hasEvent(itemId, old, next) {
+      let target = eventPath(next.eventId);
+      return !exists(target) && eventMatches(getAfter(target).data,itemId,old,next);
+    }
+    function stableIdentity(old,next) {
+      return old.addedBy == next.addedBy && old.name == next.name && old.category == next.category;
+    }
+    function samePreferences(old,next) {
+      return old.get('priority','normal') == next.priority && old.get('notes','') == next.notes;
+    }
+    function sameSelection(old,next) {
+      return old.quantity == next.quantity && old.unit == next.unit;
+    }
+    function newPostponement(d,s) {
+      return d.actorUid == request.auth.uid && d.at == request.time && d.from == s &&
+        (d.dueAt == null || d.dueAt < request.time + duration.value(370,'d'));
+    }
+    function newCancellation(d,s) {
+      return d.actorUid == request.auth.uid && d.at == request.time && d.from == s;
+    }
+    function validWithinCycle(old,next) {
+      let active = old.status in ['pending','postponed'];
+      let edits = active && old.status == next.status && old.get('postponement',null) == next.postponement &&
+        (!sameSelection(old,next) || !samePreferences(old,next));
+      return edits || (samePreferences(old,next) && sameSelection(old,next) && (
+        (active && next.status == 'completed' && next.completedBy == request.auth.uid) ||
+        (active && next.status == 'postponed' && newPostponement(next.postponement,old.status)) ||
+        (active && next.status == 'cancelled' && newCancellation(next.cancellation,old.status)) ||
+        (old.status in ['postponed','cancelled','completed'] && next.status == 'pending')));
+    }
+    function validRepeat(itemId,old,next) {
+      let prior = archivePath(itemId,cycle(old));
+      return 'cycle' in next && old.status == 'completed' && next.status == 'pending' &&
+        samePreferences(old,next) && !exists(archivePath(itemId,cycle(next))) &&
+        !exists(prior) && getAfter(prior).data == old;
+    }
+    match /households/home/items/{itemId} {
       allow read: if member();
       allow create: if member() && validItem(request.resource.data) &&
-        request.resource.data.addedBy == request.auth.uid &&
-        request.resource.data.status == 'pending';
-      function sameSelection() {
-        return request.resource.data.quantity == resource.data.quantity &&
-          request.resource.data.unit == resource.data.unit;
-      }
-      function validTransition() {
-        let previous = resource.data;
-        let next = request.resource.data;
-        let sameCycle = cycle(previous) == cycle(next);
-        let priorArchive = archivePath(id, cycle(previous));
-        let nextArchive = archivePath(id, cycle(next));
-        return (sameCycle && previous.status == 'pending' && next.status == 'pending') ||
-          (sameCycle && previous.status == 'pending' && next.status == 'completed' &&
-            next.completedBy == request.auth.uid && sameSelection()) ||
-          (sameCycle && previous.status == 'completed' && next.status == 'pending' && sameSelection()) ||
-          (!sameCycle && 'cycle' in next && previous.status == 'completed' && next.status == 'pending' &&
-            !exists(nextArchive) && !exists(priorArchive) && getAfter(priorArchive).data == previous);
-      }
+        request.resource.data.addedBy == request.auth.uid && request.resource.data.revision == 1 &&
+        request.resource.data.status == 'pending' && 'cycle' in request.resource.data &&
+        hasEvent(itemId,null,request.resource.data);
       allow update: if member() && validItem(request.resource.data) &&
-        request.resource.data.addedBy == resource.data.addedBy &&
-        request.resource.data.name == resource.data.name &&
-        request.resource.data.category == resource.data.category && validTransition();
+        stableIdentity(resource.data,request.resource.data) &&
+        request.resource.data.revision == resource.data.get('revision',0) + 1 &&
+        (cycle(resource.data) == cycle(request.resource.data)
+          ? validWithinCycle(resource.data,request.resource.data)
+          : validRepeat(itemId,resource.data,request.resource.data)) &&
+        hasEvent(itemId,resource.data,request.resource.data);
       allow delete: if false;
     }
-    match /households/home/items/{id}/purchases/{purchaseId} {
+    match /households/home/activity/{eventId} {
+      allow read: if member();
+      function validEvent(e) {
+        let target = itemPath(e.itemId);
+        let old = exists(target) ? get(target).data : null;
+        let next = getAfter(target).data;
+        return id(eventId) && next.eventId == eventId &&
+          next.revision == (old == null ? 1 : old.get('revision',0)+1) &&
+          eventMatches(e,e.itemId,old,next);
+      }
+      allow create: if member() && text(request.resource.data.itemId,128) &&
+        request.resource.data.itemId.matches('^[^/]+$') && validEvent(request.resource.data);
+      allow update,delete: if false;
+    }
+    match /households/home/items/{itemId}/purchases/{purchaseId} {
       allow read: if member();
       function validArchive() {
-        let previous = get(itemPath(id)).data;
-        let next = getAfter(itemPath(id)).data;
-        return previous.status == 'completed' && next.status == 'pending' &&
-          purchaseId == cycle(previous) && cycle(next) != cycle(previous) &&
-          request.resource.data == previous;
+        let old = get(itemPath(itemId)).data;
+        let next = getAfter(itemPath(itemId)).data;
+        return old.status == 'completed' && next.status == 'pending' &&
+          purchaseId == cycle(old) && cycle(next) != cycle(old) && request.resource.data == old;
       }
       allow create: if member() && validArchive();
-      allow update, delete: if false;
+      allow update,delete: if false;
     }
-    match /{document=**} { allow read, write: if false; }
+    match /{document=**} { allow read,write: if false; }
   }
 }

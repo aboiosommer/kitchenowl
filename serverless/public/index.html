@@ -21,6 +21,7 @@
     <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3zm4 1V7a4 4 0 0 1 8 0v2"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01m7 0h.01m7 0h.01" stroke-width="3"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2 1-4.5 4.4 1 6.2-5.5-3-5.6 3 1.1-6.2L3 9.7l6.2-1z"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
@@ -104,8 +105,12 @@
           <progress id="progressBar" value="0" max="1" aria-label="تقدّم المشتريات"></progress>
           <div class="progress-stats"><div><b id="count">٠</b><span>متبقية</span></div><div><b id="completedCount">٠</b><span>تم شراؤها</span></div></div>
         </div>
-        <div class="subheading"><h3>المشتريات المتبقية</h3><button class="text-button" type="button" data-go="history">عرض المكتملة</button></div>
+        <div class="subheading"><h3 id="shoppingHeading">المشتريات المتبقية</h3><button class="text-button" type="button" data-go="history">عرض المكتملة</button></div>
+        <div class="segmented shopping-views" aria-label="حالة المشتريات"><button data-list-view="pending" type="button" aria-pressed="true">المتبقية</button><button data-list-view="postponed" type="button" aria-pressed="false">المؤجلة</button><button data-list-view="cancelled" type="button" aria-pressed="false">الملغاة</button></div>
+        <label id="priorityField" class="priority-field" for="priorityFilter">الأولوية<select id="priorityFilter"><option value="">الكل</option><option value="urgent">عاجلة</option><option value="normal">عادية</option><option value="low">منخفضة</option></select></label>
         <div id="pending" class="rows"></div>
+        <div id="postponed" class="rows" hidden></div>
+        <div id="cancelled" class="rows" hidden></div>
       </section>
       <section id="catalog" hidden>
         <div class="section-head"><div><h2 tabindex="-1">دليل الأغراض</h2><p>أضف احتياجات البيت إلى القائمة</p></div><button class="action-chip" type="button" id="openCustom"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> غرض جديد</button></div>
@@ -127,9 +132,10 @@
       </section>
       <section id="history" hidden>
         <div class="section-head"><div><h2 tabindex="-1">المشتريات السابقة</h2><p>تابع ما تم شراؤه ومن اشتراه</p></div></div>
-        <div class="segmented" aria-label="المكتملة والسجل"><button id="showCompleted" type="button" aria-pressed="true">تم الشراء</button><button id="loadArchive" type="button" aria-pressed="false">السجل السابق</button></div>
+        <div class="segmented" aria-label="المكتملة والسجل"><button id="showCompleted" type="button" aria-pressed="true">تم الشراء</button><button id="loadArchive" type="button" aria-pressed="false">السجل السابق</button><button id="showActivity" type="button" aria-pressed="false">النشاط</button></div>
         <section id="completedView" aria-labelledby="completedHeading"><h3 id="completedHeading" class="sr-only">الأغراض المشتراة</h3><div id="completed" class="rows"></div></section>
         <section id="archiveView" aria-labelledby="archiveHeading" hidden><h3 id="archiveHeading" class="sr-only">السجل السابق</h3><div id="archive" class="rows" aria-live="polite"></div></section>
+        <section id="activityView" aria-label="نشاط البيت" hidden><p id="activityScope" class="muted" hidden></p><button id="resetActivityScope" class="text-button" type="button" hidden>كل نشاط البيت</button><div id="activity" class="rows" aria-live="polite"></div></section>
       </section>
       <section id="account" hidden>
         <div class="section-head"><div><h2 tabindex="-1">الحساب</h2><p>عضويتك في قائمة البيت</p></div></div>
@@ -151,6 +157,36 @@
         <fieldset><legend>الكمية</legend><div class="stepper"><button type="button" id="minus" aria-label="تقليل الكمية"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="qty" aria-live="polite">١</output><button type="button" id="plus" aria-label="زيادة الكمية"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><div id="presets" class="presets"></div></fieldset>
         <label for="unit">الوحدة</label><select id="unit" name="unit"><option>حبة</option><option>كغ</option><option>غرام</option><option>لتر</option><option>عبوة</option><option>علبة</option><option>كرتون</option><option>ربطة</option></select>
         <button type="submit" class="primary">إضافة للقائمة</button>
+      </form>
+    </dialog>
+    <dialog id="itemActions" aria-labelledby="itemActionTitle">
+      <div class="dialog-head"><h2 id="itemActionTitle"></h2><button type="button" id="closeItemActions" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div id="itemActionMenu" class="item-action-menu"></div>
+      <form id="itemActionForm" hidden>
+        <h3 id="itemActionHeading"></h3>
+        <fieldset data-action-fields="edited" hidden>
+          <label for="editQuantity">الكمية</label><input id="editQuantity" type="number" min="0.01" max="10000" step="0.01" inputmode="decimal">
+          <label for="editUnit">الوحدة</label><select id="editUnit"></select>
+          <label for="editPriority">الأولوية</label><select id="editPriority"><option value="urgent">عاجلة</option><option value="normal">عادية</option><option value="low">منخفضة</option></select>
+          <label for="editNotes">ملاحظة اختيارية</label><textarea id="editNotes" maxlength="500" rows="2"></textarea>
+        </fieldset>
+        <fieldset data-action-fields="postponed" hidden>
+          <label for="postponeWhen">موعد التذكير في القائمة</label><select id="postponeWhen"><option value="tomorrow">غداً</option><option value="three">بعد ٣ أيام</option><option value="week">بعد أسبوع</option><option value="month">بعد شهر</option><option value="custom">اختر تاريخاً</option><option value="none">بلا موعد</option></select>
+          <div id="postponeDateField" hidden><label for="postponeDate">التاريخ بتوقيت الكويت</label><input id="postponeDate" type="date"></div>
+          <label for="postponeReason">سبب اختياري</label><textarea id="postponeReason" maxlength="240" rows="2"></textarea>
+        </fieldset>
+        <fieldset data-action-fields="cancelled" hidden>
+          <label for="cancelReason">سبب اختياري</label><select id="cancelReason"><option value="">بلا سبب</option></select>
+          <label for="cancelExplanation">تفاصيل اختيارية</label><textarea id="cancelExplanation" maxlength="240" rows="2"></textarea>
+        </fieldset>
+        <fieldset data-action-fields="completed" hidden>
+          <label for="expenseTotal">المبلغ المدفوع بالدينار الكويتي</label><input id="expenseTotal" inputmode="decimal" maxlength="12" placeholder="٠٫٠٠٠">
+          <label for="expenseRetailer">المتجر (اختياري)</label><input id="expenseRetailer" maxlength="100">
+          <label for="expenseDate">تاريخ الشراء (اختياري)</label><input id="expenseDate" type="date">
+        </fieldset>
+        <p id="itemActionError" class="muted" role="alert"></p>
+        <button type="submit" class="primary" id="saveItemAction"></button>
+        <button type="button" class="text-button" id="backItemActions">العودة إلى الإجراءات</button>
       </form>
     </dialog>
     <dialog id="customDialog" aria-labelledby="customHeading">

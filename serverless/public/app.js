@@ -1,9 +1,9 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
-import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, connectFirestoreEmulator } from 'firebase/firestore';
+import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, query, orderBy, limit, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
 import { createCatalogIndex, exactCatalogMatch, searchCatalog } from './catalog-search.js';
 import { firebaseConfig } from './firebase-config.js';
-import { saveShoppingItem, transitionShoppingItem } from './purchases.js';
+import { actOnShoppingItem, cancellationReasons, dueDate, isDue, kuwaitDate, kuwaitDay, parseFils, saveShoppingItem, transitionShoppingItem } from './purchases.js';
 
 const $ = id => document.getElementById(id);
 const app = initializeApp(firebaseConfig);
@@ -17,7 +17,7 @@ if (MANZIL_EMULATOR) {
 const itemRef = collection(db, 'households/home/items');
 const tabs = ['shopping', 'catalog', 'history', 'account'];
 const number = new Intl.NumberFormat('ar-KW', { maximumFractionDigits: 2 });
-const date = new Intl.DateTimeFormat('ar-KW', { day: 'numeric', month: 'long', year: 'numeric' });
+const date = new Intl.DateTimeFormat('ar-KW', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuwait' });
 const normalize = name => name.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 const categoryLabel = category => category.replace(/^[^\p{L}\p{N}]+/u, '');
 const busy = new Set();
@@ -116,13 +116,13 @@ for (const control of document.querySelectorAll('[data-tab], [data-go]')) {
   control.addEventListener('click', () => selectTab(control.dataset.tab ?? control.dataset.go, true));
 }
 
-function selectHistory(archive) {
-  $('completedView').hidden = archive;
-  $('archiveView').hidden = !archive;
-  $('showCompleted').setAttribute('aria-pressed', String(!archive));
-  $('loadArchive').setAttribute('aria-pressed', String(archive));
+function selectHistory(view) {
+  for (const [name,control] of [['completed','showCompleted'],['archive','loadArchive'],['activity','showActivity']]) {
+    $(name+'View').hidden=name!==view;
+    $(control).setAttribute('aria-pressed',String(name===view));
+  }
 }
-$('showCompleted').onclick = () => selectHistory(false);
+$('showCompleted').onclick = () => selectHistory('completed');
 
 function selectAuth(reset, focus = false) {
   $('login').hidden = reset;
@@ -503,6 +503,10 @@ function choose(item) {
     notice('الغرض موجود في قائمة المشتريات');
     return;
   }
+  if (['postponed','cancelled'].includes(previous?.status)) {
+    openItemActions(previous);
+    return;
+  }
   chosen = { item, expected: previous };
   $('chosenName').textContent = item.nameAr;
   setQuantity(previous?.quantity ?? 1);
@@ -521,14 +525,169 @@ function shoppingProduct(item) {
 function quickAdd(item) {
   const previous=rows.find(row=>row.id===item.key);
   if (previous?.status==='pending') return;
+  if (['postponed','cancelled'].includes(previous?.status)) return openItemActions(previous);
   return changeItem(item.key,(target,uid)=>saveShoppingItem(db,target,shoppingProduct(item),{quantity:1,unit:item.defaultUnit ?? 'حبة'},uid,previous));
 }
+
+const activeActions = { edited:'تعديل الغرض', postponed:'تأجيل', cancelled:'إلغاء الغرض', completed:'تسجيل الشراء والتكلفة' };
+const priorityLabels = {urgent:'عاجلة',normal:'عادية',low:'منخفضة'};
+const lifecycleLabels = {added:'إضافة', edited:'تعديل', postponed:'تأجيل', cancelled:'إلغاء', restored:'إعادة إلى القائمة', completed:'شراء', undone:'تراجع عن الشراء', repeated:'شراء جديد'};
+const unitsForEdit = ['حبة','كغ','غرام','لتر','عبوة','علبة','كرتون','ربطة'];
+let itemAction = null;
+let activityRequest = 0;
+let renderedKuwaitDay = '';
+const currency = new Intl.NumberFormat('ar-KW',{style:'currency',currency:'KWD'});
+const eventTime = new Intl.DateTimeFormat('ar-KW',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuwait'});
+
+for (const [value,label] of Object.entries(cancellationReasons)) {
+  const option=element('option',null,label);
+  option.value=value;
+  $('cancelReason').append(option);
+}
+function applyAction(item,action,details) {
+  return changeItem(item.id,(target,uid)=>actOnShoppingItem(db,target,uid,item,action,details));
+}
+function selectShoppingView(view) {
+  for (const control of document.querySelectorAll('[data-list-view]'))
+    control.setAttribute('aria-pressed',String(control.dataset.listView===view));
+  for (const name of ['pending','postponed','cancelled']) $(name).hidden = view!==name;
+  $('priorityField').hidden=view!=='pending';
+  $('shoppingHeading').textContent={pending:'المشتريات المتبقية',postponed:'المشتريات المؤجلة',cancelled:'المشتريات الملغاة'}[view];
+}
+for (const control of document.querySelectorAll('[data-list-view]'))
+  control.onclick=()=>selectShoppingView(control.dataset.listView);
+$('priorityFilter').onchange=render;
+function syncPostponeDate() {
+  const custom=$('postponeWhen').value==='custom';
+  $('postponeDateField').hidden=!custom;
+  $('postponeDate').required=custom;
+}
+$('postponeWhen').onchange=syncPostponeDate;
+function showItemMenu() {
+  $('itemActionForm').reset();
+  $('itemActionForm').hidden=true;
+  $('itemActionMenu').hidden=false;
+}
+function showActionForm(action) {
+  const item=itemAction.item;
+  itemAction.action=action;
+  $('itemActionMenu').hidden=true;
+  $('itemActionForm').hidden=false;
+  $('itemActionHeading').textContent=activeActions[action];
+  $('saveItemAction').textContent={edited:'حفظ التعديل',postponed:'تأكيد التأجيل',cancelled:'إلغاء الغرض',completed:'تسجيل الشراء'}[action];
+  $('itemActionError').textContent='';
+  for (const group of document.querySelectorAll('[data-action-fields]')) {
+    group.hidden=group.dataset.actionFields!==action;
+    group.disabled=group.hidden;
+  }
+  if (action==='edited') {
+    $('editQuantity').value=item.quantity;
+    const catalogItem=productByKey.get(item.id);
+    const unitOptions=new Set([item.unit,...(catalogItem?.units ?? unitsForEdit)]);
+    $('editUnit').replaceChildren(...[...unitOptions].map(unit=>element('option',null,unit)));
+    $('editPriority').value=item.priority ?? 'normal';
+    $('editNotes').value=item.notes ?? '';
+  }
+  if (action==='postponed') {
+    $('postponeDate').min=kuwaitDate(dueDate('tomorrow'));
+    $('postponeDate').max=kuwaitDate(Date.now()+365*86400000);
+    $('postponeReason').value=item.postponement?.reason ?? '';
+    syncPostponeDate();
+  }
+  if (action==='completed') $('expenseDate').max=kuwaitDate();
+  document.querySelector('[data-action-fields="'+action+'"] select,[data-action-fields="'+action+'"] input').focus();
+}
+function openItemActions(item) {
+  itemAction={item,action:null};
+  $('itemActionTitle').textContent=item.name;
+  showItemMenu();
+  const actions=[];
+  if (['pending','postponed'].includes(item.status)) {
+    actions.push(button('تم الشراء',()=>{$('itemActions').close();applyAction(item,'completed');},'secondary','check'));
+    for (const action of ['edited','postponed','cancelled','completed'])
+      actions.push(button(activeActions[action],()=>showActionForm(action),'secondary'));
+  }
+  if (['postponed','cancelled'].includes(item.status))
+    actions.unshift(button('إعادة إلى القائمة',()=>{$('itemActions').close();applyAction(item,'restored');},'secondary','undo'));
+  actions.push(button('نشاط الغرض',()=>{
+    $('itemActions').close();
+    selectTab('history',true);
+    showActivity(item);
+  },'secondary','clock'));
+  $('itemActionMenu').replaceChildren(...actions);
+  openDialog($('itemActions'));
+}
+$('closeItemActions').onclick=()=>$('itemActions').close();
+$('backItemActions').onclick=()=>{ showItemMenu(); $('itemActionMenu').querySelector('button').focus(); };
+$('itemActions').addEventListener('close',()=>{itemAction=null;$('itemActionForm').reset();});
+$('itemActionForm').onsubmit=event=>{
+  event.preventDefault();
+  if (!itemAction) return;
+  const {item,action}=itemAction;
+  let details={};
+  if (action==='edited') {
+    details={quantity:$('editQuantity').valueAsNumber,unit:$('editUnit').value,priority:$('editPriority').value,notes:$('editNotes').value.trim()};
+    if (!Number.isFinite(details.quantity)) { $('itemActionError').textContent='أدخل كمية صالحة.'; return; }
+  }
+  if (action==='postponed') {
+    const option=$('postponeWhen').value;
+    details={due:dueDate(option,$('postponeDate').value),reason:$('postponeReason').value.trim()};
+    if (option!=='none' && (!details.due || +details.due<=Date.now())) {
+      $('itemActionError').textContent='اختر تاريخاً قادماً بتوقيت الكويت.'; return;
+    }
+  }
+  if (action==='cancelled') details={reason:$('cancelReason').value,explanation:$('cancelExplanation').value.trim()};
+  if (action==='completed') {
+    const totalFils=parseFils($('expenseTotal').value);
+    const purchasedOn=kuwaitDay($('expenseDate').value);
+    if (totalFils===null) { $('itemActionError').textContent='أدخل مبلغاً صالحاً، حتى ثلاثة أرقام بعد الفاصلة.'; return; }
+    details.spending={totalFils,retailer:$('expenseRetailer').value.trim(),date:purchasedOn ? Timestamp.fromDate(purchasedOn) : null};
+  }
+  $('itemActions').close();
+  applyAction(item,action,details);
+};
+$('showActivity').onclick=() => showActivity();
+$('resetActivityScope').onclick=() => showActivity();
+async function showActivity(item) {
+  selectHistory('activity');
+  if (!allowed || !current) return;
+  const active=session, request=++activityRequest, root=$('activity');
+  $('activityScope').hidden=!item;
+  $('resetActivityScope').hidden=!item;
+  $('activityScope').textContent=item ? 'نشاط '+item.name+' ضمن آخر ٤٠ تغييراً في البيت' : '';
+  if (!online) {
+    if (!root.querySelector('article')) root.replaceChildren(state('offline','النشاط غير متاح دون اتصال','حاول مجدداً عند عودة الإنترنت.'));
+    return;
+  }
+  root.replaceChildren(state('clock','جارٍ تحميل النشاط…',''));
+  try {
+    const snapshot=await getDocsFromServer(query(collection(db,'households/home/activity'),orderBy('at','desc'),limit(40)));
+    if (active!==session || request!==activityRequest || !allowed) return;
+    const events=snapshot.docs.map(doc=>doc.data()).filter(event=>!item || event.itemId===item.id);
+    root.replaceChildren(...(events.length ? events.map(event=>{
+      const card=element('article','item-row');
+      const details=element('div','item-details');
+      details.append(element('strong',null,lifecycleLabels[event.kind]+' · '+event.itemName),
+        element('small',null,(event.actorUid===current.uid?'أنت':'أحد أفراد البيت')+' · '+eventTime.format(event.at.toDate())));
+      if (event.kind==='edited') details.append(element('small',null,number.format(event.previousQuantity)+' '+event.previousUnit+' ← '+number.format(event.quantity)+' '+event.unit+' · '+priorityLabels[event.priority]));
+      const reason=event.cancellation ? [cancellationReasons[event.cancellation.reason],event.cancellation.explanation].filter(Boolean).join(' · ') : event.postponement?.reason;
+      if (reason) details.append(element('small',null,reason));
+      card.append(details);
+      return card;
+    }) : [state('clock','لا يوجد نشاط حديث','تظهر هنا آخر التغييرات على قائمة البيت.')]));
+  } catch {
+    if (active===session && request===activityRequest && allowed) root.replaceChildren(state('offline','تعذر تحميل النشاط','تحقق من الاتصال ثم حاول مجدداً.'));
+  }
+};
+document.addEventListener('visibilitychange',()=>{
+  if (document.visibilityState==='visible' && allowed && renderedKuwaitDay!==kuwaitDate()) render();
+});
 
 function rowElement(item, view) {
   const purchased = item.completedBy === current.uid ? 'اشتريته أنت' : 'اشتراه الطرف الآخر';
   const row = element('article', 'item-row');
   const mark = element('span', 'round-icon');
-  mark.append(icon(view === 'pending' ? 'bag' : (view === 'archive' ? 'clock' : 'check')));
+  mark.append(icon(({pending:'bag',postponed:'clock',cancelled:'close',archive:'clock',completed:'check'})[view]));
   const details = element('div', 'item-details');
   const title = element('strong', null, item.name);
   title.dir = 'auto';
@@ -536,18 +695,37 @@ function rowElement(item, view) {
   if (item.completedBy) labels.push(purchased);
   else labels.push(categoryLabel(item.category));
   if (view === 'archive' && item.updatedAt) labels.push(date.format(item.updatedAt.toDate()));
+  if (item.priority && item.priority!=='normal') labels.push(priorityLabels[item.priority]);
+  if (item.spending) labels.push(currency.format(item.spending.totalFils/1000));
   details.append(title, element('small', null, labels.join(' · ')));
+  if (item.postponement) {
+    const due=item.postponement.dueAt?.toDate();
+    const label=due ? (isDue(item)?'حان الموعد · ':'مؤجل حتى ')+date.format(due) : 'مؤجل بلا موعد';
+    details.append(element('small','lifecycle-label',label));
+    if (item.postponement.reason) details.append(element('small',null,item.postponement.reason));
+  }
+  if (item.cancellation) {
+    const reason=[cancellationReasons[item.cancellation.reason],item.cancellation.explanation].filter(Boolean).join(' · ');
+    if (reason) details.append(element('small',null,reason));
+  }
+  if (item.notes && view!=='archive') details.append(element('small',null,item.notes));
   row.append(mark, details);
-  if (view !== 'archive') {
-    const action = button(view === 'pending' ? 'تم الشراء' : 'تراجع', () => changeItem(item.id, (target, uid) => transitionShoppingItem(db, target, uid, item)), 'item-action', view === 'pending' ? 'check' : 'undo');
-    action.disabled = !online || busy.has(item.id);
+  if (view==='pending' || view==='completed') {
+    const action=button(view==='pending'?'تم الشراء':'تراجع',()=>changeItem(item.id,(target,uid)=>transitionShoppingItem(db,target,uid,item)),'item-action',view==='pending'?'check':'undo');
+    action.disabled=!online || busy.has(item.id);
+    row.append(action);
+  }
+  if (['pending','postponed','cancelled'].includes(view)) {
+    const action=button('',()=>openItemActions(item),'icon-button item-more','more');
+    action.setAttribute('aria-label','إجراءات '+item.name);
+    action.disabled=!online || busy.has(item.id);
     row.append(action);
   }
   return row;
 }
 
 $('loadArchive').onclick = async () => {
-  selectHistory(true);
+  selectHistory('archive');
   if (!allowed || !current) return;
   const active = session;
   const view = ++archiveRequest;
@@ -568,16 +746,27 @@ $('loadArchive').onclick = async () => {
 };
 
 function render() {
-  const sorted = [...rows].sort((a, b) => a.category.localeCompare(b.category, 'ar') || a.name.localeCompare(b.name, 'ar'));
-  const pending = sorted.filter(item => item.status === 'pending');
+  renderedKuwaitDay=kuwaitDate();
+  const rank={urgent:0,normal:1,low:2};
+  const sorted = [...rows].sort((a, b) => (rank[a.priority ?? 'normal']-rank[b.priority ?? 'normal']) || a.category.localeCompare(b.category, 'ar') || a.name.localeCompare(b.name, 'ar'));
+  const pending = sorted.filter(item => item.status === 'pending' || isDue(item));
+  const postponed = sorted.filter(item => item.status === 'postponed');
+  const cancelled = sorted.filter(item => item.status === 'cancelled');
   const completed = sorted.filter(item => item.status === 'completed');
-  $('pending').replaceChildren(...(pending.length ? pending.map(item => rowElement(item, 'pending')) :
-    [state('bag', 'لا توجد أغراض متبقية', 'اختر ما تحتاجه من دليل الأغراض.', button('تصفّح الدليل', () => selectTab('catalog', true), 'secondary', 'arrow'))]));
+  const priority=$('priorityFilter').value;
+  const displayed=pending.filter(item=>!priority || (item.priority ?? 'normal')===priority);
+  const emptyPending=priority ? state('bag','لا توجد أغراض بهذه الأولوية','غيّر الأولوية لعرض أغراض أخرى.') :
+    state('bag','لا توجد أغراض متبقية','اختر ما تحتاجه من دليل الأغراض.',button('تصفّح الدليل',()=>selectTab('catalog',true),'secondary','arrow'));
+  $('pending').replaceChildren(...(displayed.length ? displayed.map(item=>rowElement(item,'pending')) : [emptyPending]));
+  $('postponed').replaceChildren(...(postponed.length ? postponed.map(item=>rowElement(item,'postponed')) :
+    [state('clock','لا توجد أغراض مؤجلة','يمكنك تأجيل غرض من قائمة المشتريات.')]));
+  $('cancelled').replaceChildren(...(cancelled.length ? cancelled.map(item=>rowElement(item,'cancelled')) :
+    [state('close','لا توجد أغراض ملغاة','يمكنك إعادة أي غرض ملغى إلى القائمة.')]));
   $('completed').replaceChildren(...(completed.length ? completed.map(item => rowElement(item, 'completed')) :
     [state('check', 'لا توجد مشتريات مكتملة', 'تظهر هنا الأغراض التي تحددها كمشتراة.')]));
   $('count').textContent = number.format(pending.length);
   $('completedCount').textContent = number.format(completed.length);
-  $('progressBar').max = Math.max(rows.length, 1);
+  $('progressBar').max = Math.max(pending.length+completed.length, 1);
   $('progressBar').value = completed.length;
   $('progressCopy').textContent = online ? (rows.length ? 'تُحدّث لكما مباشرة' : 'ابدأ بإضافة احتياجات البيت') : 'القائمة للعرض فقط حتى يعود الاتصال';
   $('openCustom').disabled = !online;
@@ -585,6 +774,9 @@ function render() {
 }
 
 const outcomes = {
+  edited:'تم حفظ التعديل', unchanged:'لا توجد تغييرات', postponed:'تم تأجيل الغرض',
+  cancelled:'تم إلغاء الغرض', restored:'أُعيد الغرض إلى القائمة',
+  'restore-required':'أعد الغرض إلى القائمة من الإجراءات',
   'already-pending': 'الغرض موجود في قائمة المشتريات',
   conflict: 'غيّر الطرف الآخر هذا الغرض. راجع القائمة المحدثة.',
   added: 'تمت الإضافة', repeated: 'أُضيف الغرض مرة أخرى وحُفظت عملية الشراء السابقة',
@@ -625,7 +817,9 @@ function clearHousehold() {
   $('home').hidden = true;
   document.body.classList.remove('signed-in');
   $('accountEmail').textContent = '';
-  for (const id of ['pending', 'completed', 'archive', 'cards']) $(id).replaceChildren();
+  $('activityScope').textContent='';
+  $('priorityFilter').value='';
+  for (const id of ['pending', 'postponed', 'cancelled', 'completed', 'archive', 'activity', 'cards']) $(id).replaceChildren();
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   chosen = null;
   setConnection(false);
@@ -650,7 +844,8 @@ function subscribe(user) {
   $('showPassword').setAttribute('aria-label', 'إظهار كلمة المرور');
   selectAuth(false);
   selectTab('shopping');
-  selectHistory(false);
+  selectHistory('completed');
+  selectShoppingView('pending');
   favorites = new Set();
   notice();
   if (!user) return;
@@ -685,7 +880,7 @@ $('retryGate').onclick = () => subscribe(current);
 window.addEventListener('offline', () => {
   if (!allowed) return;
   setConnection(false);
-  for (const dialog of [$('quantityDialog'), $('customDialog')]) if (dialog.open) dialog.close();
+  for (const dialog of [$('quantityDialog'), $('customDialog'), $('itemActions')]) if (dialog.open) dialog.close();
   render();
 });
 window.addEventListener('online', async () => {

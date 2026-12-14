@@ -210,3 +210,21 @@ legend {font-weight:750;font-size:.84rem}
 .product-frequency {font-size:.71rem;color:var(--muted);padding-inline:6px}
 .catalog-pagination {display:flex;gap:8px;margin-block-start:10px}
 .catalog-pagination button {flex:1}
+
+.shopping-views, #history .segmented {grid-template-columns:repeat(3,minmax(0,1fr))}
+.item-more {flex:none;color:var(--action);background:var(--soft)}
+.item-details .lifecycle-label {color:var(--action);font-weight:700}
+.item-action-menu {display:grid;gap:8px}
+.item-action-menu .secondary {justify-content:flex-start;text-align:start}
+#itemActionForm h3 {margin:2px 0 5px}
+#itemActionForm textarea {display:block;inline-size:100%;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;resize:vertical;scroll-margin-block:12px 50px}
+#itemActionForm :is(input,select) {min-inline-size:0}
+#itemActionError:empty {display:none}
+#saveItemAction {margin-block-start:12px}
+@media (max-width:360px) {
+  #pending .round-icon {display:none}
+  #pending .item-action .icon {display:none}
+}
+
+.priority-field {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:0 10px}
+.priority-field select {inline-size:min(55%,155px);min-block-size:44px}
