@@ -44,15 +44,21 @@ export function initializeScanner({db,auth,open,available,catalog,choose}) {
         get('barcodeMatch').hidden=false;
         say('بيانات الصنف مسجلة لدى العائلة.');
       } else {
-        const options=products.map(product=>{
-          const option=document.createElement('option');option.value=product.key;option.textContent=product.nameAr;return option;
-        });
-        get('barcodeProduct').replaceChildren(...options);
+        get('barcodeProductSearch').value='';
+        renderProductChoices();
         get('barcodeMapping').hidden=false;say('هذا الرمز جديد. اربطه بأحد أغراض الدليل.');
       }
     } catch { if(active(token,uid))say('تعذر البحث عن الصنف. افحص اتصال الإنترنت.'); }
     finally { if (active(token,uid)) pending=false; }
   }
+  function renderProductChoices() {
+    const normalized=value=>value.normalize('NFKC').toLowerCase().trim().replace(/[\u064B-\u065F\u0670]/gu,'').replace(/[أإآ]/gu,'ا');
+    const term=normalized(get('barcodeProductSearch').value);
+    const shown=(selected?.products??[]).filter(product=>[product.nameAr,product.nameEn??''].some(name=>normalized(name).includes(term))).slice(0,40);
+    const first=new Option(shown.length?'اختر غرضاً':'لا توجد نتائج','');
+    get('barcodeProduct').replaceChildren(first,...shown.map(product=>new Option(product.nameAr,product.key)));
+  }
+  get('barcodeProductSearch').oninput=renderProductChoices;
   get('barcodeManual').onsubmit=event=>{event.preventDefault();lookup(get('barcodeValue').value,get('barcodeFormat').value);};
   get('startBarcodeCamera').onclick=async()=>{
     stop();

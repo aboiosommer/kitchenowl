@@ -4,7 +4,7 @@ import { kuwaitDate } from './purchases.js';
 
 const get=id=>document.getElementById(id);
 const currency=new Intl.NumberFormat('ar-KW',{style:'currency',currency:'KWD'});
-const maxLines=10;
+const maxLines=3;
 const unitOptions=['حبة','كغ','لتر','عبوة','علبة','كرتون','ربطة','غرام'];
 const rtlDate=new Intl.NumberFormat('ar-KW',{useGrouping:false});
 const listLimit=100;
@@ -120,7 +120,7 @@ export function initializeReceipts({db,auth,open,available}) {
     }
   };
   get('addReceiptLine').onclick=()=>{
-    if(lines.children.length>=maxLines){status.textContent='يمكن اعتماد حتى ١٠ أسطر لكل فاتورة.';return;}
+    if(lines.children.length>=maxLines){status.textContent='يمكن اعتماد حتى ٣ أسطر لكل فاتورة.';return;}
     const row=createLine();lines.append(row);row.querySelector('input').focus();
   };
   get('receiptReview').onsubmit=async event=>{

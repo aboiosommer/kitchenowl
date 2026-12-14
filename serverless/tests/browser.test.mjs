@@ -213,6 +213,8 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('#barcodeValue').fill('4006381333931');
       await a.locator('#barcodeManual button[type=submit]').click();
       await expect(a.locator('#barcodeMapping')).toBeVisible();
+      await a.locator('#barcodeProductSearch').fill('حليب');
+      await a.locator('#barcodeProduct').selectOption({index:1});
       await a.locator('#barcodeBrand').fill('Fixture');
       await a.locator('#barcodeSize').fill('100');
       await a.locator('#barcodeMapping button[type=submit]').click();

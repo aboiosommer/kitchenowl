@@ -237,7 +237,7 @@
       <p id="barcodeStatus" role="status"></p>
       <section id="barcodeMatch" hidden><p id="barcodeDetails"></p><button type="button" class="primary" id="barcodeAdd">إضافة إلى القائمة</button></section>
       <form id="barcodeMapping" hidden>
-        <label for="barcodeProduct">الغرض في الدليل</label><select id="barcodeProduct" required></select>
+        <label for="barcodeProductSearch">بحث في دليل الأغراض</label><input id="barcodeProductSearch" type="search" placeholder="مثال: حليب" autocomplete="off"><label for="barcodeProduct">الغرض في الدليل</label><select id="barcodeProduct" required></select>
         <label for="barcodeBrand">العلامة التجارية</label><input id="barcodeBrand" maxlength="80" required>
         <label for="barcodeVariant">النكهة أو النوع (اختياري)</label><input id="barcodeVariant" maxlength="80">
         <label for="barcodeSize">حجم العبوة</label><input id="barcodeSize" type="number" min="0.001" max="100000" step="0.001" inputmode="decimal" required>

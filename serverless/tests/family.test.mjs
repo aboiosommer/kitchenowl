@@ -69,8 +69,8 @@ test('verified invitation, explicit activation, roles, removal, and household is
 test('approved receipt amounts, idempotency, void and household boundaries',async()=>{
   const owner=db('owner'), other=db('offsite');
   const line={label:'Milk',quantityMilli:1000,unit:'حبة',unitFils:250,discountFils:0,totalFils:250,genericId:null};
-  const receipt={schema:1,retailer:'QA',day:'2026-12-01',currency:'KWD',lines:Array.from({length:10},()=>line),subtotalFils:2500,
-    discountFils:0,feeFils:0,totalFils:2500,importedBy:'owner',createdAt:serverTimestamp(),status:'approved'};
+  const receipt={schema:1,retailer:'QA',day:'2026-12-01',currency:'KWD',lines:Array.from({length:3},()=>line),subtotalFils:750,
+    discountFils:0,feeFils:0,totalFils:750,importedBy:'owner',createdAt:serverTimestamp(),status:'approved'};
   const id='a'.repeat(64), path=prefix+'/receipts/';
   await assertFails(setDoc(doc(owner,path+'b'.repeat(64)),{...receipt,totalFils:999}));
   await assertFails(setDoc(doc(owner,path+'c'.repeat(64)),{...receipt,importedBy:'offsite'}));

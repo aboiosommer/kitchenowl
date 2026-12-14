@@ -34,9 +34,9 @@ export function validateReceipt(input, today) {
   const isoDate=typeof day==='string' && /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(day+'T00:00:00Z') : null;
   if (!retailer) issues.push('retailer');
   if (!isoDate || !Number.isFinite(+isoDate) || isoDate.toISOString().slice(0,10)!==day || day>today || day<'2000-01-01') issues.push('date');
-  if (!Array.isArray(input.lines) || input.lines.length<1 || input.lines.length>10) issues.push('line-count');
+  if (!Array.isArray(input.lines) || input.lines.length<1 || input.lines.length>3) issues.push('line-count');
   const lines=[];
-  for (const [index,row] of (input.lines??[]).slice(0,10).entries()) {
+  for (const [index,row] of (input.lines??[]).slice(0,3).entries()) {
     const label=safeLabel(row.label,100);
     const quantity=scaledDecimal(row.quantity,{signed:true});
     const unitPrice=scaledDecimal(row.unitPrice);
@@ -76,7 +76,7 @@ export function parseReceiptText(text) {
       lines.push({label:item[1],quantity:item[2],unit:unitMap[item[3].trim().toLowerCase()]??'حبة',unitPrice:item[4],discount:'',total:item[5],genericId:null});
     } else if (safeLabel(row,140)) unparsed.push(safeLabel(row,140));
   }
-  return {lines:lines.slice(0,10),tooManyLines:lines.length>10,unparsed:unparsed.slice(0,40),paid,day};
+  return {lines:lines.slice(0,3),tooManyLines:lines.length>3,unparsed:unparsed.slice(0,40),paid,day};
 }
 export async function receiptFingerprint(record, distinctiveReference='') {
   const lines=record.lines.map(line=>[clean(line.label).toLowerCase(),line.quantityMilli,line.unit,
