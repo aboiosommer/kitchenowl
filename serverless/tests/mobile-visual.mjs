@@ -127,17 +127,33 @@ async function matrix(browser, engine, theme, app, member) {
       await page.locator('#closeBarcode').click();
       await page.locator('#openReceipt').click();
       await inspect(page,'32-receipt-review');
+      await page.locator('.receipt-preprocess summary').click();
+      await inspect(page,'35-receipt-crop');
       await page.locator('#closeReceipt').click();
       await page.locator('[data-tab=account]').click();
       await page.locator('#openSpending').click();
       await expect(page.locator('#spendingTotals')).toContainText('لا توجد فواتير');
       await inspect(page,'33-spending-empty');
+      await page.locator('#spendingMonth').fill('2026-11');
+      await expect(page.locator('#spendingTotals')).toContainText('متجر تجربة');
+      await page.locator('#spendingTotals').getByRole('button',{name:'مطابقة بالقائمة'}).click();
+      await expect(page.locator('#reconcilePreview')).toContainText('قائمة المشتريات');
+      await inspect(page,'36-reconcile-preview');
+      await page.locator('#closeReconcile').click();
+      await page.locator('#openSpending').click();
       await page.locator('#closeSpending').click();
       await page.locator('#openFamily').click();
       await expect(page.locator('#familyCreateInvite')).toBeVisible();
       await inspect(page,'34-family-invitations');
       await page.locator('#closeFamily').click();
       await page.locator('[data-tab=shopping]').click();
+      await page.locator('#openBarcode').click();
+      await page.locator('#barcodeValue').fill('96385074');
+      await page.locator('#barcodeManual button[type=submit]').click();
+      await page.locator('#barcodePriceHistory').click();
+      await expect(page.locator('#historicalPriceRows')).toContainText('متجر تجربة');
+      await inspect(page,'37-price-history');
+      await page.locator('#closePrices').click();
       await page.locator('#pending article').last().scrollIntoViewIfNeeded();
       await inspect(page, '04-shopping');
       const pendingMenu=page.getByRole('button',{name:'إجراءات حليب طازج'});
@@ -384,6 +400,23 @@ try {
     await Promise.all(sample.map(([id,name,category,quantity,unit,status]) => setDoc(doc(db,'households/home/items',id), {
       name,category,quantity,unit,status,addedBy:member.uid,completedBy:status==='completed'?partner.uid:null,updatedAt:now,
     })));
+    const pricingReceipt='f'.repeat(64);
+    const priceCode='00000096385074';
+    await Promise.all([
+      setDoc(doc(db,'households/home/receipts/'+pricingReceipt),{
+        schema:2,status:'approved',importedBy:member.uid,purchaserUid:partner.uid,
+        lineCount:1,day:'2026-11-01',retailer:'متجر تجربة',totalFils:1250,subtotalFils:1250,discountFils:0,feeFils:0
+      }),
+      setDoc(doc(db,'households/home/receipts/'+pricingReceipt+'/lines/0'),{
+        label:'حليب طازج',quantityMilli:1000,unit:'لتر',unitFils:1250,discountFils:0,totalFils:1250,genericId:'milk-fixture'
+      }),
+      setDoc(doc(db,'households/home/barcodes/'+priceCode),{
+        nameAr:'حليب طازج',brand:'تجربة',netQuantity:1,netUnit:'لتر',packCount:1,genericId:'milk-fixture'
+      }),
+      setDoc(doc(db,'households/home/barcodes/'+priceCode+'/history/'+pricingReceipt+'-0'),{
+        receiptId:pricingReceipt,index:0,day:'2026-11-01',retailer:'متجر تجربة',quantityMilli:1000,totalFils:1250,discountFils:0
+      }),
+    ]);
     await Promise.all([
       setDoc(doc(db,'households/home/items/date-fixture'),{name:'تمر',category:'الفواكه',quantity:1,unit:'عبوة',status:'postponed',addedBy:member.uid,completedBy:null,updatedAt:now,postponement:{actorUid:member.uid,at:now,from:'pending',dueAt:null,reason:'للأسبوع القادم'}}),
       setDoc(doc(db,'households/home/items/soap-fixture'),{name:'صابون',category:'العناية الشخصية',quantity:2,unit:'حبة',status:'cancelled',addedBy:member.uid,completedBy:null,updatedAt:now,cancellation:{actorUid:member.uid,at:now,from:'pending',reason:'at_home',explanation:''}}),

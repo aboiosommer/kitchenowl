@@ -45,6 +45,15 @@ function sameRevision(current, expected) {
     (current.revision ?? 0)===(expected.revision ?? 0) &&
     Boolean(current.updatedAt?.isEqual(expected.updatedAt));
 }
+function activityPayload(itemId,current,next,uid,timestamp,kind) {
+  return {
+        itemId,itemName:next.name,cycle:cycleOf(next),revision:next.revision,
+        actorUid:uid,at:timestamp,kind,from:current?.status ?? null,to:next.status,
+        previousQuantity:current?.quantity ?? null,quantity:next.quantity,
+        previousUnit:current?.unit ?? null,unit:next.unit,priority:next.priority,
+        postponement:next.postponement,cancellation:next.cancellation,spending:next.spending,
+  };
+}
 async function commitChange(db, target, uid, expected, change) {
   if (!uid) return 'conflict';
   const event = doc(collection(target.parent.parent,'activity'));
@@ -61,15 +70,10 @@ async function commitChange(db, target, uid, expected, change) {
         priority:'normal',notes:'',postponement:null,cancellation:null,spending:null,
         ...current,...changes,updatedAt:timestamp,revision:(current?.revision ?? 0)+1,eventId:event.id,
       };
+      delete next.recentReceipt;
       if (kind==='repeated') transaction.set(doc(target,'purchases',cycleOf(current)),current);
       transaction.set(target,next);
-      transaction.set(event,{
-        itemId:target.id,itemName:next.name,cycle:cycleOf(next),revision:next.revision,
-        actorUid:uid,at:timestamp,kind,from:current?.status ?? null,to:next.status,
-        previousQuantity:current?.quantity ?? null,quantity:next.quantity,
-        previousUnit:current?.unit ?? null,unit:next.unit,priority:next.priority,
-        postponement:next.postponement,cancellation:next.cancellation,spending:next.spending,
-      });
+      transaction.set(event,activityPayload(target.id,current,next,uid,timestamp,kind));
       return kind;
     });
   } catch (error) {
@@ -126,4 +130,42 @@ export function actOnShoppingItem(db,target,uid,expected,action,details={}) {
 }
 export function transitionShoppingItem(db,target,uid,expected) {
   return actOnShoppingItem(db,target,uid,expected,expected?.status==='completed'?'undone':'completed');
+}
+
+export function receiptItemMilli(line,itemUnit) {
+  if(!line || line.quantityMilli<=0) return null;
+  if(line.unit===itemUnit) return line.quantityMilli;
+  if(line.unit==='كغ'&&itemUnit==='غرام') return line.quantityMilli*1000;
+  if(line.unit==='غرام'&&itemUnit==='كغ'&&line.quantityMilli%1000===0) return line.quantityMilli/1000;
+  return null;
+}
+
+export async function reconcilePurchase(db,itemRef,receiptRef,lineIndex,uid,expected,{genericConfirmed=false}={}) {
+  if(!uid||!expected||!['pending','postponed'].includes(expected.status))return 'conflict';
+  const lineRef=doc(receiptRef,'lines',String(lineIndex));
+  const marker=doc(receiptRef,'applied',String(lineIndex));
+  const event=doc(collection(itemRef.parent.parent,'activity'));
+  return runTransaction(db,async transaction=>{
+    const [used,receiptDoc,lineDoc,currentDoc]=await Promise.all([
+      transaction.get(marker),transaction.get(receiptRef),transaction.get(lineRef),transaction.get(itemRef),
+    ]);
+    if(used.exists())return 'already-applied';
+    const receipt=receiptDoc.data(),line=lineDoc.data(), current=currentDoc.data();
+    if(!current||!sameRevision(current,expected)||receipt?.schema!==2||receipt.status!=='approved'||
+      receipt.importedBy!==uid||!line||(!genericConfirmed && line.genericId!==itemRef.id))return 'conflict';
+    const ordered=Math.round(current.quantity*1000);
+    const purchased=receiptItemMilli(line,current.unit);
+    if(!Number.isSafeInteger(ordered)||ordered<=0||current.quantity!==ordered/1000||!purchased)return 'incompatible';
+    const full=purchased>=ordered;
+    const proof={receiptId:receiptRef.id,lineIndex,confirmed:genericConfirmed};
+    const timestamp=serverTimestamp(),revision=(current.revision??0)+1;
+    const next={priority:'normal',notes:'',postponement:null,cancellation:null,spending:null,...current,
+      updatedAt:timestamp,revision,eventId:event.id,recentReceipt:proof,
+      ...(full?{status:'completed',completedBy:receipt.purchaserUid,postponement:null}:{quantity:(ordered-purchased)/1000}),
+    };
+    transaction.set(itemRef,next);
+    transaction.set(event,{...activityPayload(itemRef.id,current,next,uid,timestamp,full?'completed':'edited'),receipt:proof});
+    transaction.set(marker,{itemId:itemRef.id,actorUid:uid,at:timestamp,revision});
+    return full?'completed':'partial';
+  });
 }

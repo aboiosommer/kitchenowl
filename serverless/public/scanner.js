@@ -1,7 +1,7 @@
 import { doc, collection, getDocFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { barcodeKey } from './barcode.js';
 
-export function initializeScanner({db,auth,open,available,catalog,choose}) {
+export function initializeScanner({db,auth,open,available,catalog,choose,showPrices}) {
   const get=id=>document.getElementById(id);
   const panel=get('barcodeDialog'), video=get('barcodeVideo');
   let callbackToken=0, handle=null, selected=null, pending=false;
@@ -97,6 +97,12 @@ export function initializeScanner({db,auth,open,available,catalog,choose}) {
       if(active(token,uid))lookup(result.getText(),format(result,decoder));
     } catch {if(active(token,uid))say('لم نعثر على رمز واضح في الصورة. جرّب صورة أخرى أو أدخله يدوياً.');}
     finally {URL.revokeObjectURL(localUrl);event.target.value='';}
+  };
+  get('barcodePriceHistory').onclick=()=>{
+    if(!selected?.known)return;
+    const {code,known}=selected;
+    panel.close();
+    showPrices(code,known);
   };
   get('barcodeAdd').onclick=()=>{
     const item=selected?.products.find(product=>product.key===selected.known?.genericId);

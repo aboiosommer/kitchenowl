@@ -33,7 +33,7 @@ before(async () => {
   });
   server = createServer(async (request, response) => {
     const file = request.url === '/' ? 'index.html' : request.url.slice(1);
-    if (!/^[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
+    if (!/^(?:ocr-[0-9a-f]{16}\/)?[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
     const extension = file.split('.').at(-1);
     const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
       webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
@@ -277,6 +277,9 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(a.locator('#receiptStatus')).toContainText('تطابق الإجمالي');
       await a.locator('#receiptTotal').fill('1.250');
       await a.locator('#approveReceipt').click();
+      await expect(a.locator('#reconcileDialog')).toBeVisible();
+      await expect(a.locator('#reconcileLine option')).toContainText('أرز');
+      await a.locator('#closeReconcile').click();
       await expect(a.locator('#notice')).toContainText('تم اعتماد الفاتورة');
       await a.locator('[data-tab=account]').click();
       await a.locator('#openSpending').click();

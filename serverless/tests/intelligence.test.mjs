@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mergeReceiptPages } from '../public/receipt-image.js';
+import { readReceiptColumns } from '../public/receipt-layout.js';
 import { barcodeKey } from '../public/barcode.js';
 import { scaledDecimal, multiplyFils, parseReceiptText, validateReceipt, receiptFingerprint, summarizeReceipts } from '../public/receipt-data.js';
 
@@ -45,4 +47,25 @@ test('deduplicate reordered receipts, distinguish separate references and count 
   assert.notEqual(await receiptFingerprint(document,'one'),await receiptFingerprint(document,'two'));
   assert.deepEqual(summarizeReceipts([document,{...document,totalFils:-500},{...document,day:'2026-11-13'}],'2026-12'),
     {paidFils:300,count:2,retailers:[['Retail A',300]]});
+});
+
+test('spatial receipt rows preserve columns, decline ambiguous totals, and normalize Arabic-Indic amounts',()=>{
+ const row=(cells,y)=>({words:cells.map(([text,x])=>({text,confidence:90,bbox:{x0:x,x1:x+15,y0:y,y1:y+20}}))});
+ const lines=[row([['١٫٢٥٠',30],['١٫٢٥٠',230],['١',410],['حليب',650]],50),
+  row([['١٫٢٥٠',30],['المدفوع',590],['المبلغ',700]],100)];
+ const blocks=[{paragraphs:[{lines}]}];
+ const receipt=readReceiptColumns(blocks);
+ assert.equal(receipt.lines[0].label,'حليب');
+ assert.equal(receipt.lines[0].total,'1.250');
+ assert.equal(receipt.paid,'1.250');
+ lines.push(row([['٢٫٢٥٠',30],['المدفوع',590],['المبلغ',700]],150));
+ const ambiguous=readReceiptColumns(blocks);
+ assert.equal(ambiguous.paid,'');
+ assert.ok(ambiguous.issues.includes('ambiguous-total'));
+ const merged=mergeReceiptPages([receipt,{...receipt,paid:'3.000'}]);
+ assert.equal(merged.ambiguous,true);
+ assert.equal(merged.paid,'');
+ assert.equal(merged.lines.length,2);
+ assert.equal(scaledDecimal('١,٢٥٠'),1250);
+ assert.equal(scaledDecimal('١٫٢٥٫٠'),null);
 });

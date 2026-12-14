@@ -2,7 +2,12 @@ import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, limit, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
+
+import { commitReceipt, indexReceiptPrices, linkManualExpense, outstandingManualExpenses, readMonth } from '../public/receipt-store.js';
+import { receiptFingerprint } from '../public/receipt-data.js';
+
+import { actOnShoppingItem, reconcilePurchase, saveShoppingItem } from '../public/purchases.js';
 
 let env;
 const prefix='households/home';
@@ -82,4 +87,146 @@ test('approved receipt amounts, idempotency, void and household boundaries',asyn
   await assertFails(updateDoc(doc(owner,path+id),{totalFils:1}));
   await assertSucceeds(updateDoc(doc(owner,path+id),{status:'void',voidedAt:serverTimestamp(),voidedBy:'owner'}));
   assert.equal((await getDoc(doc(owner,path+id))).data().status,'void');
+});
+
+test('receipt staging validates 1, 10, 25, 50 and 100 lines and resumes interrupted imports', {timeout:150000}, async()=>{
+  const owner=db('owner'), other=db('offsite');
+  const receipts=collection(owner,prefix+'/receipts');
+  const make=(count)=>({retailer:'QA Retailer',day:'2026-12-01',currency:'KWD',
+    lines:Array.from({length:count},(_,index)=>({label:'Fixture '+index,quantityMilli:1000,unit:'حبة',
+      unitFils:100,discountFils:0,totalFils:100,genericId:null})),
+    subtotalFils:count*100,discountFils:0,feeFils:0,totalFils:count*100});
+  for(const count of [1,10,25,50,100]) {
+    const receipt=make(count);
+    const result=await commitReceipt(owner,receipts,receipt,{importer:'owner'});
+    assert.equal(result.status,'approved');
+    const ref=doc(receipts,result.id);
+    const saved=(await getDoc(ref)).data();
+    assert.equal(saved.status,'approved');
+    assert.equal(saved.lineCount,count);
+    assert.equal(saved.totalFils,count*100);
+    assert.equal((await getDocs(query(collection(ref,'lines'),limit(112)))).size,count);
+    assert.equal((await commitReceipt(owner,receipts,receipt,{importer:'owner'})).status,'duplicate');
+    await assertFails(getDoc(doc(other,ref.path)));
+  }
+  const interrupted=make(25);
+  const id=await receiptFingerprint(interrupted,'interrupted');
+  let writes=0;
+  await assert.rejects(commitReceipt(owner,receipts,interrupted,{importer:'owner',reference:'interrupted',current:()=>++writes<3}));
+  const ref=doc(receipts,id);
+  assert.equal((await getDoc(ref)).data().status,'draft');
+  await assertFails(updateDoc(ref,{status:'approved',approvedAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(ref,'blocks','0'),{count:4,subtotalFils:200}));
+  await assertFails(setDoc(doc(ref,'lines','99'),interrupted.lines[0]));
+  await assertFails(setDoc(doc(ref,'parts','6'),{count:1,subtotalFils:0}));
+  await assertFails(setDoc(doc(ref,'lines','24'),{...interrupted.lines[0],totalFils:0}));
+  assert.equal((await commitReceipt(owner,receipts,interrupted,{importer:'owner',reference:'interrupted'})).status,'approved');
+  await assertFails(updateDoc(doc(ref,'lines','0'),{totalFils:999}));
+  assert.equal((await readMonth(receipts,'2026-12')).filter(row=>row.schema===2).length,6);
+});
+
+test('monthly reports page past the first 100 approved receipts and omit drafts and voids', async()=>{
+  const owner=db('owner');
+  const context=db('offsite');
+  await env.withSecurityRulesDisabled(async admin=>{
+    const target=collection(admin.firestore(),prefix+'/receipts');
+    const batch=writeBatch(admin.firestore());
+    for(let i=0;i<105;i++) batch.set(doc(target,'f'+String(i).padStart(63,'0')),
+      {status:i===103?'draft':i===104?'void':'approved',day:'2026-11-15',totalFils:100});
+    await batch.commit();
+  });
+  assert.equal((await readMonth(collection(owner,prefix+'/receipts'),'2026-11')).length,103);
+  await assert.rejects(readMonth(collection(context,prefix+'/receipts'),'2026-11'));
+});
+
+test('receipt reconciliation is atomic, attributes the purchaser and preserves partial shopping cycles', {timeout:20000}, async()=>{
+  const owner=db('owner'), other=db('third');
+  const receipts=collection(owner,prefix+'/receipts');
+  const target=doc(owner,prefix+'/items/test-rice');
+  await saveShoppingItem(owner,target,{name:'أرز',category:'الحبوب'},{quantity:2,unit:'كغ'},'owner');
+  const initial=(await getDoc(target)).data();
+  const lines=[
+    {label:'أرز',quantityMilli:500,unit:'كغ',unitFils:1000,discountFils:0,totalFils:500,genericId:'test-rice'},
+    {label:'أرز',quantityMilli:1500000,unit:'غرام',unitFils:1,discountFils:0,totalFils:1500,genericId:'test-rice'},
+  ];
+  const record={retailer:'QA',day:'2026-12-01',currency:'KWD',subtotalFils:2000,totalFils:2000,discountFils:0,feeFils:0,lines};
+  const saved=await commitReceipt(owner,receipts,record,{importer:'owner',purchaser:'third',reference:'reconcile'});
+  assert.equal(saved.status,'approved');
+  const receipt=doc(receipts,saved.id);
+  const stored=(await getDocs(query(collection(receipt,'lines'),limit(112)))).docs;
+  const partial=Number(stored.find(row=>row.data().quantityMilli===500).id);
+  const full=Number(stored.find(row=>row.data().quantityMilli===1500000).id);
+  assert.equal(await reconcilePurchase(other,doc(other,target.path),doc(other,receipt.path),partial,'third',initial),'conflict');
+  assert.equal(await reconcilePurchase(owner,target,receipt,partial,'owner',initial),'partial');
+  const reduced=(await getDoc(target)).data();
+  assert.equal(reduced.quantity,1.5);
+  assert.equal(reduced.cycle,initial.cycle);
+  assert.equal(await reconcilePurchase(owner,target,receipt,partial,'owner',reduced),'already-applied');
+  assert.equal(await reconcilePurchase(owner,target,receipt,full,'owner',initial),'conflict');
+  assert.equal(await reconcilePurchase(owner,target,receipt,full,'owner',reduced),'completed');
+  const completed=(await getDoc(target)).data();
+  assert.equal(completed.completedBy,'third');
+  assert.equal(completed.spending,null);
+  assert.equal((await getDoc(doc(owner,prefix+'/activity/'+completed.eventId))).data().actorUid,'owner');
+  await assertFails(setDoc(doc(owner,receipt.path+'/applied/2'),{itemId:target.id,actorUid:'owner',revision:completed.revision,at:serverTimestamp()}));
+});
+
+test('historical barcode prices copy approved receipt amounts and reject forged or duplicate observations', async()=>{
+  const owner=db('owner'), outside=db('offsite');
+  const code='04006381333931', bar=prefix+'/barcodes/'+code;
+  await assertSucceeds(setDoc(doc(owner,bar),{schema:1,genericId:'milk',format:'GTIN',value:'4006381333931',
+    nameAr:'حليب',nameEn:'Milk',brand:'QA',variant:'Whole',netQuantity:1,netUnit:'لتر',
+    packCount:1,source:'household-manual',createdBy:'owner',createdAt:serverTimestamp()}));
+  const receipts=collection(owner,prefix+'/receipts');
+  const line={label:'QA milk',quantityMilli:2000,unit:'عبوة',unitFils:1250,discountFils:0,totalFils:2500,
+    genericId:'milk',commercialId:code};
+  const record={retailer:'QA market',day:'2026-12-01',currency:'KWD',lines:[line],subtotalFils:2500,
+    totalFils:2500,discountFils:0,feeFils:0};
+  const invalid={...record,lines:[{...line,genericId:'other'}]};
+  await assert.rejects(commitReceipt(owner,receipts,invalid,{importer:'owner',reference:'malformed'}));
+  const receipt=await commitReceipt(owner,receipts,record,{importer:'owner',reference:'indexed history'});
+  assert.equal(receipt.status,'approved');
+  const observation=doc(owner,bar+'/history/'+receipt.id+'-0');
+  await assertFails(setDoc(observation,{receiptId:receipt.id,index:0,day:record.day,retailer:record.retailer,
+    quantityMilli:2000,totalFils:100,discountFils:0}));
+  await indexReceiptPrices(owner,receipts,receipt.id);
+  await indexReceiptPrices(owner,receipts,receipt.id);
+  const evidence=(await getDoc(observation)).data();
+  assert.equal(evidence.totalFils,2500);
+  assert.equal(evidence.quantityMilli,2000);
+  await assertFails(getDoc(doc(outside,observation.path)));
+});
+
+test('legacy manual expenses can link to one audited receipt line and reappear when its receipt is voided',async()=>{
+  const owner=db('owner');
+  const target=doc(owner,prefix+'/items/manual-link');
+  const receipts=collection(owner,prefix+'/receipts');
+  await saveShoppingItem(owner,target,{name:'Manual',category:'QA'},{quantity:1,unit:'حبة'},'owner');
+  const pending=(await getDoc(target)).data();
+  await actOnShoppingItem(owner,target,'owner',pending,'completed',{spending:{totalFils:400,retailer:'QA',date:Timestamp.fromDate(new Date('2026-12-01T00:00:00Z'))}});
+  const completed={id:target.id,...(await getDoc(target)).data()};
+  const line={label:'Manual',quantityMilli:1000,unit:'حبة',unitFils:400,discountFils:0,totalFils:400,genericId:null};
+  const record={retailer:'QA',day:'2026-12-01',currency:'KWD',lines:[line],subtotalFils:400,totalFils:400,discountFils:0,feeFils:0};
+  const receipt=await commitReceipt(owner,receipts,record,{importer:'owner',reference:'manual-link'});
+  await assertFails(setDoc(doc(owner,prefix+'/spendingLinks/'+target.id+'/cycles/'+completed.cycle),
+    {receiptId:receipt.id,lineIndex:0,totalFils:400,linkedBy:'owner',linkedAt:serverTimestamp()}));
+  await linkManualExpense(owner,receipts,receipt.id,0,completed,'owner');
+  await linkManualExpense(owner,receipts,receipt.id,0,completed,'owner');
+  assert.equal((await outstandingManualExpenses(owner,[completed],'2026-12',()=>record.day)).length,0);
+  await updateDoc(doc(receipts,receipt.id),{status:'void',voidedBy:'owner',voidedAt:serverTimestamp()});
+  assert.equal((await outstandingManualExpenses(owner,[completed],'2026-12',()=>record.day)).length,1);
+});
+
+test('expired invitations cannot activate an account, and only roster managers can write a budget', async()=>{
+  const owner=db('owner'), outside=db('offsite'), expiredCode='eeeeeeeeeeeeeeeeeeee';
+  const ref=prefix+'/invitations/'+expiredCode;
+  await env.withSecurityRulesDisabled(context=>setDoc(doc(context.firestore(),ref),{
+    schema:1,email:'expired@example.test',displayName:'Invitee',state:'pending',recipientUid:null,createdBy:'owner',
+    expiresAt:Timestamp.fromMillis(Date.now()-60000),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),
+  }));
+  const candidate=db('expired',{email:'expired@example.test',email_verified:true});
+  await assertFails(updateDoc(doc(candidate,ref),{state:'requested',recipientUid:'expired',updatedAt:serverTimestamp()}));
+  const budget=prefix+'/budgets/2026-12';
+  await assertFails(setDoc(doc(outside,budget),{fils:50000,updatedBy:'offsite',updatedAt:serverTimestamp()}));
+  await assertSucceeds(setDoc(doc(owner,budget),{fils:50000,updatedBy:'owner',updatedAt:serverTimestamp()}));
 });

@@ -201,15 +201,24 @@
     </dialog>
     <dialog id="receiptDialog" aria-labelledby="receiptHeading">
       <div class="dialog-head"><h2 id="receiptHeading">مراجعة الفاتورة</h2><button type="button" id="closeReceipt" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-      <input class="sr-only file-picker" type="file" id="receiptImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment"><label for="receiptImage" class="secondary picker-label">التقاط صورة الفاتورة أو اختيارها</label>
+      <input class="sr-only file-picker" type="file" id="receiptImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple><label for="receiptImage" class="secondary picker-label">التقاط صورة الفاتورة أو اختيارها</label>
       <div class="quick-tools"><button type="button" id="rotateReceipt" class="secondary">تدوير</button><button type="button" id="scanReceiptOcr" class="secondary">قراءة الصورة</button></div>
+      <details class="receipt-preprocess">
+        <summary>تحسين صورة الفاتورة</summary>
+        <label for="receiptLanguage">لغة الفاتورة</label><select id="receiptLanguage"><option value="both">عربية وإنجليزية</option><option value="ara">عربية</option><option value="eng">إنجليزية</option></select>
+        <label for="receiptCropTop">قص من الأعلى</label><input type="range" min="0" max="35" step="1" id="receiptCropTop" value="0">
+        <label for="receiptCropBottom">قص من الأسفل</label><input type="range" min="0" max="35" step="1" id="receiptCropBottom" value="0">
+        <label for="receiptCropSide">قص من الجانبين</label><input type="range" min="0" max="30" step="1" id="receiptCropSide" value="0">
+        <label for="receiptPerspective">تصحيح المنظور</label><input type="range" min="-35" max="35" step="1" id="receiptPerspective" value="0">
+        <label><input type="checkbox" id="receiptContrast"> تحسين التباين</label>
+      </details>
       <img id="receiptPreview" alt="معاينة الفاتورة على الجهاز" hidden>
       <progress id="receiptProgress" max="1" aria-label="تقدّم قراءة الفاتورة" hidden></progress><button type="button" id="stopReceiptOcr" class="text-button" hidden>إيقاف القراءة</button>
       <p id="receiptStatus" role="status"></p>
       <pre id="receiptHints" hidden></pre>
       <form id="receiptReview">
         <label for="receiptRetailer">المتجر</label><input id="receiptRetailer" maxlength="80" required>
-        <label for="receiptDate">تاريخ الشراء</label><input id="receiptDate" type="date" required>
+        <label for="receiptPurchaser">من اشترى؟</label><select id="receiptPurchaser"></select><label for="receiptDate">تاريخ الشراء</label><input id="receiptDate" type="date" required>
         <div id="receiptLines" class="rows"></div>
         <button type="button" class="secondary" id="addReceiptLine">إضافة سطر</button>
         <label for="receiptDiscount">خصم الفاتورة (اختياري)</label><input id="receiptDiscount" inputmode="decimal" maxlength="14">
@@ -219,10 +228,35 @@
         <button type="submit" id="approveReceipt" class="primary">اعتماد الفاتورة</button>
       </form>
     </dialog>
+    <dialog id="priceDialog" aria-labelledby="priceHeading">
+      <div class="dialog-head"><h2 id="priceHeading">سجل أسعار العبوة</h2><button type="button" id="closePrices" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="historicalPriceProduct"></p>
+      <p class="muted">أسعار تاريخية من فواتير العائلة.</p>
+      <div id="historicalPriceRows" class="rows" aria-live="polite"></div>
+    </dialog>
+    <dialog id="reconcileDialog" aria-labelledby="reconcileHeading">
+      <div class="dialog-head"><h2 id="reconcileHeading">مطابقة الفاتورة بالقائمة</h2><button type="button" id="closeReconcile" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <form id="reconcileForm">
+        <label for="reconcileLine">السطر في الفاتورة</label><select id="reconcileLine"></select>
+        <label for="reconcileTarget">الغرض في القائمة</label><select id="reconcileTarget"></select>
+        <p id="reconcilePreview"></p>
+        <button class="primary" type="submit" id="applyReconcile" disabled>تأكيد تحديث القائمة</button>
+      </form>
+      <details class="receipt-preprocess">
+        <summary>ربط بمصروف سابق</summary>
+        <label for="reconcileExpense">مصروف يدوي مطابق للمبلغ</label><select id="reconcileExpense"></select>
+        <button type="button" id="applyExpenseLink" class="secondary">اعتماد الربط المالي</button>
+      </details>
+      <p id="reconcileStatus" role="status"></p>
+    </dialog>
     <dialog id="spendingDialog" aria-labelledby="spendingHeading">
       <div class="dialog-head"><h2 id="spendingHeading">مصاريف المنزل</h2><button type="button" id="closeSpending" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <label for="spendingMonth">الشهر</label><input id="spendingMonth" type="month">
       <div id="spendingTotals" role="status"></div>
+      <form id="spendingBudget" hidden>
+        <label for="budgetValue">ميزانية الفواتير لهذا الشهر بالدينار</label><input id="budgetValue" inputmode="decimal" maxlength="14" required>
+        <button class="primary" type="submit">حفظ الميزانية</button><p role="status" id="budgetStatus"></p>
+      </form>
     </dialog>
     <dialog id="barcodeDialog" aria-labelledby="barcodeHeading">
       <div class="dialog-head"><h2 id="barcodeHeading">مسح الباركود</h2><button class="icon-button" type="button" id="closeBarcode" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -235,7 +269,7 @@
         <button type="submit" class="secondary">البحث عن الصنف</button>
       </form>
       <p id="barcodeStatus" role="status"></p>
-      <section id="barcodeMatch" hidden><p id="barcodeDetails"></p><button type="button" class="primary" id="barcodeAdd">إضافة إلى القائمة</button></section>
+      <section id="barcodeMatch" hidden><p id="barcodeDetails"></p><button type="button" class="primary" id="barcodeAdd">إضافة إلى القائمة</button><button type="button" class="secondary" id="barcodePriceHistory">سجل الأسعار</button></section>
       <form id="barcodeMapping" hidden>
         <label for="barcodeProductSearch">بحث في دليل الأغراض</label><input id="barcodeProductSearch" type="search" placeholder="مثال: حليب" autocomplete="off"><label for="barcodeProduct">الغرض في الدليل</label><select id="barcodeProduct" required></select>
         <label for="barcodeBrand">العلامة التجارية</label><input id="barcodeBrand" maxlength="80" required>

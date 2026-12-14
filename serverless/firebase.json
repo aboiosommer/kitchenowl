@@ -38,6 +38,10 @@
           { "key": "Referrer-Policy", "value": "no-referrer" },
           { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://*.googleapis.com; frame-src https://manzil-bdcbf.firebaseapp.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" }
         ]
+      },
+      {
+        "source": "/ocr-*/**",
+        "headers": [{"key":"Cache-Control","value":"public,max-age=31536000,immutable"}]
       }
     ]
   }

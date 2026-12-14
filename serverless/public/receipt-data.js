@@ -1,10 +1,11 @@
 const digits = value => value.replace(/[٠-٩۰-۹]/g, digit=>String(digit.charCodeAt(0)%16));
+export const receiptLimit=112;
 const MAX_AMOUNT = 100_000_000;
-const clean = text => digits(text.normalize('NFKC')).trim().replace(/\s+/gu,' ');
+const clean = text => digits(text.normalize('NFKC')).trim().replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,'').replace(/\s+/gu,' ');
 const identifier = value => typeof value==='string' && /^[a-z0-9_-]{1,128}$/.test(value);
 export function scaledDecimal(value, {signed=false}={}) {
   if (typeof value!=='string') return null;
-  const text=clean(value).replace('٫','.').replace('−','-');
+  const text=clean(value).replace(/[٫,]/gu,'.').replace(/[−–]/gu,'-');
   const match=/^(-?)(\d{1,6})(?:\.(\d{1,3}))?$/.exec(text);
   if (!match || (!signed && match[1])) return null;
   const amount=Number(match[2])*1000+Number((match[3]??'').padEnd(3,'0'));
@@ -34,9 +35,9 @@ export function validateReceipt(input, today) {
   const isoDate=typeof day==='string' && /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(day+'T00:00:00Z') : null;
   if (!retailer) issues.push('retailer');
   if (!isoDate || !Number.isFinite(+isoDate) || isoDate.toISOString().slice(0,10)!==day || day>today || day<'2000-01-01') issues.push('date');
-  if (!Array.isArray(input.lines) || input.lines.length<1 || input.lines.length>3) issues.push('line-count');
+  if (!Array.isArray(input.lines) || input.lines.length<1 || input.lines.length>receiptLimit) issues.push('line-count');
   const lines=[];
-  for (const [index,row] of (input.lines??[]).slice(0,3).entries()) {
+  for (const [index,row] of (input.lines??[]).slice(0,receiptLimit).entries()) {
     const label=safeLabel(row.label,100);
     const quantity=scaledDecimal(row.quantity,{signed:true});
     const unitPrice=scaledDecimal(row.unitPrice);
@@ -47,7 +48,7 @@ export function validateReceipt(input, today) {
         !['حبة','كغ','لتر','عبوة','علبة','كرتون','ربطة','غرام'].includes(unit)) {issues.push('line-'+(index+1));continue;}
     if (multiplyFils(quantity,unitPrice)-discount!==total) issues.push('arithmetic-'+(index+1));
     lines.push({label,quantityMilli:quantity,unit,unitFils:unitPrice,discountFils:discount,totalFils:total,
-      genericId:identifier(row.genericId)?row.genericId:null});
+      genericId:identifier(row.genericId)?row.genericId:null, commercialId:identifier(row.commercialId)?row.commercialId:null});
   }
   const paid=scaledDecimal(input.paid,{signed:true});
   const discounts=input.discounts ? scaledDecimal(input.discounts) : 0;
@@ -58,8 +59,8 @@ export function validateReceipt(input, today) {
     discountFils:discounts,feeFils:fees,totalFils:paid}};
 }
 
-const totalLine=/^(?:grand total|amount paid|net total|الإجمالي|المبلغ المدفوع|المجموع النهائي)\s*[:|]?\s*(?:KWD\s*)?(-?\d+(?:[.٫]\d{1,3})?)(?:\s*(?:KWD|د[. ]?ك[.]?))?$/iu;
-const qtyLine=/^(.{2,100}?)\s*\|\s*(-?\d+(?:[.٫]\d{1,3})?)\s*([\p{L} ]{0,12})\s*[x×]\s*(\d+(?:[.٫]\d{1,3})?)\s*\|\s*(-?\d+(?:[.٫]\d{1,3})?)$/iu;
+const totalLine=/^(?:grand total|amount paid|net total|الإجمالي|الاجمالي|المبلغ المدفوع|المجموع النهائي)\s*[:|]?\s*(?:KWD\s*)?(-?\d+(?:[.,٫]\d{1,3})?)(?:\s*(?:KWD|د[. ]?ك[.]?))?$/iu;
+const qtyLine=/^(.{2,100}?)\s*\|\s*(-?\d+(?:[.,٫]\d{1,3})?)\s*([\p{L} ]{0,12})\s*[x×]\s*(\d+(?:[.,٫]\d{1,3})?)\s*\|\s*(-?\d+(?:[.,٫]\d{1,3})?)$/iu;
 const unitMap={kg:'كغ',g:'غرام',l:'لتر',pc:'حبة',pcs:'حبة','كغ':'كغ','غرام':'غرام','عبوة':'عبوة','لتر':'لتر'};
 export function parseReceiptText(text) {
   const lines=[], unparsed=[];
@@ -76,11 +77,19 @@ export function parseReceiptText(text) {
       lines.push({label:item[1],quantity:item[2],unit:unitMap[item[3].trim().toLowerCase()]??'حبة',unitPrice:item[4],discount:'',total:item[5],genericId:null});
     } else if (safeLabel(row,140)) unparsed.push(safeLabel(row,140));
   }
-  return {lines:lines.slice(0,3),tooManyLines:lines.length>3,unparsed:unparsed.slice(0,40),paid,day};
+  return {lines:lines.slice(0,receiptLimit),tooManyLines:lines.length>receiptLimit,unparsed:unparsed.slice(0,40),paid,day};
+}
+function canonicalLine(line) {
+  return JSON.stringify([clean(line.label).toLowerCase(),line.quantityMilli,line.unit,line.unitFils,line.discountFils,line.totalFils]);
+}
+export function orderedReceiptLines(lines) {
+  return [...lines].sort((a,b)=>{
+    const first=canonicalLine(a), second=canonicalLine(b);
+    return first===second ? 0 : first<second ? -1 : 1;
+  });
 }
 export async function receiptFingerprint(record, distinctiveReference='') {
-  const lines=record.lines.map(line=>[clean(line.label).toLowerCase(),line.quantityMilli,line.unit,
-    line.unitFils,line.discountFils,line.totalFils]).map(line=>JSON.stringify(line)).sort();
+  const lines=orderedReceiptLines(record.lines).map(canonicalLine);
   const summary=JSON.stringify([record.retailer.toLowerCase(),record.day,record.totalFils,
     record.discountFils,record.feeFils,clean(distinctiveReference).slice(0,80),lines]);
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(summary));

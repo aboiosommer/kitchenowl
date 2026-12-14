@@ -36,10 +36,17 @@ const optionalAssets = {
   'LICENSE-tesseract.txt':'node_modules/tesseract.js/LICENSE.md',
   'LICENSE-tesseract-core.txt':'node_modules/tesseract.js-core/LICENSE',
 };
-await Promise.all(Object.entries(optionalAssets).map(([target,source])=>cp(source,output+'/'+target)));
+const ocrHash=createHash('sha256');
+for(const [name,source] of Object.entries(optionalAssets)) {
+  ocrHash.update(name);
+  ocrHash.update(await readFile(source));
+}
+const ocrDirectory='ocr-'+ocrHash.digest('hex').slice(0,16);
+await mkdir(output+'/'+ocrDirectory,{recursive:true});
+await Promise.all(Object.entries(optionalAssets).map(([target,source])=>cp(source,output+'/'+ocrDirectory+'/'+target)));
 const bundled = await build({
   entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,
-  outdir: output, splitting: true, chunkNames: '[name]-[hash]', metafile:true, define: { MANZIL_EMULATOR: String(emulator) },
+  outdir: output, splitting: true, chunkNames: '[name]-[hash]', metafile:true, define: { MANZIL_EMULATOR: String(emulator), MANZIL_OCR_PATH: JSON.stringify(ocrDirectory+'/') },
   plugins: [{
     name: 'firebase-config',
     setup(builder) {

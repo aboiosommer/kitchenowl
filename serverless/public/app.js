@@ -1,3 +1,6 @@
+import { outstandingManualExpenses } from './receipt-store.js';
+import { initializePriceHistory } from './price-history.js';
+import { initializeReconciliation } from './receipt-reconcile.js';
 import { initializeReceipts } from './receipts.js';
 import { initializeScanner } from './scanner.js';
 import { initializeFamily } from './family.js';
@@ -907,8 +910,25 @@ window.addEventListener('online', async () => {
     // Wait for the live listener to reconnect before enabling writes.
   }
 });
-initializeReceipts({db,auth,open:openDialog,available:()=>allowed&&online});
-initializeScanner({db,auth,open:openDialog,available:()=>allowed&&online,choose,catalog:async()=>{
+const spendingDay=entry=>kuwaitDate(entry.spending.date?.toDate()??entry.updatedAt.toDate());
+async function manualEntries(month) {
+  const archive=await getArchive();
+  const source=[...rows.filter(row=>row.status==='completed'),
+    ...archive.map(entry=>({...entry,id:entry.key}))].filter(row=>row.spending&&row.updatedAt);
+  return outstandingManualExpenses(db,source,month,spendingDay);
+}
+const reconcile=initializeReconciliation({db,auth,open:openDialog,manualEntries,items:()=>allowed&&online?rows:[]});
+async function manualSpending(month) {
+  const actual=await manualEntries(month);
+  return {count:actual.length,fils:actual.reduce((sum,row)=>sum+row.spending.totalFils,0)};
+}
+async function spendingCategories(){
+  if(catalogState==='idle')await loadCatalog();
+  return key=>categoryById.get(productByKey.get(key)?.categoryId)?.nameAr;
+}
+initializeReceipts({db,auth,open:openDialog,reconcile,manualSpending,categoryLookup:spendingCategories,available:()=>allowed&&online});
+const showPrices=initializePriceHistory({db,auth,open:openDialog});
+initializeScanner({db,auth,open:openDialog,available:()=>allowed&&online,choose,showPrices,catalog:async()=>{
   if (catalogState==='idle') await loadCatalog();
   return [...productByKey.values(),...customCatalogItems()];
 }});

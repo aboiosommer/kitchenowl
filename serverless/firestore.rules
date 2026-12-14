@@ -60,7 +60,7 @@ service cloud.firestore {
     function validItem(d) {
       let names = ['name','category','quantity','unit','status','addedBy','updatedAt','completedBy',
         'priority','notes','postponement','cancellation','spending','revision','eventId'];
-      return d.keys().hasAll(names) && d.keys().hasOnly(names.concat(['cycle'])) &&
+      return d.keys().hasAll(names) && d.keys().hasOnly(names.concat(['cycle','recentReceipt'])) &&
         (!('cycle' in d) || id(d.cycle)) && text(d.name,128) && d.name.size() > 0 &&
         text(d.category,128) && d.quantity is number && d.quantity > 0 && d.quantity <= 10000 &&
         text(d.unit,32) && text(d.addedBy,128) && d.updatedAt == request.time &&
@@ -82,7 +82,7 @@ service cloud.firestore {
         old.status != next.status ? 'restored' : 'edited';
     }
     function eventMatches(e, itemId, old, next) {
-      return e == {
+      let expected = {
         'itemId':itemId,'itemName':next.name,'cycle':cycle(next),
         'revision':next.revision,'actorUid':request.auth.uid,'at':request.time,
         'kind':kind(old,next),'from':old == null ? null : old.status,'to':next.status,
@@ -91,6 +91,8 @@ service cloud.firestore {
         'priority':next.priority,'postponement':next.postponement,
         'cancellation':next.cancellation,'spending':next.spending
       };
+      return e.diff(expected).affectedKeys().hasOnly(['receipt']) &&
+        e.get('receipt',null) == next.get('recentReceipt',null);
     }
     function hasEvent(itemId, old, next) {
       let target = eventPath(next.eventId);
@@ -222,6 +224,141 @@ service cloud.firestore {
         (line.totalFils+line.discountFils)*1000-500 <= line.quantityMilli*line.unitFils &&
         line.quantityMilli*line.unitFils <= (line.totalFils+line.discountFils)*1000+500);
     }
+    function validLine(line) {
+      let extended = line.quantityMilli * line.unitFils;
+      let rounded = (line.totalFils + line.discountFils)*1000;
+      let core = ['label','quantityMilli','unit','unitFils','discountFils','totalFils','genericId'];
+      return line.keys().hasAll(core) && line.keys().hasOnly(core.concat(['commercialId'])) &&
+        text(line.label,100) && line.label.size() > 0 &&
+        line.quantityMilli is int && line.quantityMilli != 0 &&
+        line.quantityMilli >= -100000000 && line.quantityMilli <= 100000000 &&
+        line.unit in ['حبة','كغ','لتر','عبوة','علبة','كرتون','ربطة','غرام'] &&
+        fils(line.unitFils) && line.unitFils >= 0 &&
+        fils(line.discountFils) && line.discountFils >= 0 && fils(line.totalFils) &&
+        (line.genericId == null || (text(line.genericId,128) && line.genericId.matches('^[a-z0-9_-]+$'))) &&
+        extended-rounded >= (extended < 0 ? -499 : -500) &&
+        extended-rounded <= (extended < 0 ? 500 : 499);
+    }
+    // A draft header fixes the final line count. Immutable summaries reduce
+    // consecutive groups of four, so every write validates a bounded set.
+    function receiptHeader(household, receiptId) {
+      return /databases/$(database)/documents/households/$(household)/receipts/$(receiptId);
+    }
+    function draftOwner(household, receiptId) {
+      let header = get(receiptHeader(household,receiptId)).data;
+      return header.schema == 2 && header.status == 'draft' && header.importedBy == request.auth.uid;
+    }
+    function expectedSlots(total, index, width) {
+      let remainder = total - index * width;
+      return remainder < width ? remainder : width;
+    }
+    function validIndex(key, max) {
+      return key.matches('^(0|[1-9][0-9]{0,2})$') && int(key) < max;
+    }
+    function summaryShape(d, expected) {
+      return expected > 0 && fields(d,['count','subtotalFils']) && d.count == expected &&
+        d.subtotalFils is int && d.subtotalFils >= -10000000000 && d.subtotalFils <= 10000000000;
+    }
+    function receiptChild(household,receiptId,layer,index) {
+      return /databases/$(database)/documents/households/$(household)/receipts/$(receiptId)/$(layer)/$(string(index));
+    }
+    function lineFils(household,receiptId,index,upper) {
+      return index < upper ? get(receiptChild(household,receiptId,'lines',index)).data.totalFils : 0;
+    }
+    function summaryFils(household,receiptId,layer,index,width,upper) {
+      return index * width < upper ? get(receiptChild(household,receiptId,layer,index)).data.subtotalFils : 0;
+    }
+    function validBlock(household,receiptId,block,d) {
+      let n = get(receiptHeader(household,receiptId)).data.lineCount;
+      let start = block * 4;
+      return summaryShape(d,expectedSlots(n,block,4)) && d.subtotalFils ==
+        lineFils(household,receiptId,start,n) + lineFils(household,receiptId,start+1,n) +
+        lineFils(household,receiptId,start+2,n) + lineFils(household,receiptId,start+3,n);
+    }
+    function validPart(household,receiptId,part,d) {
+      let n = get(receiptHeader(household,receiptId)).data.lineCount;
+      let start = part * 4;
+      return summaryShape(d,expectedSlots(n,part,16)) && d.subtotalFils ==
+        summaryFils(household,receiptId,'blocks',start,4,n) + summaryFils(household,receiptId,'blocks',start+1,4,n) +
+        summaryFils(household,receiptId,'blocks',start+2,4,n) + summaryFils(household,receiptId,'blocks',start+3,4,n);
+    }
+    function validDraft(r) {
+      return fields(r,['schema','retailer','day','currency','lineCount','subtotalFils','discountFils',
+        'feeFils','totalFils','importedBy','purchaserUid','createdAt','status']) &&
+        r.schema == 2 && r.status == 'draft' && r.currency == 'KWD' &&
+        r.importedBy == request.auth.uid && r.createdAt == request.time &&
+        text(r.retailer,80) && r.retailer.size() > 0 &&
+        r.day.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+        r.lineCount is int && r.lineCount >= 1 && r.lineCount <= 112 &&
+        fils(r.subtotalFils) && fils(r.totalFils) && fils(r.discountFils) &&
+        r.discountFils >= 0 && fils(r.feeFils) && r.feeFils >= 0 &&
+        r.subtotalFils - r.discountFils + r.feeFils == r.totalFils;
+    }
+    function memberUid(household, uid) {
+      return uid == request.auth.uid ||
+        (exists(rosterPath(household))
+          ? get(rosterPath(household)).data.members.get(uid,{}).get('role','') in ['owner','admin','member']
+          : household == 'home' && uid in get(/databases/$(database)/documents/households/home).data.memberUids);
+    }
+    function validApproval(household, receiptId, before, after) {
+      let n = before.get('lineCount',0);
+      return before.schema == 2 && before.status == 'draft' && before.importedBy == request.auth.uid &&
+        after.status == 'approved' && after.approvedAt == request.time &&
+        after.diff(before).affectedKeys().hasOnly(['status','approvedAt']) &&
+        before.subtotalFils ==
+          summaryFils(household,receiptId,'parts',0,16,n) + summaryFils(household,receiptId,'parts',1,16,n) +
+          summaryFils(household,receiptId,'parts',2,16,n) + summaryFils(household,receiptId,'parts',3,16,n) +
+          summaryFils(household,receiptId,'parts',4,16,n) + summaryFils(household,receiptId,'parts',5,16,n) +
+          summaryFils(household,receiptId,'parts',6,16,n);
+    }
+    function commercialLine(household,line) {
+      let code = line.get('commercialId',null);
+      return code == null || (text(code,101) && code.matches('^([0-9]{14}|c128-[0-9a-f]{2,96})$') &&
+        line.genericId == get(/databases/$(database)/documents/households/$(household)/barcodes/$(code)).data.genericId);
+    }
+    match /households/{household}/barcodes/{code}/history/{key} {
+      allow get: if memberOf(household);
+      allow list: if memberOf(household) && request.query.limit <= 100;
+      function historyObservation(o) {
+        let receipt = get(receiptHeader(household,o.receiptId)).data;
+        let line = get(receiptChild(household,o.receiptId,'lines',o.index)).data;
+        return fields(o,['receiptId','index','day','retailer','quantityMilli','totalFils','discountFils']) &&
+          o.receiptId.matches('^[0-9a-f]{64}$') && o.index is int && o.index >= 0 && o.index < 112 &&
+          key == o.receiptId + '-' + string(o.index) && receipt.status == 'approved' &&
+          receipt.schema == 2 && receipt.importedBy == request.auth.uid &&
+          line.get('commercialId',null) == code && line.unit in ['عبوة','حبة','علبة','كرتون'] &&
+          o.day == receipt.day && o.retailer == receipt.retailer &&
+          o.quantityMilli == line.quantityMilli && o.quantityMilli > 0 && o.quantityMilli % 1000 == 0 &&
+          o.totalFils == line.totalFils && o.totalFils >= 0 && o.discountFils == line.discountFils;
+      }
+      allow create: if memberOf(household) && historyObservation(request.resource.data);
+    }
+    match /households/{household}/receipts/{receiptId}/lines/{index} {
+      allow get: if memberOf(household);
+      allow list: if memberOf(household) && request.query.limit <= 112;
+      allow create: if memberOf(household) && draftOwner(household,receiptId) && validIndex(index,112) &&
+        int(index) < get(receiptHeader(household,receiptId)).data.lineCount && validLine(request.resource.data) && commercialLine(household,request.resource.data);
+    }
+    match /households/{household}/receipts/{receiptId}/blocks/{index} {
+      allow get: if memberOf(household);
+      allow create: if memberOf(household) && draftOwner(household,receiptId) &&
+        validIndex(index,28) && validBlock(household,receiptId,int(index),request.resource.data);
+    }
+    match /households/{household}/receipts/{receiptId}/parts/{index} {
+      allow get: if memberOf(household);
+      allow create: if memberOf(household) && draftOwner(household,receiptId) &&
+        validIndex(index,7) && validPart(household,receiptId,int(index),request.resource.data);
+    }
+    match /households/{household}/budgets/{month} {
+      allow get: if memberOf(household);
+      function validBudget(d) {
+        return fields(d,['fils','updatedAt','updatedBy']) &&
+          month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$') &&
+          fils(d.fils) && d.fils >= 0 && d.updatedAt == request.time &&
+          d.updatedBy == request.auth.uid;
+      }
+      allow create, update: if manager(household) && validBudget(request.resource.data);
+    }
     match /households/{household}/receipts/{receiptId} {
       allow get: if memberOf(household);
       allow list: if memberOf(household) && request.query.limit <= 100;
@@ -243,24 +380,111 @@ service cloud.firestore {
           receiptLineTotal(r.lines,1) +
           receiptLineTotal(r.lines,2));
       }
-      allow create: if memberOf(household) && receiptId.matches('^[0-9a-f]{64}$') && validReceipt(request.resource.data);
-      allow update: if memberOf(household) && (resource.data.importedBy == request.auth.uid || manager(household)) &&
+      allow create: if memberOf(household) && receiptId.matches('^[0-9a-f]{64}$') &&
+        (request.resource.data.schema == 2
+          ? validDraft(request.resource.data) && text(request.resource.data.purchaserUid,128) && memberUid(household,request.resource.data.purchaserUid)
+          : validReceipt(request.resource.data));
+      allow update: if memberOf(household) && (validApproval(household,receiptId,resource.data,request.resource.data) ||
+        ((resource.data.importedBy == request.auth.uid || manager(household)) &&
         resource.data.status == 'approved' && request.resource.data.status == 'void' &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','voidedAt','voidedBy']) &&
-        request.resource.data.voidedAt == request.time && request.resource.data.voidedBy == request.auth.uid;
+        request.resource.data.voidedAt == request.time && request.resource.data.voidedBy == request.auth.uid));
+    }
+    function receiptMarker(receiptId, lineIndex) {
+      return /databases/$(database)/documents/households/home/receipts/$(receiptId)/applied/$(string(lineIndex));
+    }
+    function convertedReceiptMilli(line, unit) {
+      return line.unit == unit ? line.quantityMilli :
+        (line.unit == 'كغ' && unit == 'غرام' ? line.quantityMilli * 1000 :
+          (line.unit == 'غرام' && unit == 'كغ' && line.quantityMilli % 1000 == 0 ? line.quantityMilli / 1000 : 0));
+    }
+    function markerMatches(marker, itemId, revision) {
+      return marker == {'itemId':itemId,'actorUid':request.auth.uid,'at':request.time,'revision':revision};
+    }
+    function validReconciliation(itemId, old, next) {
+      let proof = next.recentReceipt;
+      let header = get(receiptHeader('home',proof.receiptId)).data;
+      let line = get(receiptChild('home',proof.receiptId,'lines',proof.lineIndex)).data;
+      let marker = receiptMarker(proof.receiptId,proof.lineIndex);
+      let quantity = convertedReceiptMilli(line,old.unit);
+      return fields(proof,['receiptId','lineIndex','confirmed']) && proof.receiptId.matches('^[0-9a-f]{64}$') &&
+        proof.lineIndex is int && proof.lineIndex >= 0 && proof.lineIndex < 112 && proof.confirmed is bool &&
+        header.schema == 2 && header.status == 'approved' && header.importedBy == request.auth.uid &&
+        (proof.confirmed || line.genericId == itemId) && quantity > 0 &&
+        old.status in ['pending','postponed'] && cycle(old) == cycle(next) && old.unit == next.unit &&
+        samePreferences(old,next) && next.spending == null &&
+        (quantity >= old.quantity * 1000
+          ? next.status == 'completed' && next.completedBy == header.purchaserUid && next.quantity == old.quantity
+          : next.status == old.status && next.postponement == old.get('postponement',null) &&
+            next.quantity == (old.quantity * 1000 - quantity) / 1000.0) &&
+        !exists(marker) && markerMatches(getAfter(marker).data,itemId,next.revision);
+    }
+    match /households/home/receipts/{receiptId}/applied/{lineIndex} {
+      allow get: if member();
+      function approvedMarker() {
+        let r = request.resource.data;
+        let target = itemPath(r.itemId);
+        let next = getAfter(target).data;
+        let prior = get(target).data;
+        let proof = next.recentReceipt;
+        return validIndex(lineIndex,112) && proof.receiptId == receiptId && proof.lineIndex == int(lineIndex) &&
+          markerMatches(r,r.itemId,next.revision) && next.revision == prior.get('revision',0)+1;
+      }
+      allow create: if member() && text(request.resource.data.itemId,128) &&
+        request.resource.data.itemId.matches('^[^/]+$') && approvedMarker();
+    }
+    function expenseReverse(receiptId,lineIndex) {
+      return /databases/$(database)/documents/households/home/receipts/$(receiptId)/expenseLinks/$(string(lineIndex));
+    }
+    match /households/home/receipts/{receiptId}/expenseLinks/{lineIndex} {
+      allow get: if member();
+      function validReverse(d) {
+        let link = /databases/$(database)/documents/households/home/spendingLinks/$(d.itemId)/cycles/$(d.cycle);
+        let next = getAfter(link).data;
+        return fields(d,['itemId','cycle','linkedBy','linkedAt']) &&
+          text(d.itemId,128) && d.itemId.matches('^[^/]+$') && (d.cycle == 'legacy' || id(d.cycle)) &&
+          d.linkedBy == request.auth.uid && d.linkedAt == request.time && validIndex(lineIndex,112) &&
+          !exists(link) && next.receiptId == receiptId && next.lineIndex == int(lineIndex) && next.linkedAt == request.time;
+      }
+      allow create: if member() && validReverse(request.resource.data);
+    }
+    match /households/home/spendingLinks/{itemId}/cycles/{purchaseId} {
+      allow get: if member();
+      function manualRecord() {
+        let current = get(itemPath(itemId)).data;
+        return cycle(current) == purchaseId ? current : get(archivePath(itemId,purchaseId)).data;
+      }
+      function validSpendingLink(d) {
+        let original = manualRecord();
+        let receipt = get(receiptHeader('home',d.receiptId)).data;
+        let line = get(receiptChild('home',d.receiptId,'lines',d.lineIndex)).data;
+        let reverse = expenseReverse(d.receiptId,d.lineIndex);
+        return fields(d,['receiptId','lineIndex','totalFils','linkedBy','linkedAt']) &&
+          d.receiptId.matches('^[0-9a-f]{64}$') && d.lineIndex is int && d.lineIndex >= 0 && d.lineIndex < 112 &&
+          d.linkedBy == request.auth.uid && d.linkedAt == request.time &&
+          receipt.schema == 2 && receipt.status == 'approved' && receipt.importedBy == request.auth.uid &&
+          original.status == 'completed' && original.spending != null &&
+          line.totalFils > 0 && original.spending.totalFils == line.totalFils && d.totalFils == line.totalFils &&
+          !exists(reverse) && getAfter(reverse).data ==
+            {'itemId':itemId,'cycle':purchaseId,'linkedBy':request.auth.uid,'linkedAt':request.time};
+      }
+      allow create: if member() && (purchaseId == 'legacy' || id(purchaseId)) && validSpendingLink(request.resource.data);
     }
     match /households/home/items/{itemId} {
       allow read: if member();
       allow create: if member() && validItem(request.resource.data) &&
         request.resource.data.addedBy == request.auth.uid && request.resource.data.revision == 1 &&
         request.resource.data.status == 'pending' && 'cycle' in request.resource.data &&
+        !('recentReceipt' in request.resource.data) &&
         hasEvent(itemId,null,request.resource.data);
       allow update: if member() && validItem(request.resource.data) &&
         stableIdentity(resource.data,request.resource.data) &&
         request.resource.data.revision == resource.data.get('revision',0) + 1 &&
-        (cycle(resource.data) == cycle(request.resource.data)
-          ? validWithinCycle(resource.data,request.resource.data)
-          : validRepeat(itemId,resource.data,request.resource.data)) &&
+        ('recentReceipt' in request.resource.data
+          ? validReconciliation(itemId,resource.data,request.resource.data)
+          : (cycle(resource.data) == cycle(request.resource.data)
+            ? validWithinCycle(resource.data,request.resource.data)
+            : validRepeat(itemId,resource.data,request.resource.data))) &&
         hasEvent(itemId,resource.data,request.resource.data);
       allow delete: if false;
     }
