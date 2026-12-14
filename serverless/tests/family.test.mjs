@@ -195,6 +195,11 @@ test('historical barcode prices copy approved receipt amounts and reject forged 
   assert.equal(evidence.totalFils,2500);
   assert.equal(evidence.quantityMilli,2000);
   await assertFails(getDoc(doc(outside,observation.path)));
+  const discounted=await commitReceipt(owner,receipts,{...record,discountFils:100,totalFils:2400},
+    {importer:'owner',reference:'unallocated discount'});
+  await indexReceiptPrices(owner,receipts,discounted.id);
+  const excluded=await getDoc(doc(owner,bar+'/history/'+discounted.id+'-0'));
+  assert.equal(excluded.exists(),false);
 });
 
 test('legacy manual expenses can link to one audited receipt line and reappear when its receipt is voided',async()=>{

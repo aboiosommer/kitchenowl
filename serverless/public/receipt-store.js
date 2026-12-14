@@ -89,7 +89,7 @@ export async function readMonth(receipts, month, current=()=>true) {
 export async function indexReceiptPrices(db,receipts,id,current=()=>true) {
   const ref=doc(receipts,id);
   const receipt=(await getDocFromServer(ref)).data();
-  if(receipt?.schema!==2||receipt.status!=='approved') return;
+  if(receipt?.schema!==2||receipt.status!=='approved'||receipt.discountFils>0) return;
   const all=await getDocsFromServer(query(collection(ref,'lines'),limit(receiptLimit)));
   const rows=all.docs.map(line=>({index:Number(line.id),...line.data()})).filter(line=>
     line.commercialId&&['عبوة','حبة','علبة','كرتون'].includes(line.unit)&&

@@ -325,7 +325,7 @@ service cloud.firestore {
         return fields(o,['receiptId','index','day','retailer','quantityMilli','totalFils','discountFils']) &&
           o.receiptId.matches('^[0-9a-f]{64}$') && o.index is int && o.index >= 0 && o.index < 112 &&
           key == o.receiptId + '-' + string(o.index) && receipt.status == 'approved' &&
-          receipt.schema == 2 && receipt.importedBy == request.auth.uid &&
+          receipt.schema == 2 && receipt.importedBy == request.auth.uid && receipt.discountFils == 0 &&
           line.get('commercialId',null) == code && line.unit in ['عبوة','حبة','علبة','كرتون'] &&
           o.day == receipt.day && o.retailer == receipt.retailer &&
           o.quantityMilli == line.quantityMilli && o.quantityMilli > 0 && o.quantityMilli % 1000 == 0 &&

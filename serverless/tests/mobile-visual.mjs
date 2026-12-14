@@ -127,7 +127,7 @@ async function matrix(browser, engine, theme, app, member) {
       await page.locator('#closeBarcode').click();
       await page.locator('#openReceipt').click();
       await inspect(page,'32-receipt-review');
-      await page.locator('.receipt-preprocess summary').click();
+      await page.locator('#receiptDialog .receipt-preprocess summary').click();
       await inspect(page,'35-receipt-crop');
       await page.locator('#closeReceipt').click();
       await page.locator('[data-tab=account]').click();
