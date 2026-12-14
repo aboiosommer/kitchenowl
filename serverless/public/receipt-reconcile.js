@@ -97,6 +97,8 @@ export function initializeReconciliation({db,auth,open,items,manualEntries}) {
     const active=++session, uid=auth.currentUser?.uid;
     receiptRef=doc(receiptScope,id);
     byId('reconcileLine').replaceChildren();byId('reconcileTarget').replaceChildren();
+    byId('reconcileForm').hidden=true;
+    byId('reconcileExpenses').hidden=true;
     status.textContent='جارٍ تحميل الأسطر…';
     open(dialog);
     const valid=()=>active===session&&dialog.open&&auth.currentUser?.uid===uid;
@@ -115,6 +117,8 @@ export function initializeReconciliation({db,auth,open,items,manualEntries}) {
       byId('reconcileLine').replaceChildren(...sourceRows.map(line=>new Option(line.label+' · '+number.format(line.quantityMilli/1000)+' '+line.unit,line.index)));
       status.textContent=sourceRows.length?'':'لا توجد أسطر مشتريات قابلة للربط.';
       chooseLine();
+      byId('reconcileForm').hidden=false;
+      byId('reconcileExpenses').hidden=false;
     } catch {if(valid())status.textContent='تعذر تحميل أسطر الفاتورة.';}
   };
 }

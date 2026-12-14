@@ -236,13 +236,13 @@
     </dialog>
     <dialog id="reconcileDialog" aria-labelledby="reconcileHeading">
       <div class="dialog-head"><h2 id="reconcileHeading">مطابقة الفاتورة بالقائمة</h2><button type="button" id="closeReconcile" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-      <form id="reconcileForm">
+      <form id="reconcileForm" hidden>
         <label for="reconcileLine">السطر في الفاتورة</label><select id="reconcileLine"></select>
         <label for="reconcileTarget">الغرض في القائمة</label><select id="reconcileTarget"></select>
         <p id="reconcilePreview"></p>
         <button class="primary" type="submit" id="applyReconcile" disabled>تأكيد تحديث القائمة</button>
       </form>
-      <details class="receipt-preprocess">
+      <details id="reconcileExpenses" class="receipt-preprocess" hidden>
         <summary>ربط بمصروف سابق</summary>
         <label for="reconcileExpense">مصروف يدوي مطابق للمبلغ</label><select id="reconcileExpense"></select>
         <button type="button" id="applyExpenseLink" class="secondary">اعتماد الربط المالي</button>

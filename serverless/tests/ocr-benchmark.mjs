@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -8,7 +7,7 @@ import { chromium } from '@playwright/test';
 const dist='.test-dist';
 const runtime=(await readFile(join(dist,'app.js'),'utf8')).match(/local-ocr-[\w-]+\.js/)?.[0];
 assert.ok(runtime,'Build the emulator app before the benchmark');
-const baseline=execFileSync('git',['show','3303277:serverless/public/receipt-data.js']);
+const baseline=await readFile('tests/fixtures/ocr-baseline-v23.mjs');
 const mime={'.js':'text/javascript','.gz':'application/octet-stream','.wasm':'application/wasm'};
 const probes={'baseline-receipt.js':baseline,
   'receipt-data.js':await readFile('public/receipt-data.js'),

@@ -9,7 +9,9 @@ import { doc, setDoc, Timestamp } from 'firebase/firestore';
 
 const report = process.env.MANZIL_VISUAL_OUTPUT;
 const baseline = process.env.MANZIL_BEFORE;
-const widths = [320, 375, 390, 393, 430, 440];
+const supportedWidths = [320, 375, 390, 393, 430, 440];
+const onlyWidth = Number(process.env.MANZIL_VISUAL_WIDTH);
+const widths = supportedWidths.includes(onlyWidth) ? [onlyWidth] : supportedWidths;
 const height = 852;
 const mime = { html:'text/html', css:'text/css', js:'text/javascript', woff2:'font/woff2',
   svg:'image/svg+xml', png:'image/png', json:'application/json', webmanifest:'application/manifest+json' };
@@ -138,10 +140,13 @@ async function matrix(browser, engine, theme, app, member) {
       await expect(page.locator('#spendingTotals')).toContainText('متجر تجربة');
       await page.locator('#spendingTotals').getByRole('button',{name:'مطابقة بالقائمة'}).click();
       await expect(page.locator('#reconcilePreview')).toContainText('قائمة المشتريات');
+      await expect(page.locator('#reconcileForm')).toBeVisible();
+      await expect(page.locator('#reconcileStatus')).toBeEmpty();
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await inspect(page,'36-reconcile-preview');
       await page.locator('#closeReconcile').click();
-      await page.locator('#openSpending').click();
-      await page.locator('#closeSpending').click();
+      await expect(page.locator('#reconcileDialog')).toBeHidden();
+      await expect(page.locator('#spendingDialog')).toBeHidden();
       await page.locator('#openFamily').click();
       await expect(page.locator('#familyCreateInvite')).toBeVisible();
       await inspect(page,'34-family-invitations');
