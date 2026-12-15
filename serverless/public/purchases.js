@@ -1,3 +1,4 @@
+import { profileReference } from './profiles.js';
 import { collection, doc, getDocFromServer, runTransaction, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 export const priorities = ['urgent', 'normal', 'low'];
@@ -45,6 +46,19 @@ function sameRevision(current, expected) {
     (current.revision ?? 0)===(expected.revision ?? 0) &&
     Boolean(current.updatedAt?.isEqual(expected.updatedAt));
 }
+function activityPayload(itemId,current,next,uid,timestamp,kind) {
+  const settingsChanged=kind==='edited' && ((current.priority ?? 'normal')!==next.priority || (current.notes ?? '')!==next.notes);
+  return {
+        ...(next.lastChange?.name ? {actorName:next.lastChange.name} : {}),
+        ...(settingsChanged ? {changes:{previousPriority:current.priority ?? 'normal',
+          priority:next.priority,previousNote:current.notes ?? '',note:next.notes}} : {}),
+        itemId,itemName:next.name,cycle:cycleOf(next),revision:next.revision,
+        actorUid:uid,at:timestamp,kind,from:current?.status ?? null,to:next.status,
+        previousQuantity:current?.quantity ?? null,quantity:next.quantity,
+        previousUnit:current?.unit ?? null,unit:next.unit,priority:next.priority,
+        postponement:next.postponement,cancellation:next.cancellation,spending:next.spending,
+  };
+}
 async function commitChange(db, target, uid, expected, change, command) {
   if (!uid) return 'conflict';
   const activity=collection(target.parent.parent,'activity');
@@ -58,25 +72,25 @@ async function commitChange(db, target, uid, expected, change, command) {
           ['added','repeated'].includes(previous.kind) && previous.quantity===command.selection.quantity &&
           previous.unit===command.selection.unit ? 'already-applied' : 'conflict';
       }
-      const current=(await transaction.get(target)).data();
+      const [itemSnapshot, profileSnapshot] = await Promise.all([
+        transaction.get(target),
+        transaction.get(profileReference(db,target.parent.parent.path,uid)),
+      ]);
+      const current=itemSnapshot.data();
       if (expected && (!current || !sameRevision(current,expected))) return 'conflict';
       const outcome=change(current,newCycle);
       if (typeof outcome==='string') return outcome;
       const {kind,changes}=outcome;
       const timestamp=serverTimestamp();
+      const revision=(current?.revision ?? 0)+1;
+      const lastChange={uid,name:profileSnapshot.data()?.displayName ?? null,kind,revision};
       const next={
         priority:'normal',notes:'',postponement:null,cancellation:null,spending:null,
-        ...current,...changes,updatedAt:timestamp,revision:(current?.revision ?? 0)+1,eventId:event.id,
+        ...current,...changes,updatedAt:timestamp,revision,eventId:event.id,lastChange,
       };
       if (kind==='repeated') transaction.set(doc(target,'purchases',cycleOf(current)),current);
       transaction.set(target,next);
-      transaction.set(event,{
-        itemId:target.id,itemName:next.name,cycle:cycleOf(next),revision:next.revision,
-        actorUid:uid,at:timestamp,kind,from:current?.status ?? null,to:next.status,
-        previousQuantity:current?.quantity ?? null,quantity:next.quantity,
-        previousUnit:current?.unit ?? null,unit:next.unit,priority:next.priority,
-        postponement:next.postponement,cancellation:next.cancellation,spending:next.spending,
-      });
+      transaction.set(event,activityPayload(target.id,current,next,uid,timestamp,kind));
       return kind;
     });
   } catch (error) {

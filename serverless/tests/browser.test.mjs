@@ -99,6 +99,20 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await Promise.all([signIn(a, members[0]), signIn(b, members[1])]);
       await expect(a.locator('#connection')).toContainText('متصل');
       await expect(b.locator('#connection')).toContainText('متصل');
+      for (const [page, displayName, username] of [[a, 'نور الاختبار', 'noor_qa'], [b, 'راشد الاختبار', '']]) {
+        await page.locator('[data-tab=account]').click();
+        await page.locator('#displayName').fill(displayName);
+        if (username) await page.locator('#householdUsername').fill(username);
+        await page.locator('#saveDisplayName').click();
+        await expect(page.locator('#accountProfileName')).toHaveText(displayName);
+        await expect(page.locator('.account-card')).not.toContainText('@example.test');
+        if (username) await expect(page.locator('#accountUsername')).toHaveText('@'+username);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        if (username && process.env.MANZIL_IDENTITY_SCREENSHOTS) {
+          await page.screenshot({path:process.env.MANZIL_IDENTITY_SCREENSHOTS+'/identity-'+name.toLowerCase()+'.png',animations:'disabled'});
+        }
+      }
+      await b.locator('[data-tab=shopping]').click();
       await a.locator('[data-tab=catalog]').click();
       await expect(a.locator('#cards .product')).toHaveCount(28);
       const initialProduct = await a.locator('#cards .product-name').first().textContent();
@@ -125,6 +139,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('#quantityForm button[type=submit]').click();
       const pending = b.locator('#pending article').filter({ hasText: 'شاي اختبار' });
       await expect(pending).toContainText('٢ علبة');
+      await expect(pending).toContainText('نور الاختبار');
       await a.getByRole('button', { name: 'المفضلة: شاي اختبار' }).click();
       await a.locator('#favoritesOnly').check();
       await expect(a.locator('#cards .product')).toHaveCount(1);
@@ -157,13 +172,13 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await pending.getByRole('button', { name: 'تم الشراء' }).click();
       await a.locator('[data-tab=history]').click();
       await b.locator('[data-tab=history]').click();
-      await expect(a.locator('#completed')).toContainText('اشتراه الطرف الآخر');
-      await expect(b.locator('#completed')).toContainText('اشتريته أنت');
+      await expect(a.locator('#completed')).toContainText('راشد الاختبار');
+      await expect(b.locator('#completed')).toContainText('راشد الاختبار');
       await b.locator('#completed').getByRole('button', { name: 'تراجع' }).click();
       await b.locator('[data-tab=shopping]').click();
       await expect(pending).toContainText('٢ علبة');
       await pending.getByRole('button', { name: 'تم الشراء' }).click();
-      await expect(a.locator('#completed')).toContainText('اشتراه الطرف الآخر');
+      await expect(a.locator('#completed')).toContainText('راشد الاختبار');
       await a.locator('[data-tab=catalog]').click();
       await a.locator('#cards').getByRole('button', { name: 'شاي اختبار', exact: true }).click();
       await a.locator('#presets').getByRole('button', { name: '٥', exact: true }).click();
@@ -174,10 +189,11 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('#loadArchive').click();
       await expect(a.locator('#archive article')).toHaveCount(1);
       await expect(a.locator('#archive')).toContainText('٢ علبة');
-      await expect(a.locator('#archive')).toContainText('اشتراه الطرف الآخر');
+      await expect(a.locator('#archive')).toContainText('راشد الاختبار');
       await a.locator('#showActivity').click();
       await expect(a.locator('#activity')).toContainText('إلغاء · شاي اختبار');
-      await expect(a.locator('#activity')).toContainText('أحد أفراد البيت');
+      await expect(a.locator('#activity')).toContainText('راشد الاختبار');
+      await expect(a.locator('#activity')).toContainText('نور الاختبار');
 
       await contextB.setOffline(true);
       await expect(b.locator('#connection')).toContainText('انقطع الاتصال');

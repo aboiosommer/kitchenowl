@@ -1,7 +1,8 @@
+import { initializeHouseholdProfiles } from './profiles.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
-import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, query, orderBy, limit, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
+import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
 import { createCatalogIndex, exactCatalogMatch, searchCatalog } from './catalog-search.js';
 import { firebaseConfig } from './firebase-config.js';
 import { actOnShoppingItem, cancellationReasons, dueDate, isDue, kuwaitDate, kuwaitDay, parseFils, saveShoppingItem, transitionShoppingItem } from './purchases.js';
@@ -76,6 +77,10 @@ function notice(text = '', error = false) {
   $('notice').toggleAttribute('data-error', error);
 }
 
+const householdProfiles=initializeHouseholdProfiles({
+  db,auth,canWrite:()=>allowed && online && Boolean(current),
+  onChange:()=>{ if (allowed) render(); },announce:notice,
+});
 const addMessages={
   saving:'جارٍ الحفظ',waiting:'بانتظار المزامنة',failed:'تعذر التأكد من الحفظ',
   synced:'تم الحفظ',present:'موجود بالفعل في القائمة',
@@ -269,6 +274,7 @@ $('gateLogout').onclick = () => signOut(auth).catch(() => notice('تعذر تس�
 
 function setConnection(connected) {
   online = connected;
+  householdProfiles.sync();
   const badge = $('connection');
   badge.hidden = !allowed;
   badge.toggleAttribute('data-offline', !connected);
@@ -638,6 +644,7 @@ const lifecycleLabels = {added:'إضافة', edited:'تعديل', postponed:'ت�
 const unitsForEdit = ['حبة','كغ','غرام','لتر','عبوة','علبة','كرتون','ربطة'];
 let itemAction = null;
 let activityRequest = 0;
+let activityPage=null;
 let renderedKuwaitDay = '';
 const currency = new Intl.NumberFormat('ar-KW',{style:'currency',currency:'KWD'});
 const eventTime = new Intl.DateTimeFormat('ar-KW',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuwait'});
@@ -751,43 +758,104 @@ $('itemActionForm').onsubmit=event=>{
 };
 $('showActivity').onclick=() => showActivity();
 $('resetActivityScope').onclick=() => showActivity();
-async function showActivity(item) {
+$('loadMoreActivity').onclick=() => {
+  if (activityPage?.cursor) loadActivityPage(activityPage);
+};
+
+function namedLine(label, name, className=null) {
+  const line=element('small',className);
+  const identity=element('bdi',null,name);
+  identity.dir='auto';
+  line.append(document.createTextNode(label+' '),identity);
+  return line;
+}
+
+function eventCard(event) {
+  const card=element('article','item-row');
+  const details=element('div','item-details');
+  const actor=event.actorName || (event.actorUid===current.uid?'أنت':event.actorUid?'أحد أفراد البيت':'الفاعل غير مسجل');
+  const headline=element('strong',null,(lifecycleLabels[event.kind] ?? 'تحديث')+' · '+event.itemName);
+  headline.dir='auto';
+  const stamp=namedLine('بواسطة',actor);
+  if (event.at) stamp.append(document.createTextNode(' · '+eventTime.format(event.at.toDate())));
+  details.append(headline,stamp);
+  if (event.kind === 'edited' && event.previousQuantity != null &&
+      (event.previousQuantity!==event.quantity || event.previousUnit!==event.unit)) {
+    details.append(element('small',null,'الكمية والوحدة: '+number.format(event.previousQuantity)+' '+event.previousUnit+
+      ' ← '+number.format(event.quantity)+' '+event.unit));
+  }
+  if (event.changes?.previousPriority!==event.changes?.priority) {
+    details.append(element('small',null,'الأولوية: '+priorityLabels[event.changes.previousPriority]+
+      ' ← '+priorityLabels[event.changes.priority]));
+  }
+  if (event.changes?.previousNote!==event.changes?.note) {
+    details.append(namedLine('الملاحظة السابقة:',event.changes.previousNote || 'بلا ملاحظة'),
+      namedLine('الملاحظة الجديدة:',event.changes.note || 'بلا ملاحظة'));
+  }
+  const reason=event.cancellation ? [cancellationReasons[event.cancellation.reason],event.cancellation.explanation].filter(Boolean).join(' · ') : event.postponement?.reason;
+  if (reason) {
+    const description=element('small',null,reason);
+    description.dir='auto';
+    details.append(description);
+  }
+  card.append(details);
+  return card;
+}
+
+function showActivity(item) {
   selectHistory('activity');
   if (!allowed || !current) return;
-  const active=session, request=++activityRequest, root=$('activity');
-  $('activityScope').hidden=!item;
-  $('resetActivityScope').hidden=!item;
-  $('activityScope').textContent=item ? 'نشاط '+item.name+' ضمن آخر ٤٠ تغييراً في البيت' : '';
+  const root=$('activity');
+  const itemId=item?.id ?? item?.key;
+  activityPage={session, request:++activityRequest, itemId, cursor:null, first:true, loading:false};
+  $('activityScope').hidden=!itemId;
+  $('resetActivityScope').hidden=!itemId;
+  $('activityScope').textContent=itemId ? 'نشاط '+item.name : '';
+  $('loadMoreActivity').hidden=true;
   if (!online) {
-    if (!root.querySelector('article')) root.replaceChildren(state('offline','النشاط غير متاح دون اتصال','حاول مجدداً عند عودة الإنترنت.'));
+    root.replaceChildren(state('offline','النشاط غير متاح دون اتصال','حاول مجدداً عند عودة الإنترنت.'));
     return;
   }
   root.replaceChildren(state('clock','جارٍ تحميل النشاط…',''));
+  loadActivityPage(activityPage);
+}
+
+async function loadActivityPage(page) {
+  if (page.loading || !online || page!==activityPage) return;
+  const control=$('loadMoreActivity');
+  const root=$('activity');
+  const currentPage=()=>page===activityPage && page.session===session && page.request===activityRequest && allowed;
+  page.loading=true;
+  control.disabled=true;
   try {
-    const snapshot=await getDocsFromServer(query(collection(db,'households/home/activity'),orderBy('at','desc'),limit(40)));
-    if (active!==session || request!==activityRequest || !allowed) return;
-    const events=snapshot.docs.map(doc=>doc.data()).filter(event=>!item || event.itemId===item.id);
-    root.replaceChildren(...(events.length ? events.map(event=>{
-      const card=element('article','item-row');
-      const details=element('div','item-details');
-      details.append(element('strong',null,lifecycleLabels[event.kind]+' · '+event.itemName),
-        element('small',null,(event.actorUid===current.uid?'أنت':'أحد أفراد البيت')+' · '+eventTime.format(event.at.toDate())));
-      if (event.kind==='edited') details.append(element('small',null,number.format(event.previousQuantity)+' '+event.previousUnit+' ← '+number.format(event.quantity)+' '+event.unit+' · '+priorityLabels[event.priority]));
-      const reason=event.cancellation ? [cancellationReasons[event.cancellation.reason],event.cancellation.explanation].filter(Boolean).join(' · ') : event.postponement?.reason;
-      if (reason) details.append(element('small',null,reason));
-      card.append(details);
-      return card;
-    }) : [state('clock','لا يوجد نشاط حديث','تظهر هنا آخر التغييرات على قائمة البيت.')]));
+    const scope=page.itemId ? [where('itemId','==',page.itemId)] : [];
+    const after=page.cursor ? [startAfter(page.cursor)] : [];
+    const snapshot=await getDocsFromServer(query(collection(db,'households/home/activity'),
+      ...scope,orderBy('at','desc'),...after,limit(20)));
+    if (!currentPage()) return;
+    const cards=snapshot.docs.map(document=>eventCard(document.data()));
+    if (page.first) {
+      root.replaceChildren(...(cards.length ? cards :
+        [state('clock','لا يوجد نشاط حديث','تظهر هنا تغييرات قائمة البيت.')]));
+      page.first=false;
+    } else root.append(...cards);
+    page.cursor=snapshot.size===20 ? snapshot.docs.at(-1) : null;
+    control.hidden=!page.cursor;
   } catch {
-    if (active===session && request===activityRequest && allowed) root.replaceChildren(state('offline','تعذر تحميل النشاط','تحقق من الاتصال ثم حاول مجدداً.'));
+    if (currentPage()) {
+      if (page.first) root.replaceChildren(state('offline','تعذر تحميل النشاط','تحقق من الاتصال ثم حاول مجدداً.'));
+      else notice('تعذر تحميل النشاط الأقدم. أعد المحاولة.',true);
+    }
+  } finally {
+    page.loading=false;
+    if (currentPage()) control.disabled=false;
   }
-};
+}
 document.addEventListener('visibilitychange',()=>{
   if (document.visibilityState==='visible' && allowed && renderedKuwaitDay!==kuwaitDate()) render();
 });
 
 function rowElement(item, view) {
-  const purchased = item.completedBy === current.uid ? 'اشتريته أنت' : 'اشتراه الطرف الآخر';
   const row = element('article', 'item-row');
   const mark = element('span', 'round-icon');
   mark.append(icon(({pending:'bag',postponed:'clock',cancelled:'close',archive:'clock',completed:'check'})[view]));
@@ -795,12 +863,25 @@ function rowElement(item, view) {
   const title = element('strong', null, item.name);
   title.dir = 'auto';
   const labels = [number.format(item.quantity) + ' ' + item.unit];
-  if (item.completedBy) labels.push(purchased);
-  else labels.push(categoryLabel(item.category));
+  const actor=item.lastChange?.revision===item.revision ? item.lastChange : null;
+  const actorName=uid=>actor?.uid===uid && actor.name ? actor.name : householdProfiles.nameFor(uid);
+  if (!item.completedBy) labels.push(categoryLabel(item.category));
   if (view === 'archive' && item.updatedAt) labels.push(date.format(item.updatedAt.toDate()));
   if (item.priority && item.priority!=='normal') labels.push(priorityLabels[item.priority]);
   if (item.spending) labels.push(currency.format(item.spending.totalFils/1000));
   details.append(title, element('small', null, labels.join(' · ')));
+  if (item.completedBy) {
+    const purchaser=actorName(item.completedBy);
+    details.append(purchaser ? namedLine('تم الشراء بواسطة',purchaser,'item-attribution') :
+      element('small','item-attribution',item.completedBy===current.uid?'اشتريته أنت':'اشتراه الطرف الآخر'));
+  } else {
+    const changedBy=item.postponement?.actorUid ?? item.cancellation?.actorUid ?? actor?.uid ?? item.addedBy;
+    if (changedBy) {
+      const actorLabel=item.postponement ? 'تم التأجيل بواسطة' : item.cancellation ? 'تم الإلغاء بواسطة' :
+        ({edited:'آخر تعديل بواسطة',restored:'تمت الاستعادة بواسطة',undone:'أُلغي الشراء بواسطة',repeated:'أُعيدت الإضافة بواسطة'}[actor?.kind] ?? 'أُضيف بواسطة');
+      details.append(namedLine(actorLabel,actorName(changedBy) || (changedBy===current.uid?'أنت':'أحد أفراد البيت'),'item-attribution'));
+    }
+  }
   if (item.postponement) {
     const due=item.postponement.dueAt?.toDate();
     const label=due ? (isDue(item)?'حان الموعد · ':'مؤجل حتى ')+date.format(due) : 'مؤجل بلا موعد';
@@ -929,7 +1010,9 @@ function clearHousehold() {
   renderAddStatus();
   $('home').hidden = true;
   document.body.classList.remove('signed-in');
-  $('accountEmail').textContent = '';
+  householdProfiles.clear();
+  activityPage=null;
+  $('loadMoreActivity').hidden=true;
   $('activityScope').textContent='';
   $('priorityFilter').value='';
   for (const id of ['pending', 'postponed', 'cancelled', 'completed', 'archive', 'activity', 'cards']) $(id).replaceChildren();
@@ -979,7 +1062,6 @@ function subscribe(user) {
       $('sessionGate').hidden = true;
       $('home').hidden = false;
       document.body.classList.add('signed-in');
-      $('accountEmail').textContent = user.email ?? '';
     }
     if(contentChanged){
       rows = snapshot.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() }));
@@ -988,7 +1070,10 @@ function subscribe(user) {
       setConnection(connected);
       addQueue.connectionChanged();
     }
-    if(!snapshot.metadata.fromCache)addQueue.confirm(rows);
+    if(!snapshot.metadata.fromCache) {
+      addQueue.confirm(rows);
+      householdProfiles.start(user.uid);
+    }
     if(contentChanged||first||connectionChanged)render();
   }, error => {
     if (active !== session) return;

@@ -29,6 +29,14 @@ To approve the two household members:
 2. Copy both UIDs from Authentication. In Firestore, save the document `households/home` with one array field named `memberUids` holding exactly two distinct UID strings. Keep the document absent until both identifiers are confirmed. Client sign-in alone grants no access. Client writes to membership are denied.
 3. Verify both sign-ins on separate devices. Keep household identifiers and credentials out of shared logs and GitHub. To revoke access, update the allowlist in Firestore and disable the removed account in Authentication.
 
+## Household profiles and activity
+
+Display names and optional usernames are stored in the private household profile directory. A username is a label and may be shared by more than one household member. It does not identify an account for sign-in. The verified Firebase UID governs all access, ownership and attribution.
+
+New activity entries snapshot a validated display name at the time of the operation. Existing events continue to show an unlabeled household member when no display name was recorded. Renames do not rewrite old events or purchase snapshots.
+
+Deploy the additive activity index and wait for its READY status before releasing the Hosting build. The current household allowlist is the only membership authority. No profile documents or historical records need to be backfilled. To roll back the interface after profiles or actor snapshots are written, restore the previous Hosting release and retain the Rules that support both document formats.
+
 ## iPhone installation
 
 Open [MANZIL](https://manzil-bdcbf.web.app) in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Open the منزل icon and sign in after household approval.

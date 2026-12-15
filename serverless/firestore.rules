@@ -24,6 +24,27 @@ service cloud.firestore {
     function fields(d, names) { return d is map && d.keys().hasOnly(names) && d.keys().hasAll(names); }
     function text(s, maximum) { return s is string && s.size() <= maximum; }
     function id(s) { return s is string && s.matches('^[A-Za-z0-9]{20}$'); }
+    function profilePath(household, uid) {
+      return /databases/$(database)/documents/households/$(household)/profiles/$(uid);
+    }
+    function validProfile(profile) {
+      return profile.keys().hasAll(['displayName','createdAt','updatedAt']) &&
+        profile.keys().hasOnly(['displayName','username','createdAt','updatedAt']) &&
+        (profile.get('username',null) == null ||
+          (text(profile.username,24) && profile.username.matches('^[a-z0-9_]{3,24}$'))) &&
+        text(profile.displayName,60) &&
+        profile.displayName.matches("^[\\p{L}][\\p{L}\\p{M}\\p{N} .’'_-]*$") &&
+        !profile.displayName.matches('.* $') &&
+        profile.createdAt is timestamp && profile.updatedAt == request.time;
+    }
+    match /households/home/profiles/{uid} {
+      allow get: if member();
+      allow list: if member() && request.query.limit <= 50;
+      allow create: if member() && request.auth.uid == uid &&
+        validProfile(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if member() && request.auth.uid == uid &&
+        validProfile(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+    }
     function validSpending(d) {
       return d == null || (fields(d,['totalFils','retailer','date']) &&
         d.totalFils is int && d.totalFils >= 0 && d.totalFils <= 999999999 &&
@@ -42,7 +63,7 @@ service cloud.firestore {
     function validItem(d) {
       let names = ['name','category','quantity','unit','status','addedBy','updatedAt','completedBy',
         'priority','notes','postponement','cancellation','spending','revision','eventId'];
-      return d.keys().hasAll(names) && d.keys().hasOnly(names.concat(['cycle'])) &&
+      return d.keys().hasAll(names) && d.keys().hasOnly(names.concat(['cycle','lastChange'])) &&
         (!('cycle' in d) || id(d.cycle)) && text(d.name,128) && d.name.size() > 0 &&
         text(d.category,128) && d.quantity is number && d.quantity > 0 && d.quantity <= 10000 &&
         text(d.unit,32) && text(d.addedBy,128) && d.updatedAt == request.time &&
@@ -63,8 +84,23 @@ service cloud.firestore {
         old.status == 'completed' ? 'undone' :
         old.status != next.status ? 'restored' : 'edited';
     }
+    function validEventAttribution(event, old, next) {
+      let actorName = event.get('actorName',null);
+      let lastChange = next.get('lastChange',null);
+      let previous = old == null ? null : old.get('lastChange',null);
+      return (actorName == null ||
+        get(profilePath('home',request.auth.uid)).data.displayName == actorName) &&
+        (lastChange == {'uid':request.auth.uid,'name':actorName,'kind':event.kind,'revision':next.revision} ||
+          (actorName == null && previous == lastChange));
+    }
+    function validEventChanges(event, old, next) {
+      let change = event.get('changes',null);
+      return change == null || (old != null && event.kind == 'edited' &&
+        change == {'previousPriority':old.get('priority','normal'),'priority':next.priority,
+          'previousNote':old.get('notes',''),'note':next.notes});
+    }
     function eventMatches(e, itemId, old, next) {
-      return e == {
+      let expected = {
         'itemId':itemId,'itemName':next.name,'cycle':cycle(next),
         'revision':next.revision,'actorUid':request.auth.uid,'at':request.time,
         'kind':kind(old,next),'from':old == null ? null : old.status,'to':next.status,
@@ -73,6 +109,7 @@ service cloud.firestore {
         'priority':next.priority,'postponement':next.postponement,
         'cancellation':next.cancellation,'spending':next.spending
       };
+      return e.diff(expected).affectedKeys().hasOnly(['actorName','changes']);
     }
     function hasEvent(itemId, old, next) {
       let target = eventPath(next.eventId);
@@ -133,7 +170,8 @@ service cloud.firestore {
         let next = getAfter(target).data;
         return id(eventId) && next.eventId == eventId &&
           next.revision == (old == null ? 1 : old.get('revision',0)+1) &&
-          eventMatches(e,e.itemId,old,next);
+          eventMatches(e,e.itemId,old,next) &&
+          validEventAttribution(e,old,next) && validEventChanges(e,old,next);
       }
       allow create: if member() && text(request.resource.data.itemId,128) &&
         request.resource.data.itemId.matches('^[^/]+$') && validEvent(request.resource.data);
