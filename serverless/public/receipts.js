@@ -1,6 +1,6 @@
-import { collection, doc, getDocFromServer, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDocFromServer, serverTimestamp, setDoc } from 'firebase/firestore';
 import { decimalText, receiptLimit, scaledDecimal, summarizeReceipts, validateReceipt } from './receipt-data.js';
-import { commitReceipt, indexReceiptPrices, readMonth, spendingByCategory } from './receipt-store.js';
+import { commitReceipt, indexReceiptPrices, readMonth, spendingByCategory, voidReceipt } from './receipt-store.js';
 import { imageTransform, mergeReceiptPages, recognizeReceiptResult } from './receipt-image.js';
 import { kuwaitDate } from './purchases.js';
 
@@ -8,6 +8,7 @@ const get=id=>document.getElementById(id);
 const currency=new Intl.NumberFormat('ar-KW',{style:'currency',currency:'KWD'});
 const unitOptions=['حبة','كغ','لتر','عبوة','علبة','كرتون','ربطة','غرام'];
 const rtlDate=new Intl.NumberFormat('ar-KW',{useGrouping:false});
+const receiptAuditTime=new Intl.DateTimeFormat('ar-KW',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuwait'});
 
 function createLine(approved={}) {
   const wrapper=document.createElement('fieldset');
@@ -244,18 +245,27 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
     const valid=()=>generation===spendingAttempt && auth.currentUser?.uid===uid && spending.open;
     try {
       const prior=previousMonth(month);
-      const [list,older,budget,roster,manual]=await Promise.all([
-        readMonth(receipts,month,valid),readMonth(receipts,prior,valid),
+      const [currentReceipts,older,budget,roster,manual]=await Promise.all([
+        readMonth(receipts,month,valid,{includeVoided:true}),readMonth(receipts,prior,valid),
         getDocFromServer(doc(db,'households/home/budgets',month)),
         getDocFromServer(doc(db,'households/home/access/roster')),
         manualSpending(month).catch(()=>null),
       ]);
       if(!valid())return;
+      const list=currentReceipts.filter(receipt=>receipt.status==='approved');
       const summary=summarizeReceipts(list,month);
       const last=summarizeReceipts(older,prior);
       const cap=budget.data()?.fils;
       root.replaceChildren();
       const add=text=>{const para=document.createElement('p');para.textContent=text;root.append(para);};
+      const audit=(label,name,at)=>{
+        if(!at) return;
+        const line=document.createElement('p');
+        const actor=document.createElement('bdi');
+        actor.dir='auto';actor.textContent=name ?? 'الاسم غير محفوظ';
+        line.append(label+' ',actor,' · '+receiptAuditTime.format(at.toDate()));
+        root.append(line);
+      };
       add('الفواتير المعتمدة لهذا الشهر: '+currency.format(summary.paidFils/1000));
       add('الشهر السابق: '+currency.format(last.paidFils/1000));
       add('عدد الفواتير: '+rtlDate.format(summary.count));
@@ -290,6 +300,7 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
       const role=roster.data()?.members[uid]?.role;
       for(const receipt of list.toReversed()){
         add(receipt.day+' · '+receipt.retailer+' · '+currency.format(receipt.totalFils/1000));
+        audit('اعتمد الفاتورة:',receipt.approval?.name,receipt.approvedAt);
         if(receipt.schema===2 && receipt.importedBy===uid){
           const link=document.createElement('button');
           link.className='text-button';link.type='button';link.textContent='مطابقة بالقائمة';
@@ -305,18 +316,36 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
           root.append(indexPrice);
         }
         if(receipt.importedBy===uid || role==='owner' || role==='admin'){
-          const remove=document.createElement('button');
-          remove.className='text-button';remove.type='button';remove.textContent='إلغاء احتساب الفاتورة';
-          remove.onclick=async()=>{
-            if(!window.confirm('إلغاء احتساب هذه الفاتورة في التقارير؟ سيبقى سجلها محفوظاً.'))return;
-            remove.disabled=true;
-            try {
-              await updateDoc(doc(receipts,receipt.id),{status:'void',voidedBy:uid,voidedAt:serverTimestamp()});
-              if(valid())await refreshSpending();
-            } catch {if(valid()){remove.textContent='تعذر إلغاء الاحتساب';remove.disabled=false;}}
-          };
-          root.append(remove);
+          const actions=document.createElement('div');
+          for(const [reason,label,message] of [
+            ['void','إلغاء احتساب الفاتورة','إلغاء احتساب هذه الفاتورة في التقارير؟ سيبقى سجلها محفوظاً.'],
+            ['correction','إلغاء للتصحيح','ألغِ احتساب هذه الفاتورة أولاً ثم أدخل النسخة المصححة من إضافة فاتورة. إذا ظهرت كمكرّرة، أدخل مرجعاً مختلفاً للنسخة المصححة. يبقى الأصل محفوظاً، وتُراجع المطابقات السابقة مع قائمة المشتريات يدوياً.'],
+          ]){
+            const action=document.createElement('button');
+            action.className='text-button';action.type='button';action.textContent=label;
+            action.onclick=async()=>{
+              if(!valid() || !window.confirm(message))return;
+              for(const button of actions.children) button.disabled=true;
+              try {
+                await voidReceipt(db,receipts,receipt.id,uid,reason,valid);
+                if(valid())await refreshSpending();
+              } catch {
+                if(valid()){
+                  action.textContent='تعذر إلغاء الاحتساب. أعد المحاولة.';
+                  for(const button of actions.children) button.disabled=false;
+                }
+              }
+            };
+            actions.append(action);
+          }
+          root.append(actions);
         }
+      }
+      for(const receipt of currentReceipts.filter(receipt=>receipt.status==='void').toReversed()){
+        const label=receipt.voidReason==='correction'?'ملغاة للتصحيح':'ملغاة';
+        add(receipt.day+' · '+receipt.retailer+' · '+label+' · المبلغ الأصلي '+currency.format(receipt.totalFils/1000));
+        audit('اعتمد الفاتورة:',receipt.approval?.name,receipt.approvedAt);
+        audit('ألغى احتسابها:',receipt.voidedName,receipt.voidedAt);
       }
       if(role==='owner'||role==='admin'){
         spendingModel={month,uid};

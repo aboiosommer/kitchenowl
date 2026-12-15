@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { collection, doc, getDoc, getDocs, query, limit, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
 
-import { commitReceipt, indexReceiptPrices, linkManualExpense, outstandingManualExpenses, readMonth } from '../public/receipt-store.js';
+import { commitReceipt, indexReceiptPrices, linkManualExpense, outstandingManualExpenses, readMonth, voidReceipt } from '../public/receipt-store.js';
 import { receiptFingerprint } from '../public/receipt-data.js';
 
 import { actOnShoppingItem, reconcilePurchase, saveShoppingItem } from '../public/purchases.js';
@@ -92,6 +92,7 @@ test('approved receipt amounts, idempotency, void and household boundaries',asyn
 test('receipt staging validates 1, 10, 25, 50 and 100 lines and resumes interrupted imports', {timeout:150000}, async()=>{
   const owner=db('owner'), other=db('offsite');
   const receipts=collection(owner,prefix+'/receipts');
+  await setDoc(doc(owner,prefix+'/profiles/owner'),{displayName:'اسم تجريبي',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
   const make=(count)=>({retailer:'QA Retailer',day:'2026-12-01',currency:'KWD',
     lines:Array.from({length:count},(_,index)=>({label:'Fixture '+index,quantityMilli:1000,unit:'حبة',
       unitFils:100,discountFils:0,totalFils:100,genericId:null})),
@@ -105,6 +106,7 @@ test('receipt staging validates 1, 10, 25, 50 and 100 lines and resumes interrup
     assert.equal(saved.status,'approved');
     assert.equal(saved.lineCount,count);
     assert.equal(saved.totalFils,count*100);
+    assert.deepEqual(saved.approval,{uid:'owner',name:'اسم تجريبي'});
     assert.equal((await getDocs(query(collection(ref,'lines'),limit(112)))).size,count);
     assert.equal((await commitReceipt(owner,receipts,receipt,{importer:'owner'})).status,'duplicate');
     await assertFails(getDoc(doc(other,ref.path)));
@@ -123,6 +125,46 @@ test('receipt staging validates 1, 10, 25, 50 and 100 lines and resumes interrup
   assert.equal((await commitReceipt(owner,receipts,interrupted,{importer:'owner',reference:'interrupted'})).status,'approved');
   await assertFails(updateDoc(doc(ref,'lines','0'),{totalFils:999}));
   assert.equal((await readMonth(receipts,'2026-12')).filter(row=>row.schema===2).length,6);
+});
+
+test('receipt approval and correction retain separate verified actors and protect the original accounting',async()=>{
+  const owner=db('owner'), manager=db('third'), outsider=db('offsite');
+  const receipts=collection(owner,prefix+'/receipts');
+  const line={label:'QA correction item',quantityMilli:1000,unit:'حبة',unitFils:200,discountFils:0,totalFils:200,genericId:null};
+  const record={retailer:'QA correction',day:'2026-10-01',currency:'KWD',lines:[line],subtotalFils:200,totalFils:200,discountFils:0,feeFils:0};
+  const id=await receiptFingerprint(record,'correction');
+  const ref=doc(receipts,id);
+  const complete={status:'approved',approvedAt:serverTimestamp()};
+  let paused=false;
+  await assert.rejects(commitReceipt(owner,receipts,record,{importer:'owner',purchaser:'third',reference:'correction',
+    current:()=>!paused,progress:stage=>{if(stage==='verify') paused=true;}}));
+  const summary={count:1,subtotalFils:200};
+  await setDoc(doc(ref,'blocks','0'),summary);
+  await setDoc(doc(ref,'parts','0'),summary);
+  await assertFails(updateDoc(ref,{...complete,approval:{uid:'third',name:null}}));
+  await assertFails(updateDoc(ref,{...complete,approval:{uid:'owner',name:'اسم آخر'}}));
+  await assertFails(updateDoc(doc(manager,ref.path),{...complete,approval:{uid:'third',name:null}}));
+  assert.equal((await commitReceipt(owner,receipts,record,{importer:'owner',purchaser:'third',reference:'correction'})).status,'approved');
+  const approved=(await getDoc(ref)).data();
+  assert.deepEqual(approved.approval,{uid:'owner',name:'اسم تجريبي'});
+  assert.equal(approved.purchaserUid,'third');
+  await assertFails(updateDoc(ref,{approval:{uid:'owner',name:'اسم حديث'}}));
+  await updateDoc(doc(owner,prefix+'/profiles/owner'),{displayName:'اسم حديث',updatedAt:serverTimestamp()});
+  await setDoc(doc(manager,prefix+'/profiles/third'),{displayName:'مراجع تجريبي',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await assertFails(updateDoc(doc(manager,ref.path),{status:'void',voidedAt:serverTimestamp(),voidedBy:'third',voidedName:'اسم حديث',voidReason:'correction'}));
+  await assert.rejects(voidReceipt(outsider,collection(outsider,prefix+'/receipts'),id,'offsite','correction'));
+  await voidReceipt(manager,collection(manager,prefix+'/receipts'),id,'third','correction');
+  const corrected=(await getDoc(ref)).data();
+  assert.deepEqual(corrected.approval,approved.approval);
+  assert.equal(corrected.purchaserUid,'third');
+  assert.equal(corrected.totalFils,200);
+  assert.equal(corrected.voidReason,'correction');
+  assert.equal(corrected.voidedBy,'third');
+  assert.equal(corrected.voidedName,'مراجع تجريبي');
+  await assertFails(updateDoc(ref,{status:'approved'}));
+  assert.deepEqual(await readMonth(receipts,'2026-10'),[]);
+  assert.equal((await readMonth(receipts,'2026-10',()=>true,{includeVoided:true}))[0].id,id);
+  assert.equal((await commitReceipt(owner,receipts,record,{importer:'owner',purchaser:'third',reference:'correction'})).status,'duplicate');
 });
 
 test('monthly reports page past the first 100 approved receipts and omit drafts and voids', async()=>{

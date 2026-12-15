@@ -354,16 +354,34 @@ service cloud.firestore {
           ? get(rosterPath(household)).data.members.get(uid,{}).get('role','') in ['owner','admin','member']
           : household == 'home' && uid in get(/databases/$(database)/documents/households/home).data.memberUids);
     }
+    // Receipt approval and void snapshots describe the authenticated actor.
+    // The separate purchaserUid records who made the purchase.
+    function validReceiptActorName(household, name) {
+      return name == null || (text(name,60) &&
+        get(profilePath(household,request.auth.uid)).data.displayName == name);
+    }
+    function validApprovalActor(household, after) {
+      return !('approval' in after) || (fields(after.approval,['uid','name']) &&
+        after.approval.uid == request.auth.uid && validReceiptActorName(household,after.approval.name));
+    }
     function validApproval(household, receiptId, before, after) {
       let n = before.get('lineCount',0);
       return before.schema == 2 && before.status == 'draft' && before.importedBy == request.auth.uid &&
         after.status == 'approved' && after.approvedAt == request.time &&
-        after.diff(before).affectedKeys().hasOnly(['status','approvedAt']) &&
+        after.diff(before).affectedKeys().hasOnly(['status','approvedAt','approval']) &&
+        validApprovalActor(household,after) &&
         before.subtotalFils ==
           summaryFils(household,receiptId,'parts',0,16,n) + summaryFils(household,receiptId,'parts',1,16,n) +
           summaryFils(household,receiptId,'parts',2,16,n) + summaryFils(household,receiptId,'parts',3,16,n) +
           summaryFils(household,receiptId,'parts',4,16,n) + summaryFils(household,receiptId,'parts',5,16,n) +
           summaryFils(household,receiptId,'parts',6,16,n);
+    }
+    function validReceiptVoid(household, before, after) {
+      return before.status == 'approved' && after.status == 'void' &&
+        after.voidedAt == request.time && after.voidedBy == request.auth.uid &&
+        after.diff(before).affectedKeys().hasOnly(['status','voidedAt','voidedBy','voidedName','voidReason']) &&
+        ((!('voidReason' in after) && !('voidedName' in after)) ||
+          (after.voidReason in ['void','correction'] && validReceiptActorName(household,after.voidedName)));
     }
     function commercialLine(household,line) {
       let code = line.get('commercialId',null);
@@ -440,9 +458,7 @@ service cloud.firestore {
           : validReceipt(request.resource.data));
       allow update: if memberOf(household) && (validApproval(household,receiptId,resource.data,request.resource.data) ||
         ((resource.data.importedBy == request.auth.uid || manager(household)) &&
-        resource.data.status == 'approved' && request.resource.data.status == 'void' &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','voidedAt','voidedBy']) &&
-        request.resource.data.voidedAt == request.time && request.resource.data.voidedBy == request.auth.uid));
+          validReceiptVoid(household,resource.data,request.resource.data)));
     }
     function receiptMarker(receiptId, lineIndex) {
       return /databases/$(database)/documents/households/home/receipts/$(receiptId)/applied/$(string(lineIndex));

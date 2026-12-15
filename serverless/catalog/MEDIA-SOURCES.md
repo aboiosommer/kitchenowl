@@ -66,3 +66,25 @@ Review date 2026-12-15. The reviewed sources yielded **zero approved Kuwait-mark
 2. Record Kuwait distribution evidence, such as a dated local shelf observation or manufacturer listing for the same package. An official local listing without the exact barcode can corroborate market presence when independent package evidence connects the listing to the barcode.
 3. Save the original asset source, named image rights holder, creator credit, granted use, date and any mandatory notices. Rights must cover the entire visual including relevant packaging artwork, public Hosting and redistribution in the repository if the asset is checked in. Document thumbnail edits and preserve the photo license, including ShareAlike obligations when applicable. For commissioned or self-captured shots, establish the photographer's grant and review depicted packaging rights separately. [Open Food Facts rights guidance](https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side/) · [Creative Commons 3.0 deed](https://creativecommons.org/licenses/by-sa/3.0/)
 4. Publish only the approved product-specific thumbnail. Retain the original evidence separately from access-controlled household data. Use a content-hashed same-origin WebP thumbnail with fixed layout dimensions, native lazy loading and async decoding. Track approval and rejection counts separately from generic illustration coverage. At 20 KB per approved file, 100–300 thumbnails would use about 2–6 MB of static storage.
+
+### Local intake validation
+
+Run `node catalog/commercial-media.mjs` for the current empty pilot manifest. For a reviewed local batch, run `node catalog/commercial-media.mjs path/to/intake.json`. The command writes the validated manifest to standard output only. A rejected record fails the entire batch. The validator uses the generated generic catalog as the reference for linked IDs and keeps category artwork separate.
+
+The intake JSON is an array. Each record contains the following keys.
+
+| Key | Required contents |
+| --- | --- |
+| `genericId` | Existing MANZIL catalog key. |
+| `product` | Canonical 14-digit `gtin`, `market: "KW"`, `brand`, `nameAr`, `nameEn`, `variant` (empty when there is none), `netQuantity`, `netUnit` (`g`, `kg`, `ml`, `l` or `each`), `packCount`, and `packageType`. |
+| `productEvidence` | The same package identity fields as `product`, without the names, plus `kind: "brand-owner"` or `"physical-package"` and a `source` reference. |
+| `photo` | `original` provenance reference, `creator` attribution, `package` containing the same package identity fields as `product` without the names, and its independent `rights` grant. |
+| `packagingRights` | Independent rights grant for the packaging shown in that photo. |
+| `reviewDate` | Review date in ISO `YYYY-MM-DD` form. |
+| `thumbnail` | `file`, `width`, `height`, `bytes` and lowercase `sha256`. |
+
+Each grant records `holder`, `license` and an `evidence` reference, with `publicHosting`, `repositoryRedistribution` and `thumbnailAdaptation` all `true`. Accepted licenses are CC0 1.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0 and `written-permission`. Use the SPDX spelling for CC licenses. A reference is an HTTPS source or an opaque `evidence:...` identifier for a separately maintained review record. Private evidence references are omitted from the generated manifest. The validator checks the completeness and consistency of a reviewed intake record. The reviewer must substantiate the original photograph, license scope and package claims before recording them.
+
+Place each approved thumbnail beside the intake JSON. Name it `gtin-<GTIN-14>-<first-16-SHA-256-characters>.webp`. Use static WebP, 64–640 pixels on each side, with a maximum encoded size of 25 KiB. Strip embedded metadata and color profiles before calculating SHA-256. The validator checks the container and frame, and decodes the whole image offline with installed Playwright Chromium. Set `MANZIL_CHROME` to the path to a local Chrome executable when using that installation. [WebP container specification](https://developers.google.com/speed/webp/docs/riff_container)
+
+The intake creates neither new catalog IDs nor published files. The generated paths use the `commercial-media/` prefix for a future reviewed publish step.

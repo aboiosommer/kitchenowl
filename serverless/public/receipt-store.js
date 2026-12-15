@@ -1,6 +1,7 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query,
-  runTransaction, serverTimestamp, startAfter, updateDoc, where } from 'firebase/firestore';
+  runTransaction, serverTimestamp, startAfter, where } from 'firebase/firestore';
 import { orderedReceiptLines, receiptFingerprint, receiptLimit } from './receipt-data.js';
+import { profileReference } from './profiles.js';
 
 const fanout=4;
 const parallelLimit=8;
@@ -40,6 +41,11 @@ function groupSubtotals(records, getFils, getCount) {
   return grouped;
 }
 
+async function receiptActorName(transaction, db, receipts, uid) {
+  const profile = await transaction.get(profileReference(db, receipts.parent.path, uid));
+  return profile.data()?.displayName ?? null;
+}
+
 export async function commitReceipt(db, receipts, record, {importer,purchaser=importer,reference='',current=()=>true,progress=()=>{}}) {
   const {lines,...totals}=record;
   if (!importer || !lines.length || lines.length>receiptLimit) throw Error('INVALID_RECEIPT');
@@ -60,8 +66,16 @@ export async function commitReceipt(db, receipts, record, {importer,purchaser=im
   await writeTier(db,root,'parts',parts,current);
   if (!current()) throw Error('RECEIPT_IMPORT_INTERRUPTED');
   try {
-    await updateDoc(root,{status:'approved',approvedAt:serverTimestamp()});
-    return {status:'approved',id};
+    const status=await runTransaction(db,async transaction=>{
+      const latest=(await transaction.get(root)).data();
+      if (latest?.status!=='draft') return 'duplicate';
+      if (latest.importedBy!==importer || !current()) throw Error('RECEIPT_IMPORT_INTERRUPTED');
+      const name=await receiptActorName(transaction,db,receipts,importer);
+      if (!current()) throw Error('RECEIPT_IMPORT_INTERRUPTED');
+      transaction.update(root,{status:'approved',approvedAt:serverTimestamp(),approval:{uid:importer,name}});
+      return 'approved';
+    });
+    return {status,id};
   } catch (error) {
     const saved=await getDocFromServer(root);
     if (saved.data()?.status==='approved') return {status:'duplicate',id};
@@ -69,7 +83,19 @@ export async function commitReceipt(db, receipts, record, {importer,purchaser=im
   }
 }
 
-export async function readMonth(receipts, month, current=()=>true) {
+export async function voidReceipt(db, receipts, id, uid, reason, current=()=>true) {
+  if (!uid || !['void','correction'].includes(reason)) throw Error('INVALID_RECEIPT_VOID');
+  const ref=doc(receipts,id);
+  return runTransaction(db,async transaction=>{
+    const saved=(await transaction.get(ref)).data();
+    if (!current() || saved?.status!=='approved') throw Error('RECEIPT_VOID_INTERRUPTED');
+    const name=await receiptActorName(transaction,db,receipts,uid);
+    if (!current()) throw Error('RECEIPT_VOID_INTERRUPTED');
+    transaction.update(ref,{status:'void',voidedBy:uid,voidedAt:serverTimestamp(),voidedName:name,voidReason:reason});
+  });
+}
+
+export async function readMonth(receipts, month, current=()=>true, {includeVoided=false}={}) {
   const rows=[];
   let cursor=null;
   const pageSize=100;
@@ -79,7 +105,7 @@ export async function readMonth(receipts, month, current=()=>true) {
       orderBy('day'),...(cursor?[startAfter(cursor)]:[]),limit(pageSize)));
     for (const row of page.docs) {
       const receipt=row.data();
-      if(receipt.status==='approved') rows.push({...receipt,id:row.id});
+      if(receipt.status==='approved' || (includeVoided && receipt.status==='void')) rows.push({...receipt,id:row.id});
     }
     cursor=page.size===pageSize?page.docs.at(-1):null;
   } while(cursor);

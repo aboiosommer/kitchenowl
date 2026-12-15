@@ -101,8 +101,14 @@ async function commitChange(db, target, uid, expected, change, command) {
   } catch (error) {
     // Some SDKs report a rules rejection for a racing commit before retrying.
     if (error.code!=='permission-denied' && error.code!=='aborted') throw error;
-    const current=(await getDocFromServer(target)).data();
-    if (current && (!expected || !sameRevision(current,expected))) return 'conflict';
+    // A losing transaction can be rejected before the winner is visible.
+    // Only classify a race after reading an authoritative replacement revision.
+    const waits = expected ? [0, 40, 120, 280] : [0];
+    for (const wait of waits) {
+      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+      const current=(await getDocFromServer(target)).data();
+      if (current && (!expected || !sameRevision(current,expected))) return 'conflict';
+    }
     throw error;
   }
 }
