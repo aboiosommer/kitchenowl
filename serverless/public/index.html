@@ -110,6 +110,7 @@
         <div class="subheading"><h3 id="shoppingHeading">المشتريات المتبقية</h3><button class="text-button" type="button" data-go="history">عرض المكتملة</button></div>
         <div class="segmented shopping-views" aria-label="حالة المشتريات"><button data-list-view="pending" type="button" aria-pressed="true">المتبقية</button><button data-list-view="postponed" type="button" aria-pressed="false">المؤجلة</button><button data-list-view="cancelled" type="button" aria-pressed="false">الملغاة</button></div>
         <label id="priorityField" class="priority-field" for="priorityFilter">الأولوية<select id="priorityFilter"><option value="">الكل</option><option value="urgent">عاجلة</option><option value="normal">عادية</option><option value="low">منخفضة</option></select></label>
+        <div id="pendingAdds" class="rows" aria-label="أغراض قيد الحفظ" hidden></div>
         <div id="pending" class="rows"></div>
         <div id="postponed" class="rows" hidden></div>
         <div id="cancelled" class="rows" hidden></div>
@@ -141,10 +142,13 @@
       </section>
       <section id="account" hidden>
         <div class="section-head"><div><h2 tabindex="-1">الحساب</h2><p>عضويتك في قائمة البيت</p></div></div>
-<div class="account-card"><span id="profileAvatar" class="round-icon"><svg id="profileAvatarIcon" class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="profileInitial" aria-hidden="true" hidden></span></span><div><h3 id="accountProfileName" dir="auto">حسابك المعتمد</h3><p id="profileRole" class="muted"></p><bdi id="accountEmail"></bdi></div></div>
+<div class="account-card"><span id="profileAvatar" class="round-icon"><svg id="profileAvatarIcon" class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="profileInitial" aria-hidden="true" hidden></span></span><div><h3 id="accountProfileName" dir="auto">حسابك المعتمد</h3><p id="profileRole" class="muted"></p><bdi id="accountUsername" hidden></bdi></div></div>
         <form id="profileForm" class="profile-form">
           <label for="displayName">اسم العرض في البيت</label>
-          <div class="profile-edit"><input id="displayName" name="displayName" maxlength="60" autocomplete="nickname" dir="auto" required><button id="saveDisplayName" type="submit" class="secondary">حفظ الاسم</button></div>
+          <div class="profile-edit"><input id="displayName" name="displayName" maxlength="60" autocomplete="nickname" dir="auto" required></div>
+          <label for="householdUsername">اسم المستخدم داخل الأسرة (اختياري)</label>
+          <input id="householdUsername" name="householdUsername" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr">
+          <button id="saveDisplayName" type="submit" class="secondary">حفظ الملف الشخصي</button>
         </form>
         <div class="family-controls"><button type="button" id="openSpending" class="secondary">مصاريف المنزل</button><button type="button" id="openFamily" class="secondary">إدارة أفراد العائلة</button><button type="button" id="verifyMemberEmail" class="text-button">تأكيد البريد الإلكتروني</button></div>
         <button class="secondary logout" id="openLogout" type="button"><svg class="icon" aria-hidden="true"><use href="#i-exit"/></svg> تسجيل الخروج</button>
@@ -158,6 +162,7 @@
         </div>
       </nav>
     </section>
+    <div id="addStatus" class="add-status rows" role="status" aria-live="polite" hidden></div>
     <dialog id="quantityDialog" aria-labelledby="chosenName">
       <form id="quantityForm">
         <div class="dialog-head"><h2 id="chosenName"></h2><button id="cancelQty" type="button" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>

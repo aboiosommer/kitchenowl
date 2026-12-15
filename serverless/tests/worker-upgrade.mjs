@@ -43,11 +43,11 @@ for (const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]) {
       await (await navigator.serviceWorker.getRegistration()).update();
       await Promise.race([activated,new Promise((_,reject)=>setTimeout(()=>reject(Error('No activation')),15000))]);
     }).catch(error=>{if(!/context was destroyed|navigation/i.test(error.message))throw error;});
-    await page.waitForFunction(()=>Boolean(document.querySelector('#receiptContrast')),null,{timeout:20000});
+    await page.waitForFunction(()=>Boolean(document.querySelector('#receiptContrast') && document.querySelector('#addStatus')),null,{timeout:20000});
     await ctx.setOffline(true);
     await page.reload();
     await page.locator('#login').waitFor();
-    await page.waitForFunction(()=>Boolean(document.querySelector('#receiptContrast')));
+    await page.waitForFunction(()=>Boolean(document.querySelector('#receiptContrast') && document.querySelector('#addStatus')));
     const cached=await page.evaluate(async()=>{
       const versions=(await caches.keys()).filter(name=>name.startsWith('manzil-static-'));
       const keys=(await Promise.all(versions.map(async name=>(await caches.open(name)).keys()))).flat();

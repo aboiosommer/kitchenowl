@@ -279,3 +279,10 @@ legend {font-weight:750;font-size:.84rem}
 .commercial-package-picker summary {cursor:pointer;min-block-size:44px;align-content:center}
 .commercial-package-picker label {margin-block-start:8px}
 .commercial-package-details {display:grid;gap:4px;margin-block:6px;overflow-wrap:anywhere}
+.add-status {position:fixed;z-index:7;inset-inline:max(14px,var(--safe-right)) max(14px,var(--safe-left));inset-block-end:calc(76px + var(--safe-bottom));max-inline-size:540px;margin-inline:auto;padding:7px 10px;max-block-size:min(32dvh,185px);overflow:auto;pointer-events:none;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.add-status-row {display:flex;align-items:center;gap:8px;min-block-size:40px}
+.add-status-row button {pointer-events:auto}
+.add-status-row .text-button {white-space:normal;text-align:center}
+.item-provisional {border-style:dashed}
+#pendingAdds:not([hidden]) {margin-block-end:10px}
+body.keyboard-open .add-status {position:relative;inset:auto;margin:10px auto}

@@ -47,7 +47,10 @@ service cloud.firestore {
       return /databases/$(database)/documents/households/$(household)/profiles/$(uid);
     }
     function validProfile(profile) {
-      return fields(profile,['displayName','createdAt','updatedAt']) &&
+      return profile.keys().hasAll(['displayName','createdAt','updatedAt']) &&
+        profile.keys().hasOnly(['displayName','username','createdAt','updatedAt']) &&
+        (profile.get('username',null) == null ||
+          (text(profile.username,24) && profile.username.matches('^[a-z0-9_]{3,24}$'))) &&
         text(profile.displayName,60) &&
         profile.displayName.matches("^[\\p{L}][\\p{L}\\p{M}\\p{N} .’'_-]*$") &&
         !profile.displayName.matches('.* $') &&

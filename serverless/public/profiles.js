@@ -13,13 +13,21 @@ export function cleanDisplayName(value) {
   return [...name].length <= 60 && validName.test(name) ? name : '';
 }
 
-export async function saveDisplayName(db, uid, name) {
+export function cleanHouseholdUsername(value) {
+  const username = value.trim().toLowerCase();
+  return /^[a-z0-9_]{3,24}$/.test(username) ? username : '';
+}
+
+export async function saveDisplayName(db, uid, name, username) {
   const ref = profileReference(db, household, uid);
   await runTransaction(db, async transaction => {
     const previous = await transaction.get(ref);
-    if (previous.data()?.displayName === name) return;
-    if (previous.exists()) transaction.update(ref, {displayName:name, updatedAt:serverTimestamp()});
-    else transaction.set(ref, {displayName:name, createdAt:serverTimestamp(), updatedAt:serverTimestamp()});
+    const old = previous.data();
+    if (old?.displayName === name && (username === undefined || (old.username ?? null) === username)) return;
+    const changes = {displayName:name, updatedAt:serverTimestamp()};
+    if (username !== undefined) changes.username = username;
+    if (previous.exists()) transaction.update(ref, changes);
+    else transaction.set(ref, {...changes, createdAt:serverTimestamp()});
   });
 }
 
@@ -31,6 +39,8 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
   const $ = id => document.getElementById(id);
   const form = $('profileForm');
   const input = $('displayName');
+  const usernameInput = $('householdUsername');
+  const usernameLabel = $('accountUsername');
   const submit = $('saveDisplayName');
   const heading = $('accountProfileName');
   const status = $('profileRole');
@@ -42,9 +52,16 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
   let role = 'member';
   let saving = null;
   let presentedName='';
+  let presentedUsername='';
 
   function paint() {
-    const displayName = profiles.get(uid);
+    const profile = profiles.get(uid);
+    const displayName = profile?.displayName;
+    const username = profile?.username ?? '';
+    usernameLabel.textContent = username ? '@' + username : '';
+    usernameLabel.hidden = !username;
+    if (usernameInput.value === presentedUsername) usernameInput.value = username;
+    presentedUsername = username;
     heading.textContent = displayName ?? 'حسابك المعتمد';
     status.textContent = uid ? roleNames[role] + ' · عضو نشط' : '';
     avatar.textContent = displayName ? [...displayName][0] : '';
@@ -59,7 +76,7 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
   async function refreshName(viewUid, active) {
     const snapshot = await getDocFromServer(profileReference(db, household, viewUid));
     if (active !== generation || uid !== viewUid) return;
-    if (snapshot.exists()) profiles.set(viewUid, snapshot.data().displayName);
+    if (snapshot.exists()) profiles.set(viewUid, snapshot.data());
     paint();
     onChange();
   }
@@ -67,6 +84,11 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const name = cleanDisplayName(input.value);
+    const username = cleanHouseholdUsername(usernameInput.value);
+    if (usernameInput.value.trim() && !username) {
+      announce('استخدم ٣ إلى ٢٤ حرفاً إنجليزياً أو رقماً أو شرطة سفلية لاسم المستخدم.', true);
+      return;
+    }
     const user = auth.currentUser;
     if (!name) {
       announce('أدخل اسماً صالحاً يبدأ بحرف ويحتوي على ٦٠ حرفاً أو أقل.', true);
@@ -78,9 +100,10 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
     saving = operation;
     paint();
     try {
-      await saveDisplayName(db, user.uid, name);
+      await saveDisplayName(db, user.uid, name, username || null);
       if (active !== generation || uid !== user.uid) return;
-      profiles.set(user.uid, name);
+      profiles.set(user.uid, {displayName:name,username});
+      usernameInput.value = username;
       input.value = name;
       announce('تم حفظ اسم العرض.');
       onChange();
@@ -104,6 +127,8 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
     role = 'member';
     profiles.clear();
     input.value = '';
+    usernameInput.value = '';
+    presentedUsername='';
     presentedName='';
     paint();
   }
@@ -118,7 +143,10 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
         if (active !== generation || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
         const oldNames = JSON.stringify([...profiles]);
         profiles.clear();
-        for (const entry of snapshot.docs) profiles.set(entry.id, entry.data().displayName);
+        for (const entry of snapshot.docs) {
+          const {displayName, username} = entry.data();
+          profiles.set(entry.id, {displayName, username:username ?? ''});
+        }
         paint();
         if (oldNames !== JSON.stringify([...profiles])) onChange();
       }, () => {});
@@ -128,7 +156,7 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
       role = Object.hasOwn(roleNames, nextRole) ? nextRole : 'member';
       paint();
     },
-    nameFor(actorUid) { return profiles.get(actorUid) ?? ''; },
+    nameFor(actorUid) { return profiles.get(actorUid)?.displayName ?? ''; },
     sync:paint,
     clear,
   };

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { collection, deleteField, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { actOnShoppingItem, saveShoppingItem } from '../public/purchases.js';
-import { cleanDisplayName, profileTone, saveDisplayName } from '../public/profiles.js';
+import { cleanDisplayName, cleanHouseholdUsername, profileTone, saveDisplayName } from '../public/profiles.js';
 
 const home='households/home';
 let env;
@@ -29,10 +29,13 @@ test('display names support Arabic, remain private, and cannot modify role or ow
   assert.equal(profileTone('owner'),profileTone('owner'));
   const owner=person('owner'), partner=person('partner'), outsider=person('visitor');
   const anonymous=env.unauthenticatedContext().firestore();
-  await saveDisplayName(owner,'owner','نُور الهدى');
+  assert.equal(cleanHouseholdUsername(' Noor_12 '),'noor_12');
+  assert.equal(cleanHouseholdUsername('name@example.test'),'');
+  await saveDisplayName(owner,'owner','نُور الهدى','noor_12');
   await saveDisplayName(partner,'partner','راشد');
   const original=(await getDoc(profile(owner,'owner'))).data();
   assert.equal(original.displayName,'نُور الهدى');
+  assert.equal(original.username,'noor_12');
   assert.equal((await getDoc(profile(owner,'partner'))).data().displayName,'راشد');
   await assertFails(getDoc(profile(outsider,'owner')));
   await assertFails(getDoc(profile(anonymous,'owner')));
@@ -46,6 +49,10 @@ test('display names support Arabic, remain private, and cannot modify role or ow
   await saveDisplayName(owner,'owner','نور');
   const edited=(await getDoc(profile(owner,'owner'))).data();
   assert.equal(edited.displayName,'نور');
+  assert.equal(edited.username,'noor_12');
+  await assertFails(updateDoc(profile(owner,'owner'),{username:'owner@example.test',updatedAt:serverTimestamp()}));
+  await saveDisplayName(owner,'owner','نور',null);
+  assert.equal((await getDoc(profile(owner,'owner'))).data().username,null);
   assert.ok(edited.createdAt.isEqual(original.createdAt));
   assert.ok(edited.updatedAt.toMillis()>=original.updatedAt.toMillis());
 });

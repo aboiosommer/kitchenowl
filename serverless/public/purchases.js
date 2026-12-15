@@ -63,19 +63,30 @@ async function trustedActor(transaction, db, target, uid, kind, revision) {
   const profile = await transaction.get(profileReference(db,target.parent.parent.path,uid));
   return {uid, name:profile.data()?.displayName ?? null, kind, revision};
 }
-async function commitChange(db, target, uid, expected, change) {
+async function commitChange(db, target, uid, expected, change, command) {
   if (!uid) return 'conflict';
-  const event = doc(collection(target.parent.parent,'activity'));
+  const activity=collection(target.parent.parent,'activity');
+  const event=command?.operationId ? doc(activity,command.operationId) : doc(activity);
   const newCycle = doc(collection(target,'purchases')).id;
   try {
     return await runTransaction(db, async transaction => {
-      const current=(await transaction.get(target)).data();
+      if(command?.replay) {
+        const previous=(await transaction.get(event)).data();
+        if(previous) return previous.actorUid===uid && previous.itemId===target.id &&
+          ['added','repeated'].includes(previous.kind) && previous.quantity===command.selection.quantity &&
+          previous.unit===command.selection.unit ? 'already-applied' : 'conflict';
+      }
+      const [itemSnapshot, profileSnapshot] = await Promise.all([
+        transaction.get(target),
+        transaction.get(profileReference(db,target.parent.parent.path,uid)),
+      ]);
+      const current=itemSnapshot.data();
       if (expected && (!current || !sameRevision(current,expected))) return 'conflict';
       const outcome=change(current,newCycle);
       if (typeof outcome==='string') return outcome;
       const {kind,changes}=outcome;
       const revision=(current?.revision ?? 0)+1;
-      const lastChange=await trustedActor(transaction,db,target,uid,kind,revision);
+      const lastChange={uid,name:profileSnapshot.data()?.displayName ?? null,kind,revision};
       const timestamp=serverTimestamp();
       const next={
         priority:'normal',notes:'',postponement:null,cancellation:null,spending:null,
@@ -95,7 +106,7 @@ async function commitChange(db, target, uid, expected, change) {
     throw error;
   }
 }
-export function saveShoppingItem(db,target,item,selection,uid,expected) {
+export function saveShoppingItem(db,target,item,selection,uid,expected,command) {
   const {quantity,unit}=selection;
   const selected=selection.commercialPreference?{commercialPreference:selection.commercialPreference}:{};
   return commitChange(db,target,uid,expected,(current,cycle)=>{
@@ -104,7 +115,7 @@ export function saveShoppingItem(db,target,item,selection,uid,expected) {
     if (current.status==='postponed' || current.status==='cancelled') return 'restore-required';
     if (!expected || current.status!=='completed') return 'conflict';
     return {kind:'repeated',changes:{...selected,quantity,unit,status:'pending',completedBy:null,cycle,spending:null}};
-  });
+  },command ? {...command,selection} : undefined);
 }
 const eligible = {
   edited:['pending','postponed'], completed:['pending','postponed'], postponed:['pending','postponed'],

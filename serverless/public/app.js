@@ -7,6 +7,7 @@ import { initializeReconciliation } from './receipt-reconcile.js';
 import { initializeReceipts } from './receipts.js';
 import { initializeScanner } from './scanner.js';
 import { initializeFamily } from './family.js';
+import { createQuickAddQueue } from './quick-add-queue.js';
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
 import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
@@ -30,9 +31,19 @@ const date = new Intl.DateTimeFormat('ar-KW', { day: 'numeric', month: 'long', y
 const normalize = name => name.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 const categoryLabel = category => category.replace(/^[^\p{L}\p{N}]+/u, '');
 const busy = new Set();
+let waitingForReload=false, protectedNavigation=false;
 let current = null, session = 0, stop = null, stopRoster = null, allowed = false, online = false;
 let rows = [], catalogState = 'idle', favorites = new Set();
 let chosen = null, quantity = 1, archiveRequest = 0, currentTab = 'shopping';
+const addQueue=createQuickAddQueue({
+  identifier:()=>doc(collection(db,'households/home/activity')).id,
+  online:()=>online,
+  active:owner=>allowed && owner===session && Boolean(current),
+  submit:(entry,replay)=>saveShoppingItem(db,doc(itemRef,entry.id),entry.product,entry.selection,entry.uid,entry.expected,
+    {operationId:entry.operationId,replay}),
+  changed:entry=>{renderAddStatus();patchCatalogMembership(entry.id);checkPendingNavigation();reloadWhenIdle();},
+  measure:(kind,started)=>{if(MANZIL_EMULATOR)performance.measure('manzil:add:'+kind,{start:started});},
+});
 
 function element(tag, className, text) {
   const el = document.createElement(tag);
@@ -78,6 +89,72 @@ const householdProfiles=initializeHouseholdProfiles({
   db,auth,canWrite:()=>allowed && online && Boolean(current),
   onChange:()=>{ if (allowed) render(); },announce:notice,
 });
+const addMessages={
+  saving:'جارٍ الحفظ',waiting:'بانتظار المزامنة',failed:'تعذر التأكد من الحفظ',
+  synced:'تم الحفظ',present:'موجود بالفعل في القائمة',
+  conflict:'تغيّر الغرض. راجع القائمة قبل المحاولة.',restore:'أعد الغرض إلى القائمة من إجراءات الغرض.',
+};
+function renderAddStatus() {
+  const root=$('addStatus'), draft=$('pendingAdds');
+  const entries=addQueue.values();
+  root.hidden=!entries.length;
+  draft.hidden=true;
+  root.replaceChildren();
+  draft.replaceChildren();
+  const purchased=new Set(rows.filter(item=>item.status==='pending').map(item=>item.id));
+  for (const entry of entries) {
+    const line=element('div','add-status-row');
+    line.dataset.addState=entry.state;
+    const copy=element('div','item-details');
+    const name=element('strong',null,entry.product.name);
+    name.dir='auto';
+    copy.append(name,element('small',null,addMessages[entry.state]));
+    line.append(copy);
+    if (['failed','waiting'].includes(entry.state) && (!entry.running || entry.recheck)){
+      const retry=button(entry.state==='waiting'?'تحقق وأعد المحاولة':'إعادة المحاولة',()=>addQueue.retry(entry.id),'text-button');
+      retry.disabled=!online;
+      line.append(retry);
+    }
+    if(!entry.running && ['failed','conflict','restore'].includes(entry.state)){
+      const hide=button('',()=>addQueue.dismiss(entry.id),'icon-button','close');
+      hide.setAttribute('aria-label','إغلاق حالة '+entry.product.name);
+      line.append(hide);
+    }
+    root.append(line);
+    if(['saving','waiting','failed'].includes(entry.state) && !purchased.has(entry.id)){
+      const provisional=element('article','item-row item-provisional');
+      provisional.dataset.pendingAdd='true';
+      provisional.dataset.addState=entry.state;
+      const summary=element('div','item-details');
+      summary.append(element('strong',null,entry.product.name),
+        element('small',null,number.format(entry.selection.quantity)+' '+entry.selection.unit+' · '+addMessages[entry.state]));
+      provisional.append(summary);
+      draft.append(provisional);
+      draft.hidden=false;
+    }
+  }
+}
+function warnBeforeNavigation(event) {
+  event.preventDefault();
+  event.returnValue='';
+}
+function checkPendingNavigation() {
+  const pending=addQueue.values().some(entry=>['saving','waiting','failed'].includes(entry.state));
+  if(pending===protectedNavigation)return;
+  protectedNavigation=pending;
+  if(pending)window.addEventListener('beforeunload',warnBeforeNavigation);
+  else window.removeEventListener('beforeunload',warnBeforeNavigation);
+}
+function reloadWhenIdle(){
+  if(waitingForReload && !busy.size && !addQueue.values().length){
+    waitingForReload=false;
+    window.location.reload();
+  }
+}
+function queueShoppingItem(item, selection, expected) {
+  if (!allowed || !online || !current || busy.has(item.key)) return;
+  return addQueue.add({id:item.key,session,uid:current.uid,product:shoppingProduct(item),selection,expected});
+}
 
 function openDialog(dialog) {
   if (!dialog.open) {
@@ -224,10 +301,13 @@ function updateFavorites(key) {
   [...$('cards').querySelectorAll('[data-favorite]')].find(control => control.dataset.favorite === key)?.focus({ preventScroll: true });
 }
 
-const pageSize = 28;
+const browsePageSize = 28;
+const searchPageSize = 10;
 let activeCategory = '', catalogView = 'browse', catalogPage = 0;
 let catalogIndex = [], categoryById = new Map(), productByKey = new Map();
 let archiveCache = null, archiveTask = null;
+let displayedCatalogRevision='';
+const displayedCatalogCards=new Map();
 const archiveByCycle = new Map();
 
 function clearCatalogView() {
@@ -338,7 +418,7 @@ function historyRank(view) {
     .sort((a,b)=>(view==='frequent' ? b.count-a.count : 0) || b.last-a.last);
 }
 
-function catalogCard(item, pending, count) {
+function catalogCard(item, count) {
   const card = element('div','product');
   const addDetails = button('',()=>choose(item),'product-main');
   addDetails.append(createCatalogThumbnail(item,icon(iconFor(item))));
@@ -349,23 +429,19 @@ function catalogCard(item, pending, count) {
     addDetails.append(secondary);
   }
   addDetails.setAttribute('aria-label',item.nameAr);
-  addDetails.disabled = pending || busy.has(item.key) || !online;
+
   const footer = element('div','product-footer');
   const star = button('',()=>updateFavorites(item.key),'icon-button','star');
   star.setAttribute('aria-label','المفضلة: '+item.nameAr);
   star.setAttribute('aria-pressed',String(favorites.has(item.key)));
   star.dataset.favorite = item.key;
   footer.append(star);
-  if (pending) {
-    const flag = element('span','already-listed','في القائمة');
-    flag.prepend(icon('check'));
-    footer.append(flag);
-  } else {
-    const add = button('',()=>quickAdd(item),'icon-button quick-add','plus');
-    add.setAttribute('aria-label','إضافة سريعة: '+item.nameAr);
-    add.disabled = busy.has(item.key) || !online;
-    footer.append(add);
-  }
+  const flag=element('span','already-listed','في القائمة');
+  flag.prepend(icon('check'));
+  const add=button('',()=>quickAdd(item),'icon-button quick-add','plus');
+  add.setAttribute('aria-label','إضافة سريعة: '+item.nameAr);
+  footer.append(flag,add);
+  displayedCatalogCards.set(item.key,{card,addDetails,flag,add});
   if (count) card.append(element('p','product-frequency','مرات الشراء: '+number.format(count)));
   card.prepend(addDetails);
   card.append(footer);
@@ -394,8 +470,34 @@ async function findRegisteredPackages(phrase){
     }):[state('search','لم نعثر على عبوات مسجّلة مطابقة','يمكنك البحث باسم الغرض العام أو تسجيل الباركود يدوياً.')]));
   } catch {if(unchanged())root.replaceChildren(state('offline','تعذر تحميل العبوات المسجّلة','حاول مجدداً عند عودة الاتصال.'));}
 }
+function catalogDataRevision(){
+  const values=[];
+  for(const row of rows){
+    if(row.id.startsWith('custom-'))values.push([row.id,row.name]);
+    if(catalogView!=='browse' && row.status==='completed')values.push([row.id,row.updatedAt?.toMillis()]);
+  }
+  if(catalogView!=='browse')values.push(archiveCache?.revision,Boolean(archiveTask));
+  return JSON.stringify(values);
+}
+function patchCatalogMembership(productId) {
+  if (currentTab!=='catalog' || !allowed || !displayedCatalogCards.size) return;
+  const pending = new Set(rows.filter(row=>row.status==='pending').map(row=>row.id));
+  const touched=productId ? (displayedCatalogCards.has(productId)?[[productId,displayedCatalogCards.get(productId)]]:[]) : displayedCatalogCards;
+  for(const [key,{card,addDetails,flag,add}] of touched){
+    const present=pending.has(key), queued=addQueue.blocks(key), blocked=queued||busy.has(key)||!online;
+    addDetails.disabled=present||blocked;
+    add.disabled=present||blocked;
+    add.hidden=present;
+    flag.hidden=!present;
+    if(queued)card.setAttribute('aria-busy','true');
+    else card.removeAttribute('aria-busy');
+  }
+}
+
 function renderCatalog() {
   if (currentTab!=='catalog' || !allowed) return;
+  displayedCatalogCards.clear();
+  displayedCatalogRevision=catalogDataRevision();
   const root=$('cards');
   $('catalogMore').hidden = true;
   $('catalogPrevious').hidden = true;
@@ -409,10 +511,10 @@ function renderCatalog() {
     return;
   }
   const query = $('search').value.trim();
+  const pageSize = query ? searchPageSize : browsePageSize;
   const subgroup = $('subcategory').value;
   const starred = $('favoritesOnly').checked;
   const custom = customCatalogItems();
-  const pending = new Set(rows.filter(row=>row.status==='pending').map(row=>row.id));
   const baseFilter = item => (!starred || favorites.has(item.key));
   let products, stats;
   if (catalogView==='browse') {
@@ -444,7 +546,8 @@ function renderCatalog() {
     return;
   }
   $('catalogCount').textContent = 'الأغراض: '+number.format(products.length);
-  root.replaceChildren(...items.map(item=>catalogCard(item,pending.has(item.key),catalogView==='frequent'?stats.get(item.key)?.count:null)));
+  root.replaceChildren(...items.map(item=>catalogCard(item,catalogView==='frequent'?stats.get(item.key)?.count:null)));
+  patchCatalogMembership();
   $('catalogMore').hidden = offset+pageSize>=products.length;
   $('catalogPrevious').hidden = catalogPage===0;
 }
@@ -535,8 +638,7 @@ $('quantityForm').onsubmit = event => {
   const commercialPreference=packagePicker.selection();
   if (!commercialPreference) { notice('اختر العبوة أو الماركة من سجل الأسرة.',true);return; }
   $('quantityDialog').close();
-  if (selected && unit) changeItem(selected.item.key, (target, uid) =>
-    saveShoppingItem(db, target, shoppingProduct(selected.item), { quantity, unit, commercialPreference }, uid, selected.expected));
+  if (selected && unit) queueShoppingItem(selected.item,{quantity,unit,commercialPreference},selected.expected);
 };
 function choose(item,{mapping,preference}={}) {
   if (!allowed || !online) return;
@@ -569,7 +671,7 @@ function quickAdd(item) {
   const previous=rows.find(row=>row.id===item.key);
   if (previous?.status==='pending') return;
   if (['postponed','cancelled'].includes(previous?.status)) return openItemActions(previous);
-  return changeItem(item.key,(target,uid)=>saveShoppingItem(db,target,shoppingProduct(item),{quantity:1,unit:item.defaultUnit ?? 'حبة'},uid,previous));
+  return queueShoppingItem(item,{quantity:1,unit:item.defaultUnit ?? 'حبة'},previous);
 }
 
 const activeActions = { edited:'تعديل الغرض', postponed:'تأجيل', cancelled:'إلغاء الغرض', completed:'تسجيل الشراء والتكلفة' };
@@ -891,7 +993,11 @@ function render() {
   $('progressBar').value = completed.length;
   $('progressCopy').textContent = online ? (rows.length ? 'تُحدّث لكما مباشرة' : 'ابدأ بإضافة احتياجات البيت') : 'القائمة للعرض فقط حتى يعود الاتصال';
   $('openCustom').disabled = !online;
-  renderCatalog();
+  if(currentTab==='catalog'){
+    if(displayedCatalogRevision!==catalogDataRevision())renderCatalog();
+    else patchCatalogMembership();
+  }
+  renderAddStatus();
 }
 
 const outcomes = {
@@ -917,6 +1023,7 @@ async function changeItem(id, operation) {
     if (active === session && allowed) {
       busy.delete(id);
       render();
+      reloadWhenIdle();
     }
   }
 }
@@ -938,9 +1045,13 @@ function clearHousehold() {
   archiveTask = null;
   archiveByCycle.clear();
   busy.clear();
+  addQueue.reset();
+  checkPendingNavigation();
+  reloadWhenIdle();
+  displayedCatalogCards.clear();
+  renderAddStatus();
   $('home').hidden = true;
   document.body.classList.remove('signed-in');
-  $('accountEmail').textContent = '';
   $('activityScope').textContent='';
   $('priorityFilter').value='';
   for (const id of ['pending', 'postponed', 'cancelled', 'completed', 'archive', 'activity', 'cards']) $(id).replaceChildren();
@@ -993,15 +1104,28 @@ function subscribe(user) {
       showGate('يلزم الاتصال أولاً', 'اتصل بالإنترنت للتحقق من صلاحية الحساب.', true);
       return;
     }
-    allowed = true;
-    $('sessionGate').hidden = true;
-    $('home').hidden = false;
-    document.body.classList.add('signed-in');
-    $('accountEmail').textContent = user.email ?? '';
-    if (!snapshot.metadata.fromCache) householdProfiles.start(user.uid);
-    rows = snapshot.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() }));
-    setConnection(!snapshot.metadata.fromCache && navigator.onLine);
-    render();
+    const first=!allowed;
+    const connected=!snapshot.metadata.fromCache && navigator.onLine;
+    const connectionChanged=online!==connected;
+    const contentChanged=first || snapshot.docChanges().length>0;
+    if(first){
+      allowed = true;
+      $('sessionGate').hidden = true;
+      $('home').hidden = false;
+      document.body.classList.add('signed-in');
+    }
+    if(contentChanged){
+      rows = snapshot.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() }));
+    }
+    if(first||connectionChanged) {
+      setConnection(connected);
+      addQueue.connectionChanged();
+    }
+    if (!snapshot.metadata.fromCache) {
+      householdProfiles.start(user.uid);
+      addQueue.confirm(rows);
+    }
+    if(contentChanged||first||connectionChanged)render();
   }, error => {
     if (active !== session) return;
     clearHousehold();
@@ -1017,6 +1141,7 @@ $('retryGate').onclick = () => subscribe(current);
 window.addEventListener('offline', () => {
   if (!allowed) return;
   setConnection(false);
+  addQueue.connectionChanged();
   for (const dialog of [$('quantityDialog'), $('customDialog'), $('itemActions')]) if (dialog.open) dialog.close();
   render();
 });
@@ -1028,6 +1153,8 @@ window.addEventListener('online', async () => {
     if (active !== session || !allowed || snapshot.metadata.hasPendingWrites) return;
     rows = snapshot.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() }));
     setConnection(true);
+    addQueue.connectionChanged();
+    addQueue.confirm(rows);
     render();
   } catch {
     // Wait for the live listener to reconnect before enabling writes.
@@ -1062,7 +1189,10 @@ onAuthStateChanged(auth, subscribe);
 
 if ('serviceWorker' in navigator) {
   const wasControlled = Boolean(navigator.serviceWorker.controller);
-  if (wasControlled) navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+  if (wasControlled) navigator.serviceWorker.addEventListener('controllerchange', () => {
+    waitingForReload=true;
+    reloadWhenIdle();
+  }, { once: true });
   navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' }).then(registration => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') registration.update().catch(() => {});
