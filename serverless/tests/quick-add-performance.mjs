@@ -244,7 +244,12 @@ async function benchmark(engineName, engine, database, accounts) {
     if (!rpcDelayMs) for (const context of contexts) await context.route(unaryFirestore, delayUnary);
     const raced = catalog.items[24];
     const racedButton = 'إضافة سريعة: ' + raced.nameAr;
-    await Promise.all([page, observer].map(tab => tab.getByRole('button', { name: racedButton, exact: true }).click()));
+    const raceControls = [page, observer].map(tab => tab.getByRole('button', { name: racedButton, exact: true }));
+    await Promise.all(raceControls.map(control => expect(control).toBeEnabled()));
+    await Promise.all(raceControls.map(control => control.evaluate(button => {
+      if (button.disabled) throw Error('Race tap arrived after the control was disabled');
+      button.click();
+    })));
     await clock.wait(raced.key);
 
     const [extraFirst, extraSecond] = catalog.items.slice(25, 27);

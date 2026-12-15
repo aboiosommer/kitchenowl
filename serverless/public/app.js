@@ -287,7 +287,8 @@ function updateFavorites(key) {
   [...$('cards').querySelectorAll('[data-favorite]')].find(control => control.dataset.favorite === key)?.focus({ preventScroll: true });
 }
 
-const pageSize = 28;
+const browsePageSize = 28;
+const searchPageSize = 10;
 let activeCategory = '', catalogView = 'browse', catalogPage = 0;
 let catalogIndex = [], categoryById = new Map(), productByKey = new Map();
 let archiveCache = null, archiveTask = null;
@@ -473,6 +474,7 @@ function renderCatalog() {
     return;
   }
   const query = $('search').value.trim();
+  const pageSize = query ? searchPageSize : browsePageSize;
   const subgroup = $('subcategory').value;
   const starred = $('favoritesOnly').checked;
   const custom = customCatalogItems();
