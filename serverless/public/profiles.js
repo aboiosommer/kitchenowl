@@ -66,7 +66,7 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
     status.textContent = uid ? roleNames[role] + ' · عضو نشط' : '';
     avatar.textContent = displayName ? [...displayName][0] : '';
     avatar.hidden = !displayName;
-    $('profileAvatarIcon').hidden = Boolean(displayName);
+    $('profileAvatarIcon').toggleAttribute('hidden',Boolean(displayName));
     $('profileAvatar').dataset.tone = String(profileTone(uid ?? ''));
     if (input.value===presentedName) input.value=displayName ?? '';
     presentedName=displayName ?? '';
