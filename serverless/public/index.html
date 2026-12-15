@@ -137,11 +137,15 @@
         <div class="segmented" aria-label="المكتملة والسجل"><button id="showCompleted" type="button" aria-pressed="true">تم الشراء</button><button id="loadArchive" type="button" aria-pressed="false">السجل السابق</button><button id="showActivity" type="button" aria-pressed="false">النشاط</button></div>
         <section id="completedView" aria-labelledby="completedHeading"><h3 id="completedHeading" class="sr-only">الأغراض المشتراة</h3><div id="completed" class="rows"></div></section>
         <section id="archiveView" aria-labelledby="archiveHeading" hidden><h3 id="archiveHeading" class="sr-only">السجل السابق</h3><div id="archive" class="rows" aria-live="polite"></div></section>
-        <section id="activityView" aria-label="نشاط البيت" hidden><p id="activityScope" class="muted" hidden></p><button id="resetActivityScope" class="text-button" type="button" hidden>كل نشاط البيت</button><div id="activity" class="rows" aria-live="polite"></div></section>
+        <section id="activityView" aria-label="نشاط البيت" hidden><p id="activityScope" class="muted" hidden></p><button id="resetActivityScope" class="text-button" type="button" hidden>كل نشاط البيت</button><div id="activity" class="rows" aria-live="polite"></div><button id="loadMoreActivity" class="secondary activity-page" type="button" hidden>عرض نشاط أقدم</button></section>
       </section>
       <section id="account" hidden>
         <div class="section-head"><div><h2 tabindex="-1">الحساب</h2><p>عضويتك في قائمة البيت</p></div></div>
-        <div class="account-card"><span class="round-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span><div><h3>حسابك المعتمد</h3><bdi id="accountEmail"></bdi></div></div>
+<div class="account-card"><span id="profileAvatar" class="round-icon"><svg id="profileAvatarIcon" class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="profileInitial" aria-hidden="true" hidden></span></span><div><h3 id="accountProfileName" dir="auto">حسابك المعتمد</h3><p id="profileRole" class="muted"></p><bdi id="accountEmail"></bdi></div></div>
+        <form id="profileForm" class="profile-form">
+          <label for="displayName">اسم العرض في البيت</label>
+          <div class="profile-edit"><input id="displayName" name="displayName" maxlength="60" autocomplete="nickname" dir="auto" required><button id="saveDisplayName" type="submit" class="secondary">حفظ الاسم</button></div>
+        </form>
         <div class="family-controls"><button type="button" id="openSpending" class="secondary">مصاريف المنزل</button><button type="button" id="openFamily" class="secondary">إدارة أفراد العائلة</button><button type="button" id="verifyMemberEmail" class="text-button">تأكيد البريد الإلكتروني</button></div>
         <button class="secondary logout" id="openLogout" type="button"><svg class="icon" aria-hidden="true"><use href="#i-exit"/></svg> تسجيل الخروج</button>
       </section>
@@ -205,7 +209,7 @@
       <div class="quick-tools"><button type="button" id="rotateReceipt" class="secondary">تدوير</button><button type="button" id="scanReceiptOcr" class="secondary">قراءة الصورة</button></div>
       <details class="receipt-preprocess">
         <summary>تحسين صورة الفاتورة</summary>
-        <label for="receiptLanguage">لغة الفاتورة</label><select id="receiptLanguage"><option value="both">عربية وإنجليزية</option><option value="ara">عربية</option><option value="eng">إنجليزية</option></select>
+        <label for="receiptLanguage">لغة الفاتورة</label><select id="receiptLanguage"><option value="eng">إنجليزية</option></select>
         <label for="receiptCropTop">قص من الأعلى</label><input type="range" min="0" max="35" step="1" id="receiptCropTop" value="0">
         <label for="receiptCropBottom">قص من الأسفل</label><input type="range" min="0" max="35" step="1" id="receiptCropBottom" value="0">
         <label for="receiptCropSide">قص من الجانبين</label><input type="range" min="0" max="30" step="1" id="receiptCropSide" value="0">

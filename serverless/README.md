@@ -13,6 +13,14 @@ Use Node.js 24.12 or later and Java 21 or later. From this directory:
 
 The test suite uses the local `demo-manzil` project and synthetic users. The emulator build never writes to `dist/`. The original catalog and code are covered by the repository's AGPL license.
 
+Arabic and mixed-language receipt OCR remain gated. The default build ships English OCR and manual receipt entry. To test Arabic OCR with synthetic fixtures, run `npm run build -- --emulator --experimental-arabic-ocr`.
+
+### Local network isolation
+
+The Firebase test commands select the `demo-manzil` project explicitly and use synthetic household data. Keep the development listeners on `127.0.0.1`. Authentication uses port 9099 and Firestore uses port 8080. Firestore's WebSocket and the Emulator Hub normally use ports 9150 and 4400. Local Hosting and emulator logging, when started, also use loopback. The Emulator Suite UI is disabled.
+
+On Windows, select a verified JDK for the test shell with `JAVA_HOME` and put its `bin` directory first on that shell's `PATH`. If Windows Firewall asks to allow Java on a network, decline the request. The local tests need no inbound exception. Use cached, verified tools for offline runs. Initial dependency downloads and an explicit dependency audit need outbound HTTPS (TCP 443).
+
 ## Firebase and household access
 
 Use `manzil-bdcbf` on Spark. The primary Hosting site is `manzil-bdcbf`. Firestore uses the Standard default database in Dammam (`me-central2`). A repeat archives the exact completed snapshot and starts a new cycle with the new selection. Undo returns the same cycle to pending. Old items without cycle IDs use `legacy` for their first repeat.

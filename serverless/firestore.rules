@@ -42,6 +42,25 @@ service cloud.firestore {
     function fields(d, names) { return d is map && d.keys().hasOnly(names) && d.keys().hasAll(names); }
     function text(s, maximum) { return s is string && s.size() <= maximum; }
     function id(s) { return s is string && s.matches('^[A-Za-z0-9]{20}$'); }
+
+    function profilePath(household, uid) {
+      return /databases/$(database)/documents/households/$(household)/profiles/$(uid);
+    }
+    function validProfile(profile) {
+      return fields(profile,['displayName','createdAt','updatedAt']) &&
+        text(profile.displayName,60) &&
+        profile.displayName.matches("^[\\p{L}][\\p{L}\\p{M}\\p{N} .’'_-]*$") &&
+        !profile.displayName.matches('.* $') &&
+        profile.createdAt is timestamp && profile.updatedAt == request.time;
+    }
+    match /households/{household}/profiles/{uid} {
+      allow get: if memberOf(household);
+      allow list: if memberOf(household) && request.query.limit <= 50;
+      allow create: if memberOf(household) && request.auth.uid == uid &&
+        validProfile(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if memberOf(household) && request.auth.uid == uid &&
+        validProfile(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+    }
     function validSpending(d) {
       return d == null || (fields(d,['totalFils','retailer','date']) &&
         d.totalFils is int && d.totalFils >= 0 && d.totalFils <= 999999999 &&
@@ -60,7 +79,7 @@ service cloud.firestore {
     function validItem(d) {
       let names = ['name','category','quantity','unit','status','addedBy','updatedAt','completedBy',
         'priority','notes','postponement','cancellation','spending','revision','eventId'];
-      return d.keys().hasAll(names) && d.keys().hasOnly(names.concat(['cycle','recentReceipt'])) &&
+      return d.keys().hasAll(names) && d.keys().hasOnly(names.concat(['cycle','recentReceipt','commercialPreference','lastChange'])) &&
         (!('cycle' in d) || id(d.cycle)) && text(d.name,128) && d.name.size() > 0 &&
         text(d.category,128) && d.quantity is number && d.quantity > 0 && d.quantity <= 10000 &&
         text(d.unit,32) && text(d.addedBy,128) && d.updatedAt == request.time &&
@@ -72,6 +91,21 @@ service cloud.firestore {
         (d.status == 'completed' ? text(d.completedBy,128) && validSpending(d.spending) :
           d.completedBy == null && d.spending == null);
     }
+    function validCommercialPreference(itemId,d){
+      return d == null || (d.acceptsAlternatives is bool && (
+        (d.mode == 'any' && fields(d,['mode','acceptsAlternatives']) && d.acceptsAlternatives) ||
+        (d.mode == 'brand' && fields(d,['mode','brand','acceptsAlternatives']) &&
+          text(d.brand,80) && d.brand.size() > 0) ||
+        (d.mode == 'size' && fields(d,['mode','netQuantity','netUnit','packCount','acceptsAlternatives']) &&
+          d.netQuantity is number && d.netQuantity >= 0.001 && d.netQuantity <= 100000 &&
+          d.netUnit in ['غرام','كغ','مل','لتر','حبة'] && d.packCount is int && d.packCount >= 1 && d.packCount <= 100) ||
+        (d.mode == 'exact' && fields(d,['mode','packageId','acceptsAlternatives']) &&
+          d.packageId.matches('^([0-9]{14}|c128-[0-9a-f]{2,96})$') &&
+          get(/databases/$(database)/documents/households/home/barcodes/$(d.packageId)).data.genericId == itemId)));
+    }
+    function sameCommercialPreference(old,next) {
+      return old.get('commercialPreference',null) == next.get('commercialPreference',null);
+    }
     function kind(old,next) {
       return old == null ? 'added' :
         cycle(old) != cycle(next) ? 'repeated' :
@@ -80,6 +114,22 @@ service cloud.firestore {
         next.status == 'completed' ? 'completed' :
         old.status == 'completed' ? 'undone' :
         old.status != next.status ? 'restored' : 'edited';
+    }
+
+    function validEventAttribution(event, old, next) {
+      let actorName = event.get('actorName',null);
+      let lastChange = next.get('lastChange',null);
+      let previous = old == null ? null : old.get('lastChange',null);
+      return (actorName == null ||
+        get(profilePath('home',request.auth.uid)).data.displayName == actorName) &&
+        (lastChange == {'uid':request.auth.uid,'name':actorName,'kind':event.kind,'revision':next.revision} ||
+          (actorName == null && previous == lastChange));
+    }
+    function validEventChanges(event, old, next) {
+      let change = event.get('changes',null);
+      return change == null || (old != null && event.kind == 'edited' &&
+        change == {'previousPriority':old.get('priority','normal'),'priority':next.priority,
+          'previousNote':old.get('notes',''),'note':next.notes});
     }
     function eventMatches(e, itemId, old, next) {
       let expected = {
@@ -91,7 +141,7 @@ service cloud.firestore {
         'priority':next.priority,'postponement':next.postponement,
         'cancellation':next.cancellation,'spending':next.spending
       };
-      return e.diff(expected).affectedKeys().hasOnly(['receipt']) &&
+      return e.diff(expected).affectedKeys().hasOnly(['receipt','actorName','changes']) &&
         e.get('receipt',null) == next.get('recentReceipt',null);
     }
     function hasEvent(itemId, old, next) {
@@ -193,6 +243,7 @@ service cloud.firestore {
 
     match /households/{household}/barcodes/{codeId} {
       allow get: if memberOf(household);
+      allow list: if memberOf(household) && request.query.limit <= 25;
       function validBarcode(d) {
         return fields(d,['schema','genericId','format','value','nameAr','nameEn','brand','variant',
           'netQuantity','netUnit','packCount','source','createdBy','createdAt']) &&
@@ -475,28 +526,31 @@ service cloud.firestore {
       allow create: if member() && validItem(request.resource.data) &&
         request.resource.data.addedBy == request.auth.uid && request.resource.data.revision == 1 &&
         request.resource.data.status == 'pending' && 'cycle' in request.resource.data &&
+        validCommercialPreference(itemId,request.resource.data.get('commercialPreference',null)) &&
         !('recentReceipt' in request.resource.data) &&
         hasEvent(itemId,null,request.resource.data);
       allow update: if member() && validItem(request.resource.data) &&
         stableIdentity(resource.data,request.resource.data) &&
         request.resource.data.revision == resource.data.get('revision',0) + 1 &&
         ('recentReceipt' in request.resource.data
-          ? validReconciliation(itemId,resource.data,request.resource.data)
+          ? sameCommercialPreference(resource.data,request.resource.data) && validReconciliation(itemId,resource.data,request.resource.data)
           : (cycle(resource.data) == cycle(request.resource.data)
-            ? validWithinCycle(resource.data,request.resource.data)
-            : validRepeat(itemId,resource.data,request.resource.data))) &&
+            ? sameCommercialPreference(resource.data,request.resource.data) && validWithinCycle(resource.data,request.resource.data)
+            : validCommercialPreference(itemId,request.resource.data.get('commercialPreference',null)) && validRepeat(itemId,resource.data,request.resource.data))) &&
         hasEvent(itemId,resource.data,request.resource.data);
       allow delete: if false;
     }
     match /households/home/activity/{eventId} {
-      allow read: if member();
+      allow get: if member();
+      allow list: if member() && request.query.limit <= 50;
       function validEvent(e) {
         let target = itemPath(e.itemId);
         let old = exists(target) ? get(target).data : null;
         let next = getAfter(target).data;
         return id(eventId) && next.eventId == eventId &&
           next.revision == (old == null ? 1 : old.get('revision',0)+1) &&
-          eventMatches(e,e.itemId,old,next);
+          eventMatches(e,e.itemId,old,next) &&
+          validEventAttribution(e,old,next) && validEventChanges(e,old,next);
       }
       allow create: if member() && text(request.resource.data.itemId,128) &&
         request.resource.data.itemId.matches('^[^/]+$') && validEvent(request.resource.data);

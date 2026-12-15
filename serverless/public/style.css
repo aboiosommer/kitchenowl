@@ -257,3 +257,25 @@ legend {font-weight:750;font-size:.84rem}
 .price-trend {display:grid;gap:3px;margin-block:7px;font-size:.78rem}
 .price-trend meter {inline-size:100%;accent-color:var(--action)}
 #barcodePriceHistory {margin-block-start:8px}
+
+.profile-form { margin-block: 1.1rem; }
+.profile-edit { display: flex; align-items: center; gap: .5rem; }
+.profile-edit input { min-inline-size: 0; flex: 1; }
+.profile-edit button { flex: none; }
+#profileAvatar[data-tone="1"] { background: #41614d; color: #fff; }
+#profileAvatar[data-tone="2"] { background: #654e83; color: #fff; }
+#profileAvatar[data-tone="3"] { background: #3b6274; color: #fff; }
+#profileInitial { font-weight: 700; }
+#profileRole { margin: .15rem 0; }
+.item-attribution { display: block; }
+.activity-page { margin-block-start: .75rem; }
+
+.catalog-thumbnail {position:relative;display:grid;place-items:center;inline-size:64px;block-size:45px;margin-block-end:3px}
+.catalog-thumbnail>* {grid-area:1/1}
+.catalog-thumbnail-image {inline-size:100%;block-size:100%;object-fit:contain}
+.registered-package {display:grid;align-content:start;gap:5px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);min-inline-size:0;overflow-wrap:anywhere}
+.registered-package small {color:var(--muted);font-size:.78rem}
+.commercial-package-picker {margin-block:11px;border:1px solid var(--line);border-radius:13px;padding:8px 10px}
+.commercial-package-picker summary {cursor:pointer;min-block-size:44px;align-content:center}
+.commercial-package-picker label {margin-block-start:8px}
+.commercial-package-details {display:grid;gap:4px;margin-block:6px;overflow-wrap:anywhere}

@@ -39,6 +39,11 @@ function createLine(approved={}) {
 
 export function initializeReceipts({db,auth,open,available,reconcile,manualSpending,categoryLookup}) {
   const dialog=get('receiptDialog'), lines=get('receiptLines'), status=get('receiptStatus'), progress=get('receiptProgress');
+  if (MANZIL_EXPERIMENTAL_ARABIC_OCR) {
+    const language = get('receiptLanguage');
+    language.add(new Option('عربية تجريبية', 'ara'));
+    language.add(new Option('عربية وإنجليزية تجريبية', 'both'));
+  }
   const receipts=collection(db,'households/home/receipts');
   let worker, images=[], angle=0, attempt=0, spendingAttempt=0;
   const revoke=()=>{
@@ -110,7 +115,7 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
       };
       const instance=await startOcr(value=>{
         if(active(token,uid))progress.value=(pageNumber+(Number(value)||0))/selectedImages.length;
-      },read('receiptLanguage'));
+      },MANZIL_EXPERIMENTAL_ARABIC_OCR ? read('receiptLanguage') : 'eng');
       if (!active(token,uid)) {await instance.terminate();return;}
       worker=instance;
       const results=[];

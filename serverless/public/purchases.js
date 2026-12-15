@@ -1,4 +1,5 @@
 import { collection, doc, getDocFromServer, runTransaction, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { profileReference } from './profiles.js';
 
 export const priorities = ['urgent', 'normal', 'low'];
 export const cancellationReasons = {
@@ -46,13 +47,21 @@ function sameRevision(current, expected) {
     Boolean(current.updatedAt?.isEqual(expected.updatedAt));
 }
 function activityPayload(itemId,current,next,uid,timestamp,kind) {
+  const settingsChanged=kind==='edited' && ((current.priority ?? 'normal')!==next.priority || (current.notes ?? '')!==next.notes);
   return {
+        ...(next.lastChange?.name ? {actorName:next.lastChange.name} : {}),
+        ...(settingsChanged ? {changes:{previousPriority:current.priority ?? 'normal',
+          priority:next.priority,previousNote:current.notes ?? '',note:next.notes}} : {}),
         itemId,itemName:next.name,cycle:cycleOf(next),revision:next.revision,
         actorUid:uid,at:timestamp,kind,from:current?.status ?? null,to:next.status,
         previousQuantity:current?.quantity ?? null,quantity:next.quantity,
         previousUnit:current?.unit ?? null,unit:next.unit,priority:next.priority,
         postponement:next.postponement,cancellation:next.cancellation,spending:next.spending,
   };
+}
+async function trustedActor(transaction, db, target, uid, kind, revision) {
+  const profile = await transaction.get(profileReference(db,target.parent.parent.path,uid));
+  return {uid, name:profile.data()?.displayName ?? null, kind, revision};
 }
 async function commitChange(db, target, uid, expected, change) {
   if (!uid) return 'conflict';
@@ -65,10 +74,12 @@ async function commitChange(db, target, uid, expected, change) {
       const outcome=change(current,newCycle);
       if (typeof outcome==='string') return outcome;
       const {kind,changes}=outcome;
+      const revision=(current?.revision ?? 0)+1;
+      const lastChange=await trustedActor(transaction,db,target,uid,kind,revision);
       const timestamp=serverTimestamp();
       const next={
         priority:'normal',notes:'',postponement:null,cancellation:null,spending:null,
-        ...current,...changes,updatedAt:timestamp,revision:(current?.revision ?? 0)+1,eventId:event.id,
+        ...current,...changes,updatedAt:timestamp,revision,eventId:event.id,lastChange,
       };
       delete next.recentReceipt;
       if (kind==='repeated') transaction.set(doc(target,'purchases',cycleOf(current)),current);
@@ -86,12 +97,13 @@ async function commitChange(db, target, uid, expected, change) {
 }
 export function saveShoppingItem(db,target,item,selection,uid,expected) {
   const {quantity,unit}=selection;
+  const selected=selection.commercialPreference?{commercialPreference:selection.commercialPreference}:{};
   return commitChange(db,target,uid,expected,(current,cycle)=>{
-    if (!current) return {kind:'added',changes:{name:item.name,category:item.category,quantity,unit,status:'pending',addedBy:uid,completedBy:null,cycle}};
+    if (!current) return {kind:'added',changes:{name:item.name,category:item.category,...selected,quantity,unit,status:'pending',addedBy:uid,completedBy:null,cycle}};
     if (current.status==='pending') return 'already-pending';
     if (current.status==='postponed' || current.status==='cancelled') return 'restore-required';
     if (!expected || current.status!=='completed') return 'conflict';
-    return {kind:'repeated',changes:{quantity,unit,status:'pending',completedBy:null,cycle,spending:null}};
+    return {kind:'repeated',changes:{...selected,quantity,unit,status:'pending',completedBy:null,cycle,spending:null}};
   });
 }
 const eligible = {
@@ -159,12 +171,14 @@ export async function reconcilePurchase(db,itemRef,receiptRef,lineIndex,uid,expe
     const full=purchased>=ordered;
     const proof={receiptId:receiptRef.id,lineIndex,confirmed:genericConfirmed};
     const timestamp=serverTimestamp(),revision=(current.revision??0)+1;
+    const eventKind=full?'completed':'edited';
+    const lastChange=await trustedActor(transaction,db,itemRef,uid,eventKind,revision);
     const next={priority:'normal',notes:'',postponement:null,cancellation:null,spending:null,...current,
-      updatedAt:timestamp,revision,eventId:event.id,recentReceipt:proof,
+      updatedAt:timestamp,revision,eventId:event.id,recentReceipt:proof,lastChange,
       ...(full?{status:'completed',completedBy:receipt.purchaserUid,postponement:null}:{quantity:(ordered-purchased)/1000}),
     };
     transaction.set(itemRef,next);
-    transaction.set(event,{...activityPayload(itemRef.id,current,next,uid,timestamp,full?'completed':'edited'),receipt:proof});
+    transaction.set(event,{...activityPayload(itemRef.id,current,next,uid,timestamp,eventKind),receipt:proof});
     transaction.set(marker,{itemId:itemRef.id,actorUid:uid,at:timestamp,revision});
     return full?'completed':'partial';
   });

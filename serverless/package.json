@@ -6,11 +6,11 @@
     "node": ">=24.12.0"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/rules.test.mjs tests/catalog.test.mjs tests/family.test.mjs tests/retail.test.mjs tests/intelligence.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/rules.test.mjs tests/catalog.test.mjs tests/family.test.mjs tests/retail.test.mjs tests/intelligence.test.mjs tests/profiles.test.mjs tests/catalog-media.test.mjs tests/commercial-packages.test.mjs",
     "test:catalog": "node --test --test-reporter=tap tests/catalog.test.mjs",
     "test:browser": "node build.mjs --emulator && node --test --test-reporter=tap tests/browser.test.mjs",
-    "test:emulator": "firebase emulators:exec --project demo-manzil --only auth,firestore \"npm test && npm run test:browser\"",
-    "test:visual": "node build.mjs --emulator && firebase emulators:exec --project demo-manzil --only auth,firestore \"node tests/mobile-visual.mjs\"",
+    "test:emulator": "firebase emulators:exec --config firebase.json --project demo-manzil --only auth,firestore --non-interactive \"npm test && npm run test:browser\"",
+    "test:visual": "node build.mjs --emulator && firebase emulators:exec --config firebase.json --project demo-manzil --only auth,firestore --non-interactive \"node tests/mobile-visual.mjs\"",
     "build": "node build.mjs"
   },
   "dependencies": {

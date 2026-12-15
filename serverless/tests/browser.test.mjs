@@ -33,7 +33,7 @@ before(async () => {
   });
   server = createServer(async (request, response) => {
     const file = request.url === '/' ? 'index.html' : request.url.slice(1);
-    if (!/^(?:ocr-[0-9a-f]{16}\/)?[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
+    if (!/^(?:(?:ocr-[0-9a-f]{16}|catalog-media)\/)?[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
     const extension = file.split('.').at(-1);
     const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
       webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };

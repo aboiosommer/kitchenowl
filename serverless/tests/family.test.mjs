@@ -235,3 +235,33 @@ test('expired invitations cannot activate an account, and only roster managers c
   await assertFails(setDoc(doc(outside,budget),{fils:50000,updatedBy:'offsite',updatedAt:serverTimestamp()}));
   await assertSucceeds(setDoc(doc(owner,budget),{fils:50000,updatedBy:'owner',updatedAt:serverTimestamp()}));
 });
+
+test('commercial packages stay household-scoped and remain attached to their original purchase cycle',async()=>{
+  const owner=db('owner'), outsider=db('offsite');
+  const item=doc(owner,prefix+'/items/package-fixture');
+  const packages=collection(owner,prefix+'/barcodes');
+  const barcode='00000000000123', otherBarcode='00000000000017';
+  const mapping={schema:1,genericId:item.id,format:'GTIN',value:barcode,
+    nameAr:'اختبار العبوة',nameEn:'Package fixture',brand:'QA',variant:'Original',
+    netQuantity:1,netUnit:'لتر',packCount:1,source:'household-manual',
+    createdBy:'owner',createdAt:serverTimestamp()};
+  await assertSucceeds(setDoc(doc(packages,barcode),mapping));
+  await assertSucceeds(setDoc(doc(packages,otherBarcode),{...mapping,value:otherBarcode,genericId:'different-item'}));
+  await assertSucceeds(getDocs(query(packages,limit(25))));
+  await assertFails(getDocs(query(packages,limit(26))));
+  await assertFails(getDocs(query(collection(outsider,prefix+'/barcodes'),limit(25))));
+  const product={name:'Package fixture',category:'QA'};
+  const exact={mode:'exact',packageId:barcode,acceptsAlternatives:false};
+  const add=commercialPreference=>saveShoppingItem(owner,item,product,{quantity:1,unit:'عبوة',commercialPreference},'owner');
+  await assertFails(add({...exact,packageId:otherBarcode}));
+  await assertFails(add({...exact,packageId:'00000000000024'}));
+  assert.equal(await add(exact),'added');
+  let saved=(await getDoc(item)).data();
+  assert.deepEqual(saved.commercialPreference,exact);
+  assert.equal(await actOnShoppingItem(owner,item,'owner',saved,'completed'),'completed');
+  saved=(await getDoc(item)).data();
+  const brand={mode:'brand',brand:'QA',acceptsAlternatives:true};
+  assert.equal(await saveShoppingItem(owner,item,product,{quantity:2,unit:'عبوة',commercialPreference:brand},'owner',saved),'repeated');
+  assert.deepEqual((await getDoc(item)).data().commercialPreference,brand);
+  assert.deepEqual((await getDoc(doc(item,'purchases',saved.cycle))).data().commercialPreference,exact);
+});

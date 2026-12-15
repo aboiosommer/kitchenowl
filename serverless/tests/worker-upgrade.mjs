@@ -20,7 +20,7 @@ for (const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]) {
   let useCandidate=false;
   const server=createServer(async (req,res)=>{
     const file=new URL(req.url,'http://local').pathname.slice(1)||'index.html';
-    if(!/^[A-Za-z0-9_.-]+$/.test(file)) {res.writeHead(404).end();return;}
+    if(!/^(?:catalog-media\/)?[A-Za-z0-9_.-]+$/.test(file)) {res.writeHead(404).end();return;}
     try {
       const bytes=useCandidate?await readFile(join('.test-dist',file)):before.get(file);
       if(!bytes) {res.writeHead(404).end();return;}

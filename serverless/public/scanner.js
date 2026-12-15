@@ -106,7 +106,7 @@ export function initializeScanner({db,auth,open,available,catalog,choose,showPri
   };
   get('barcodeAdd').onclick=()=>{
     const item=selected?.products.find(product=>product.key===selected.known?.genericId);
-    if (item) {panel.close();choose(item);}
+    if (item) {const {code,known}=selected;panel.close();choose(item,{mapping:{id:code.id,data:known}});}
     else say('لا يوجد غرض مرتبط في دليل الأغراض الحالي.');
   };
   get('barcodeMapping').onsubmit=async event=>{
