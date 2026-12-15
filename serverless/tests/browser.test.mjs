@@ -70,7 +70,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
     const browser = await engine.launch(name === 'Chromium' && process.env.MANZIL_CHROME
       ? { executablePath: process.env.MANZIL_CHROME } : {});
     try {
-      const options = name === 'WebKit' ? devices['iPhone 13 mini'] : { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
+      const options = name === 'WebKit' ? devices['iPhone 13'] : { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
       const contextA = await browser.newContext(options);
       const contextB = await browser.newContext(options);
       const a = await contextA.newPage();
@@ -105,6 +105,9 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
         if (username) await page.locator('#householdUsername').fill(username);
         await page.locator('#saveDisplayName').click();
         await expect(page.locator('#accountProfileName')).toHaveText(displayName);
+        await expect(page.locator('#profileAvatarIcon')).toBeHidden();
+        await expect(page.locator('#profileInitial')).toBeVisible();
+        assert.ok((await page.viewportSize())?.width <= 430, 'Identity screenshots must use a phone viewport');
         await expect(page.locator('.account-card')).not.toContainText('@example.test');
         if (username) await expect(page.locator('#accountUsername')).toHaveText('@'+username);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
