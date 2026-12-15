@@ -108,6 +108,7 @@
         <div class="subheading"><h3 id="shoppingHeading">المشتريات المتبقية</h3><button class="text-button" type="button" data-go="history">عرض المكتملة</button></div>
         <div class="segmented shopping-views" aria-label="حالة المشتريات"><button data-list-view="pending" type="button" aria-pressed="true">المتبقية</button><button data-list-view="postponed" type="button" aria-pressed="false">المؤجلة</button><button data-list-view="cancelled" type="button" aria-pressed="false">الملغاة</button></div>
         <label id="priorityField" class="priority-field" for="priorityFilter">الأولوية<select id="priorityFilter"><option value="">الكل</option><option value="urgent">عاجلة</option><option value="normal">عادية</option><option value="low">منخفضة</option></select></label>
+        <div id="pendingAdds" class="rows" aria-label="أغراض قيد الحفظ" hidden></div>
         <div id="pending" class="rows"></div>
         <div id="postponed" class="rows" hidden></div>
         <div id="cancelled" class="rows" hidden></div>
@@ -151,6 +152,7 @@
         </div>
       </nav>
     </section>
+    <div id="addStatus" class="add-status rows" role="status" aria-live="polite" hidden></div>
     <dialog id="quantityDialog" aria-labelledby="chosenName">
       <form id="quantityForm">
         <div class="dialog-head"><h2 id="chosenName"></h2><button id="cancelQty" type="button" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>

@@ -223,3 +223,25 @@ test('Kuwait date boundaries and monetary precision',()=>{
  assert.equal(parseFils('۰٫۰۲'),20);
  assert.equal(parseFils('1.2345'),null);
 });
+
+test('replaying a quick-add operation after purchase completion does not create another cycle', async()=>{
+ const a=env.authenticatedContext('alpha').firestore();
+ const b=env.authenticatedContext('bravo').firestore();
+ const target=doc(a,'households/home/items/stable-operation');
+ const product={name:'Rice',category:'الحبوب'};
+ const firstCommand={operationId:'bC234567890123456789',replay:false};
+ assert.equal(await saveShoppingItem(a,target,product,{quantity:2,unit:'حبة'},'alpha',undefined,firstCommand),'added');
+ const pending=(await getDoc(target)).data();
+ assert.equal(pending.eventId,firstCommand.operationId);
+ const targetB=doc(b,target.path);
+ assert.equal(await transitionShoppingItem(b,targetB,'bravo',pending),'completed');
+ assert.equal(await saveShoppingItem(a,target,product,{quantity:2,unit:'حبة'},'alpha',undefined,
+   {...firstCommand,replay:true}),'already-applied');
+ const after=(await getDoc(target)).data();
+ assert.equal(after.status,'completed');
+ assert.equal(after.completedBy,'bravo');
+ assert.equal(after.cycle,pending.cycle);
+ assert.equal((await getDocs(collection(target,'purchases'))).size,0);
+ const earlier=(await getDoc(doc(a,'households/home/activity',firstCommand.operationId))).data();
+ assert.equal(earlier.actorUid,'alpha');
+});

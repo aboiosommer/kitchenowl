@@ -1,7 +1,7 @@
 name: Manzil Firebase feasibility
 on:
   push:
-    branches: ['manzil/serverless-firebase', 'manzil/ui-professional', 'manzil/smart-shopping-v2']
+    branches: ['manzil/serverless-firebase', 'manzil/ui-professional', 'manzil/smart-shopping-v2', 'manzil/priority-performance-hotfix']
     paths: ['serverless/**', '.github/workflows/manzil-firebase.yml']
 permissions:
   contents: read
