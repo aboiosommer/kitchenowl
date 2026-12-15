@@ -70,7 +70,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
     const browser = await engine.launch(name === 'Chromium' && process.env.MANZIL_CHROME
       ? { executablePath: process.env.MANZIL_CHROME } : {});
     try {
-      const options = name === 'WebKit' ? devices['iPhone 13 mini'] : { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
+      const options = name === 'WebKit' ? devices['iPhone 13'] : { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
       const contextA = await browser.newContext(options);
       const contextB = await browser.newContext(options);
       const a = await contextA.newPage();

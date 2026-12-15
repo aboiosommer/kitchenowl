@@ -258,7 +258,10 @@ legend {font-weight:750;font-size:.84rem}
 .price-trend meter {inline-size:100%;accent-color:var(--action)}
 #barcodePriceHistory {margin-block-start:8px}
 
-.profile-form { margin-block: 1.1rem; }
+.profile-form { display: grid; gap: .55rem; margin-block: 1.1rem; }
+.profile-form input { inline-size: 100%; }
+.profile-form button { justify-self: start; margin-block-start: .15rem; }
+#profileAvatarIcon[hidden], #profileInitial[hidden] { display: none; }
 .profile-edit { display: flex; align-items: center; gap: .5rem; }
 .profile-edit input { min-inline-size: 0; flex: 1; }
 .profile-edit button { flex: none; }
