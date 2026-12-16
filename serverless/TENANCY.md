@@ -1,6 +1,6 @@
 # MANZIL household boundaries and migration
 
-This development branch generalizes the existing household schema and client. The original household stays at `households/home`. No production records, Firebase Authentication accounts or billing settings were changed by this branch.
+The original household stays at `households/home`. Production authority switched to the verified two-member roster on 16 December 2026. Existing Firebase Authentication accounts and household record revisions were verified after the switch. The [activation record](V24_TENANT_ACTIVATION.md) lists the release scope and checks.
 
 ## Data and authorization
 
@@ -10,9 +10,9 @@ This development branch generalizes the existing household schema and client. Th
 | Household identity | `households/{id}/access/roster` grants owner, admin and member roles. `settings/profile` holds the household name and is member-readable and operator-written. The root document is operator-only. |
 | Access requests | `invitations/{id}` is restricted to managers and the verified matching recipient. Expiration and atomic approval are checked by Rules. |
 | User profile | `profiles/{uid}` holds presentation fields. Members update their own profile. Names and usernames grant no permissions. |
-| Shared activity | `items`, nested `purchases`, and `activity` are tenant-scoped. Rules resolve receipts, commercial packages, profiles and event evidence only within the same household. |
-| Financial and commercial | `receipts`, line/block/part documents, reconciliation markers, `spendingLinks`, `budgets`, `barcodes` and nested `history` use the same household boundary. |
-| Notifications | Activity-derived notifications and owned read state are now scoped to each household on the V2.4 candidate. Background delivery remains gated. |
+| Shared activity | `items`, nested `purchases`, and `activity` are tenant-scoped. Rules resolve profiles and event evidence within the same household. |
+| Financial and commercial candidates | `receipts`, line/block/part documents, reconciliation markers, `spendingLinks`, `budgets`, `barcodes` and nested `history` use the same household boundary in the separate development increments. |
+| Notifications | Activity-derived notifications and owned read state are scoped to each household in production. Background delivery remains gated. |
 
 New household IDs are opaque operator-assigned identifiers. One Firebase Auth UID can belong to different household rosters and have a different display profile in each. For this foundation the complete link `/?household={id}` selects the household for that page load. An absent parameter selects `home`. Invalid or repeated parameters show a closed gate. The app only renders data after a server-authorized subscription, clears the household view on authentication changes, and retains the legacy home favorites key while namespacing favorites in other households. The V2.4 selector uses operator-managed directory hints and verifies every shown household against its server-authorized settings path.
 
