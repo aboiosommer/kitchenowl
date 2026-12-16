@@ -7,7 +7,7 @@ import { extname, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, devices, expect, webkit } from '@playwright/test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, doc, getDocsFromServer, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, limit, onSnapshot, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 
 const projectId = 'demo-manzil';
 const assetDirectory = resolve(process.env.MANZIL_BENCH_ASSETS ?? '.test-dist');
@@ -265,7 +265,7 @@ async function benchmark(engineName, engine, database, accounts) {
     await Promise.all([clock.wait(extraFirst.key), clock.wait(extraSecond.key)]);
     const history = collection(database, 'households/home/activity');
     for (const item of [raced, extraFirst, extraSecond]) {
-      const additions = await getDocsFromServer(query(history, where('itemId', '==', item.key)));
+      const additions = await getDocsFromServer(query(history, where('itemId', '==', item.key), limit(20)));
       assert.equal(additions.docs.filter(entry => entry.data().kind === 'added').length, 1,
         'Concurrent or repeated taps should create one add event');
     }

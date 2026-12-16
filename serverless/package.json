@@ -2,9 +2,11 @@
   "name": "manzil-serverless",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.12.0" },
+  "engines": {
+    "node": ">=24.12.0"
+  },
   "scripts": {
-    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/rules.test.mjs tests/catalog.test.mjs tests/quick-add-queue.test.mjs tests/profiles.test.mjs tests/notifications.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/rules.test.mjs tests/catalog.test.mjs tests/family.test.mjs tests/retail.test.mjs tests/intelligence.test.mjs tests/profiles.test.mjs tests/catalog-media.test.mjs tests/commercial-media.test.mjs tests/commercial-packages.test.mjs tests/quick-add-queue.test.mjs tests/tenants.test.mjs tests/notifications.test.mjs prototype/push/*.test.mjs",
     "test:catalog": "node --test --test-reporter=tap tests/catalog.test.mjs",
     "test:browser": "node build.mjs --emulator && node --test --test-reporter=tap tests/browser.test.mjs",
     "test:emulator": "firebase emulators:exec --config firebase.json --project demo-manzil --only auth,firestore --non-interactive \"npm test && npm run test:browser\"",
@@ -12,7 +14,9 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "firebase": "13.5.0"
+    "@zxing/browser": "0.2.1",
+    "firebase": "13.5.0",
+    "tesseract.js": "7.0.0"
   },
   "overrides": {
     "tar": "8.1.8"
@@ -20,7 +24,9 @@
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
     "@playwright/test": "1.66.0",
-    "firebase-tools": "15.39.0",
-    "esbuild": "0.28.2"
+    "@tesseract.js-data/ara": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "esbuild": "0.28.2",
+    "firebase-tools": "15.39.0"
   }
 }

@@ -9,7 +9,9 @@ import { doc, setDoc, Timestamp } from 'firebase/firestore';
 
 const report = process.env.MANZIL_VISUAL_OUTPUT;
 const baseline = process.env.MANZIL_BEFORE;
-const widths = [320, 375, 390, 393, 430, 440];
+const supportedWidths = [320, 375, 390, 393, 430, 440];
+const onlyWidth = Number(process.env.MANZIL_VISUAL_WIDTH);
+const widths = supportedWidths.includes(onlyWidth) ? [onlyWidth] : supportedWidths;
 const height = 852;
 const mime = { html:'text/html', css:'text/css', js:'text/javascript', woff2:'font/woff2',
   svg:'image/svg+xml', png:'image/png', json:'application/json', webmanifest:'application/manifest+json' };
@@ -67,7 +69,7 @@ async function check(page, width, name) {
     const issues = [];
     if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('horizontal overflow');
     const dialog = document.querySelector('dialog[open]');
-    const controls = [...(dialog ?? document).querySelectorAll('input:not([type="checkbox"]),select,textarea')].filter(visible);
+    const controls = [...(dialog ?? document).querySelectorAll('input:not([type="checkbox"],.sr-only),select,textarea')].filter(visible);
     if (controls.some(el => parseFloat(getComputedStyle(el).fontSize) < 16)) issues.push('native input zoom');
     const buttons = [...(dialog ?? document).querySelectorAll('button')].filter(visible);
     if (buttons.some(el => el.getBoundingClientRect().height < 44 || el.getBoundingClientRect().width < 44)) issues.push('undersized touch targets');
@@ -118,6 +120,45 @@ async function matrix(browser, engine, theme, app, member) {
 
       await page.locator('[data-tab=shopping]').click();
       await inspect(page, '03-dashboard');
+      await page.locator('#openBarcode').click();
+      await inspect(page,'30-barcode-manual');
+      await page.locator('#barcodeValue').fill('4006381333931');
+      await page.locator('#barcodeManual button[type=submit]').click();
+      await expect(page.locator('#barcodeMapping')).toBeVisible();
+      await inspect(page,'31-barcode-registration');
+      await page.locator('#closeBarcode').click();
+      await page.locator('#openReceipt').click();
+      await inspect(page,'32-receipt-review');
+      await page.locator('#receiptDialog .receipt-preprocess summary').click();
+      await inspect(page,'35-receipt-crop');
+      await page.locator('#closeReceipt').click();
+      await page.locator('[data-tab=account]').click();
+      await page.locator('#openSpending').click();
+      await expect(page.locator('#spendingTotals')).toContainText('لا توجد فواتير');
+      await inspect(page,'33-spending-empty');
+      await page.locator('#spendingMonth').fill('2026-11');
+      await expect(page.locator('#spendingTotals')).toContainText('متجر تجربة');
+      await page.locator('#spendingTotals').getByRole('button',{name:'مطابقة بالقائمة'}).click();
+      await expect(page.locator('#reconcilePreview')).toContainText('قائمة المشتريات');
+      await expect(page.locator('#reconcileForm')).toBeVisible();
+      await expect(page.locator('#reconcileStatus')).toBeEmpty();
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await inspect(page,'36-reconcile-preview');
+      await page.locator('#closeReconcile').click();
+      await expect(page.locator('#reconcileDialog')).toBeHidden();
+      await expect(page.locator('#spendingDialog')).toBeHidden();
+      await page.locator('#openFamily').click();
+      await expect(page.locator('#familyCreateInvite')).toBeVisible();
+      await inspect(page,'34-family-invitations');
+      await page.locator('#closeFamily').click();
+      await page.locator('[data-tab=shopping]').click();
+      await page.locator('#openBarcode').click();
+      await page.locator('#barcodeValue').fill('96385074');
+      await page.locator('#barcodeManual button[type=submit]').click();
+      await page.locator('#barcodePriceHistory').click();
+      await expect(page.locator('#historicalPriceRows')).toContainText('متجر تجربة');
+      await inspect(page,'37-price-history');
+      await page.locator('#closePrices').click();
       await page.locator('#pending article').last().scrollIntoViewIfNeeded();
       await inspect(page, '04-shopping');
       const pendingMenu=page.getByRole('button',{name:'إجراءات حليب طازج'});
@@ -347,6 +388,12 @@ try {
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
     await setDoc(doc(db,'households/home'), {memberUids:[member.uid,partner.uid]});
+    await setDoc(doc(db,'households/home/access/roster'),{
+      schema:1,ownerUid:member.uid,lastChangedUid:member.uid,updatedAt:now,members:{
+        [member.uid]:{name:'أنت',role:'owner',invitationId:null},
+        [partner.uid]:{name:'أحد أفراد العائلة',role:'member',invitationId:null},
+      },
+    });
     const sample = [
       ['milk-fixture','حليب طازج','الألبان',2,'لتر','pending'],
       ['bread-fixture','خبز أسمر','المخبوزات',1,'ربطة','pending'],
@@ -358,6 +405,23 @@ try {
     await Promise.all(sample.map(([id,name,category,quantity,unit,status]) => setDoc(doc(db,'households/home/items',id), {
       name,category,quantity,unit,status,addedBy:member.uid,completedBy:status==='completed'?partner.uid:null,updatedAt:now,
     })));
+    const pricingReceipt='f'.repeat(64);
+    const priceCode='00000096385074';
+    await Promise.all([
+      setDoc(doc(db,'households/home/receipts/'+pricingReceipt),{
+        schema:2,status:'approved',importedBy:member.uid,purchaserUid:partner.uid,
+        lineCount:1,day:'2026-11-01',retailer:'متجر تجربة',totalFils:1250,subtotalFils:1250,discountFils:0,feeFils:0
+      }),
+      setDoc(doc(db,'households/home/receipts/'+pricingReceipt+'/lines/0'),{
+        label:'حليب طازج',quantityMilli:1000,unit:'لتر',unitFils:1250,discountFils:0,totalFils:1250,genericId:'milk-fixture'
+      }),
+      setDoc(doc(db,'households/home/barcodes/'+priceCode),{
+        nameAr:'حليب طازج',brand:'تجربة',netQuantity:1,netUnit:'لتر',packCount:1,genericId:'milk-fixture'
+      }),
+      setDoc(doc(db,'households/home/barcodes/'+priceCode+'/history/'+pricingReceipt+'-0'),{
+        receiptId:pricingReceipt,index:0,day:'2026-11-01',retailer:'متجر تجربة',quantityMilli:1000,totalFils:1250,discountFils:0
+      }),
+    ]);
     await Promise.all([
       setDoc(doc(db,'households/home/items/date-fixture'),{name:'تمر',category:'الفواكه',quantity:1,unit:'عبوة',status:'postponed',addedBy:member.uid,completedBy:null,updatedAt:now,postponement:{actorUid:member.uid,at:now,from:'pending',dueAt:null,reason:'للأسبوع القادم'}}),
       setDoc(doc(db,'households/home/items/soap-fixture'),{name:'صابون',category:'العناية الشخصية',quantity:2,unit:'حبة',status:'cancelled',addedBy:member.uid,completedBy:null,updatedAt:now,cancellation:{actorUid:member.uid,at:now,from:'pending',reason:'at_home',explanation:''}}),

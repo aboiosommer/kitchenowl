@@ -2,7 +2,7 @@ import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { collection, deleteField, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { actOnShoppingItem, saveShoppingItem } from '../public/purchases.js';
 import { cleanDisplayName, cleanHouseholdUsername, profileTone, saveDisplayName } from '../public/profiles.js';
 
@@ -135,16 +135,23 @@ test('scope pagination returns item history behind more recent unrelated activit
   assert.equal(next.docs[0].id,'seed-0');
 });
 
-test('the two-member allowlist controls profile access and past event ownership',async()=>{
+test('removed members lose live access and historical snapshots remain visible in the household',async()=>{
+  await env.withSecurityRulesDisabled(async context=>{
+    const db=context.firestore();
+    await updateDoc(doc(db,home),{accessMode:'roster-required'});
+    await setDoc(doc(db,home,'access','roster'),{
+      schema:1,ownerUid:'owner',lastChangedUid:'owner',updatedAt:serverTimestamp(),
+      members:{owner:{name:'Owner',role:'owner',invitationId:null},partner:{name:'Partner',role:'member',invitationId:null}},
+    });
+  });
   const owner=person('owner'), partner=person('partner');
   const item=doc(partner,home,'items','former-member-item');
   await saveDisplayName(partner,'partner','راشد');
   assert.equal(await saveShoppingItem(partner,item,{name:'قهوة',category:'أساسيات'},{quantity:1,unit:'عبوة'},'partner'),'added');
   const record=(await getDoc(item)).data();
   const oldEvent=activity(owner,record.eventId);
-  await assertFails(updateDoc(doc(owner,home),{memberUids:['owner','replacement']}));
-  await assertFails(setDoc(doc(owner,home,'access','roster'),{role:'owner'}));
-  await env.withSecurityRulesDisabled(context=>setDoc(doc(context.firestore(),home),{memberUids:['owner','replacement']}));
+  await updateDoc(doc(owner,home,'access','roster'),'members.partner',deleteField(),
+    'lastChangedUid','partner','updatedAt',serverTimestamp());
   await assertFails(getDoc(profile(partner,'partner')));
   await assertFails(updateDoc(profile(partner,'partner'),{displayName:'اسم آخر',updatedAt:serverTimestamp()}));
   assert.equal((await getDoc(oldEvent)).data().actorName,'راشد');

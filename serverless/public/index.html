@@ -21,6 +21,7 @@
     <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3zm4 1V7a4 4 0 0 1 8 0v2"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5M7 8v8m3-8v8m4-8v8m3-8v8"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01m7 0h.01m7 0h.01" stroke-width="3"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2 1-4.5 4.4 1 6.2-5.5-3-5.6 3 1.1-6.2L3 9.7l6.2-1z"/></symbol>
@@ -101,11 +102,12 @@
     <section id="sessionGate" class="state-card" hidden>
       <h2 id="gateHeading" tabindex="-1">التحقق من الحساب</h2>
       <p id="gateCopy" class="muted"></p>
-      <div class="gate-actions"><button type="button" id="retryGate" class="secondary" hidden>إعادة المحاولة</button><button type="button" id="gateLogout" class="text-button">تسجيل الخروج</button></div>
+      <div class="gate-actions"><button type="button" id="retryGate" class="secondary" hidden>إعادة المحاولة</button><button type="button" id="openFamilyRedeem" class="text-button">لدي رمز دعوة</button><button type="button" id="gateHouseholdPicker" class="text-button">بيوتي</button><button type="button" id="gateLogout" class="text-button">تسجيل الخروج</button></div>
     </section>
     <section id="home" hidden>
       <section id="shopping">
-        <div class="section-head"><div><h2 tabindex="-1">قائمة البيت</h2><p>المشتريات المشتركة</p></div><button class="action-chip" type="button" data-go="catalog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> إضافة</button></div>
+        <div class="section-head"><div><h2 tabindex="-1">قائمة البيت</h2><p id="householdLabel" dir="auto">المشتريات المشتركة</p></div><button class="action-chip" type="button" data-go="catalog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> إضافة</button></div>
+        <div class="quick-tools"><button type="button" id="openBarcode" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>مسح الباركود</button><button type="button" id="openReceipt" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>مسح الفاتورة</button></div>
         <div class="progress-card">
           <div class="progress-heading"><div><h3>تقدّم المشتريات</h3><p id="progressCopy">تُحدّث لكما مباشرة</p></div><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></div>
           <progress id="progressBar" value="0" max="1" aria-label="تقدّم المشتريات"></progress>
@@ -154,6 +156,7 @@
           <input id="householdUsername" name="householdUsername" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr">
           <button id="saveDisplayName" type="submit" class="secondary">حفظ الملف الشخصي</button>
         </form>
+        <div class="family-controls"><button type="button" id="openSpending" class="secondary">مصاريف المنزل</button><button type="button" id="openHouseholdPicker" class="secondary">تبديل البيت</button><button type="button" id="openFamily" class="secondary">إدارة أفراد العائلة</button><button type="button" id="verifyMemberEmail" class="text-button">تأكيد البريد الإلكتروني</button></div>
         <button class="secondary logout" id="openLogout" type="button"><svg class="icon" aria-hidden="true"><use href="#i-exit"/></svg> تسجيل الخروج</button>
       </section>
       <nav class="dock" aria-label="أقسام التطبيق">
@@ -235,6 +238,118 @@
           <button type="submit" class="secondary">حفظ التفضيلات</button>
         </form>
       </details>
+    </dialog>
+    <dialog id="receiptDialog" aria-labelledby="receiptHeading">
+      <div class="dialog-head"><h2 id="receiptHeading">مراجعة الفاتورة</h2><button type="button" id="closeReceipt" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <input class="sr-only file-picker" type="file" id="receiptImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple><label for="receiptImage" class="secondary picker-label">التقاط صورة الفاتورة أو اختيارها</label>
+      <div class="quick-tools"><button type="button" id="rotateReceipt" class="secondary">تدوير</button><button type="button" id="scanReceiptOcr" class="secondary">قراءة الصورة</button></div>
+      <details class="receipt-preprocess">
+        <summary>تحسين صورة الفاتورة</summary>
+        <label for="receiptLanguage">لغة الفاتورة</label><select id="receiptLanguage"><option value="eng">إنجليزية</option></select>
+        <label for="receiptCropTop">قص من الأعلى</label><input type="range" min="0" max="35" step="1" id="receiptCropTop" value="0">
+        <label for="receiptCropBottom">قص من الأسفل</label><input type="range" min="0" max="35" step="1" id="receiptCropBottom" value="0">
+        <label for="receiptCropSide">قص من الجانبين</label><input type="range" min="0" max="30" step="1" id="receiptCropSide" value="0">
+        <label for="receiptPerspective">تصحيح المنظور</label><input type="range" min="-35" max="35" step="1" id="receiptPerspective" value="0">
+        <label><input type="checkbox" id="receiptContrast"> تحسين التباين</label>
+      </details>
+      <img id="receiptPreview" alt="معاينة الفاتورة على الجهاز" hidden>
+      <progress id="receiptProgress" max="1" aria-label="تقدّم قراءة الفاتورة" hidden></progress><button type="button" id="stopReceiptOcr" class="text-button" hidden>إيقاف القراءة</button>
+      <p id="receiptStatus" role="status"></p>
+      <pre id="receiptHints" hidden></pre>
+      <form id="receiptReview">
+        <label for="receiptRetailer">المتجر</label><input id="receiptRetailer" maxlength="80" required>
+        <label for="receiptPurchaser">من اشترى؟</label><select id="receiptPurchaser"></select><label for="receiptDate">تاريخ الشراء</label><input id="receiptDate" type="date" required>
+        <div id="receiptLines" class="rows"></div>
+        <button type="button" class="secondary" id="addReceiptLine">إضافة سطر</button>
+        <label for="receiptDiscount">خصم الفاتورة (اختياري)</label><input id="receiptDiscount" inputmode="decimal" maxlength="14">
+        <label for="receiptFee">رسوم إضافية (اختياري)</label><input id="receiptFee" inputmode="decimal" maxlength="14">
+        <label for="receiptTotal">المبلغ المدفوع بالدينار الكويتي</label><input id="receiptTotal" inputmode="decimal" maxlength="14" required>
+        <label for="receiptDistinct">مرجع لتمييز فاتورتين متطابقتين (اختياري)</label><input id="receiptDistinct" maxlength="80" autocomplete="off">
+        <button type="submit" id="approveReceipt" class="primary">اعتماد الفاتورة</button>
+      </form>
+    </dialog>
+    <dialog id="priceDialog" aria-labelledby="priceHeading">
+      <div class="dialog-head"><h2 id="priceHeading">سجل أسعار العبوة</h2><button type="button" id="closePrices" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="historicalPriceProduct"></p>
+      <p class="muted">أسعار تاريخية من فواتير العائلة.</p>
+      <div id="historicalPriceRows" class="rows" aria-live="polite"></div>
+    </dialog>
+    <dialog id="reconcileDialog" aria-labelledby="reconcileHeading">
+      <div class="dialog-head"><h2 id="reconcileHeading">مطابقة الفاتورة بالقائمة</h2><button type="button" id="closeReconcile" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <form id="reconcileForm" hidden>
+        <label for="reconcileLine">السطر في الفاتورة</label><select id="reconcileLine"></select>
+        <label for="reconcileTarget">الغرض في القائمة</label><select id="reconcileTarget"></select>
+        <p id="reconcilePreview"></p>
+        <button class="primary" type="submit" id="applyReconcile" disabled>تأكيد تحديث القائمة</button>
+      </form>
+      <details id="reconcileExpenses" class="receipt-preprocess" hidden>
+        <summary>ربط بمصروف سابق</summary>
+        <label for="reconcileExpense">مصروف يدوي مطابق للمبلغ</label><select id="reconcileExpense"></select>
+        <button type="button" id="applyExpenseLink" class="secondary">اعتماد الربط المالي</button>
+      </details>
+      <p id="reconcileStatus" role="status"></p>
+    </dialog>
+    <dialog id="spendingDialog" aria-labelledby="spendingHeading">
+      <div class="dialog-head"><h2 id="spendingHeading">مصاريف المنزل</h2><button type="button" id="closeSpending" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <label for="spendingMonth">الشهر</label><input id="spendingMonth" type="month">
+      <div id="spendingTotals" role="status"></div>
+      <form id="spendingBudget" hidden>
+        <label for="budgetValue">ميزانية الفواتير لهذا الشهر بالدينار</label><input id="budgetValue" inputmode="decimal" maxlength="14" required>
+        <button class="primary" type="submit">حفظ الميزانية</button><p role="status" id="budgetStatus"></p>
+      </form>
+    </dialog>
+    <dialog id="barcodeDialog" aria-labelledby="barcodeHeading">
+      <div class="dialog-head"><h2 id="barcodeHeading">مسح الباركود</h2><button class="icon-button" type="button" id="closeBarcode" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <button type="button" class="secondary" id="startBarcodeCamera">فتح الكاميرا</button>
+      <video id="barcodeVideo" playsinline muted aria-label="معاينة الكاميرا" hidden></video>
+      <input class="sr-only file-picker" type="file" id="barcodeImage" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><label for="barcodeImage" class="secondary picker-label">اختيار صورة الباركود</label>
+      <form id="barcodeManual">
+        <label for="barcodeValue">إدخال الرمز يدوياً</label><input id="barcodeValue" dir="ltr" maxlength="48" autocapitalize="none" spellcheck="false" required>
+        <label for="barcodeFormat">نوع الرمز</label><select id="barcodeFormat"><option value="auto">رمز المنتج</option><option value="UPC_E">UPC-E</option><option value="CODE_128">Code 128</option></select>
+        <button type="submit" class="secondary">البحث عن الصنف</button>
+      </form>
+      <p id="barcodeStatus" role="status"></p>
+      <section id="barcodeMatch" hidden><p id="barcodeDetails"></p><button type="button" class="primary" id="barcodeAdd">إضافة إلى القائمة</button><button type="button" class="secondary" id="barcodePriceHistory">سجل الأسعار</button></section>
+      <form id="barcodeMapping" hidden>
+        <label for="barcodeProductSearch">بحث في دليل الأغراض</label><input id="barcodeProductSearch" type="search" placeholder="مثال: حليب" autocomplete="off"><label for="barcodeProduct">الغرض في الدليل</label><select id="barcodeProduct" required></select>
+        <label for="barcodeBrand">العلامة التجارية</label><input id="barcodeBrand" maxlength="80" required>
+        <label for="barcodeVariant">النكهة أو النوع (اختياري)</label><input id="barcodeVariant" maxlength="80">
+        <label for="barcodeSize">حجم العبوة</label><input id="barcodeSize" type="number" min="0.001" max="100000" step="0.001" inputmode="decimal" required>
+        <label for="barcodeNetUnit">وحدة القياس</label><select id="barcodeNetUnit"><option>غرام</option><option>كغ</option><option>مل</option><option>لتر</option><option>حبة</option></select>
+        <label for="barcodePack">عدد العبوات</label><input id="barcodePack" type="number" min="1" max="100" step="1" value="1" required>
+        <button class="primary" type="submit">حفظ الرمز واختيار الكمية</button>
+      </form>
+    </dialog>
+    <dialog id="householdPicker" aria-labelledby="householdPickerHeading">
+      <div class="dialog-head"><h2 id="householdPickerHeading">بيوتي</h2><button id="closeHouseholdPicker" type="button" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="householdPickerStatus" role="status"></p>
+      <div id="householdChoices" class="family-controls"></div>
+    </dialog>
+    <dialog id="familyDialog" aria-labelledby="familyHeading">
+      <div class="dialog-head"><h2 id="familyHeading">إدارة أفراد العائلة</h2><button class="icon-button" type="button" id="closeFamily" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="familyStatus" role="status"></p>
+      <div id="familyList" class="rows"></div>
+      <form id="householdRename" hidden>
+        <label for="householdNewName">اسم البيت</label><input id="householdNewName" maxlength="80" required>
+        <button type="submit" class="secondary">حفظ الاسم</button>
+      </form>
+      <form id="familyCreateInvite" hidden>
+        <h3>إضافة فرد</h3><label for="familyName">الاسم الظاهر</label><input id="familyName" maxlength="60" required>
+        <label for="familyEmail">البريد الإلكتروني</label><input id="familyEmail" type="email" maxlength="254" autocomplete="off" required>
+        <p class="muted">شارك رمز الدعوة مع صاحب البريد وحده. يحتاج إلى حساب ينشئه مسؤول المشروع، ثم يؤكد بريده ويطلب الانضمام.</p>
+        <button type="submit" class="primary">إنشاء دعوة</button>
+      </form>
+      <label id="familyInviteOutput" class="family-code" hidden>رمز الدعوة<input id="familyInviteCode" readonly dir="ltr" autocomplete="off"></label>
+      <div id="familyInvitations" class="rows" aria-label="الدعوات"></div>
+    </dialog>
+    <dialog id="familyRedeemDialog" aria-labelledby="familyRedeemHeading">
+      <div class="dialog-head"><h2 id="familyRedeemHeading">الانضمام إلى العائلة</h2><button class="icon-button" type="button" id="closeFamilyRedeem" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <form id="familyRedeem">
+        <label for="familyRedeemCode">رمز الدعوة</label><input id="familyRedeemCode" dir="ltr" minlength="20" maxlength="20" autocapitalize="none" spellcheck="false" required>
+        <button class="primary" type="submit">طلب الانضمام</button>
+        <button id="verifyInviteEmail" type="button" class="text-button">تأكيد البريد الإلكتروني</button>
+        <p id="familyRedeemStatus" role="status"></p>
+      </form>
     </dialog>
     <dialog id="logoutDialog" aria-labelledby="logoutHeading">
       <form method="dialog">

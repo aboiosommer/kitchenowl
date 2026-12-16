@@ -1,9 +1,19 @@
 import { initializeNotifications } from './notifications.js';
+import { createCatalogThumbnail } from './catalog-media.js';
+import { asHouseholdPackage, createCommercialPackagePicker, packageSizeLabel, searchHouseholdPackages } from './commercial-packages.js';
 import { initializeHouseholdProfiles } from './profiles.js';
+import { outstandingManualExpenses } from './receipt-store.js';
+import { initializePriceHistory } from './price-history.js';
+import { initializeReconciliation } from './receipt-reconcile.js';
+import { initializeReceipts } from './receipts.js';
+import { initializeScanner } from './scanner.js';
+import { initializeFamily } from './family.js';
+import { readHouseholdRoute, favoriteStorageKey } from './tenant-context.js';
+import { discoverHouseholds } from './household-directory.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
-import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
+import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocFromServer, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
 import { createCatalogIndex, exactCatalogMatch, searchCatalog } from './catalog-search.js';
 import { firebaseConfig } from './firebase-config.js';
 import { actOnShoppingItem, cancellationReasons, dueDate, isDue, kuwaitDate, kuwaitDay, parseFils, saveShoppingItem, transitionShoppingItem } from './purchases.js';
@@ -13,11 +23,13 @@ const app = initializeApp(firebaseConfig);
 const auth = initializeAuth(app, { persistence: browserSessionPersistence });
 const db = initializeFirestore(app, { localCache: memoryLocalCache() });
 if (MANZIL_EMULATOR) {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  connectAuthEmulator(auth, 'http://127.0.0.1:'+MANZIL_AUTH_EMULATOR_PORT, { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', MANZIL_FIRESTORE_EMULATOR_PORT);
 }
 
-const itemRef = collection(db, 'households/home/items');
+const householdId = readHouseholdRoute(location.search);
+const household = 'households/' + (householdId ?? '_invalid');
+const itemRef = collection(db, household+'/items');
 const tabs = ['shopping', 'catalog', 'history', 'account'];
 const number = new Intl.NumberFormat('ar-KW', { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat('ar-KW', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuwait' });
@@ -25,11 +37,11 @@ const normalize = name => name.normalize('NFKC').toLowerCase().trim().replace(/\
 const categoryLabel = category => category.replace(/^[^\p{L}\p{N}]+/u, '');
 const busy = new Set();
 let waitingForReload=false, protectedNavigation=false;
-let current = null, session = 0, stop = null, allowed = false, online = false;
+let current = null, session = 0, stop = null, stopRoster = null, allowed = false, online = false;
 let rows = [], catalogState = 'idle', favorites = new Set();
 let chosen = null, quantity = 1, archiveRequest = 0, currentTab = 'shopping';
 const addQueue=createQuickAddQueue({
-  identifier:()=>doc(collection(db,'households/home/activity')).id,
+  identifier:()=>doc(collection(db,household+'/activity')).id,
   online:()=>online,
   active:owner=>allowed && owner===session && Boolean(current),
   submit:(entry,replay)=>saveShoppingItem(db,doc(itemRef,entry.id),entry.product,entry.selection,entry.uid,entry.expected,
@@ -79,11 +91,11 @@ function notice(text = '', error = false) {
 }
 
 const householdProfiles=initializeHouseholdProfiles({
-  db,auth,canWrite:()=>allowed && online && Boolean(current),
+  db,auth,household,canWrite:()=>allowed && online && Boolean(current),
   onChange:()=>{ if (allowed) render(); },announce:notice,
 });
 const notifications=initializeNotifications({
-  db,household:'home',allowed:()=>allowed,online:()=>online,open:openDialog,
+  db,household:householdId ?? '_invalid',allowed:()=>allowed,online:()=>online,open:openDialog,
   goToHistory:(id,name)=>{
     selectTab('history',true);
     showActivity(id ? {id,name} : undefined);
@@ -300,7 +312,7 @@ function updateFavorites(key) {
   if (!allowed || !current) return;
   if (favorites.has(key)) favorites.delete(key);
   else favorites.add(key);
-  try { localStorage.setItem('manzil-favorites-' + current.uid, JSON.stringify([...favorites])); } catch {}
+  try { localStorage.setItem(favoriteStorageKey(householdId,current.uid), JSON.stringify([...favorites])); } catch {}
   renderCatalog();
   [...$('cards').querySelectorAll('[data-favorite]')].find(control => control.dataset.favorite === key)?.focus({ preventScroll: true });
 }
@@ -424,7 +436,8 @@ function historyRank(view) {
 
 function catalogCard(item, count) {
   const card = element('div','product');
-  const addDetails = button('',()=>choose(item),'product-main',iconFor(item));
+  const addDetails = button('',()=>choose(item),'product-main');
+  addDetails.append(createCatalogThumbnail(item,icon(iconFor(item))));
   addDetails.append(element('span','product-name',item.nameAr));
   if (item.nameEn && item.nameEn !== item.nameAr) {
     const secondary = element('bdi','product-en',item.nameEn);
@@ -451,6 +464,28 @@ function catalogCard(item, count) {
   return card;
 }
 
+async function findRegisteredPackages(phrase){
+  const active=session;
+  const root=$('cards');
+  const unchanged=()=>active===session&&allowed&&currentTab==='catalog'&&$('search').value.trim()===phrase;
+  root.replaceChildren(state('search','جارٍ البحث في العبوات المسجّلة…',''));
+  try {
+    const snapshot=await getDocsFromServer(query(collection(db,household+'/barcodes'),limit(25)));
+    if(!unchanged())return;
+    const packages=snapshot.docs.map(row=>asHouseholdPackage(row.id,row.data(),row.data().genericId)).filter(Boolean);
+    const results=searchHouseholdPackages(packages,phrase);
+    root.replaceChildren(...(results.length?results.map(product=>{
+      const generic=productByKey.get(product.genericId)??customCatalogItems().find(item=>item.key===product.genericId);
+      const card=element('article','registered-package');
+      const title=element('strong',null,product.nameAr);
+      const detail=element('small',null,[product.brand,product.variant,packageSizeLabel(product)].filter(Boolean).join(' · '));
+      const open=button('اختيار العبوة',()=>{if(generic)choose(generic,{mapping:{id:product.id,data:snapshot.docs.find(doc=>doc.id===product.id).data()}});},'secondary');
+      open.disabled=!generic;
+      card.append(title,detail,open);
+      return card;
+    }):[state('search','لم نعثر على عبوات مسجّلة مطابقة','يمكنك البحث باسم الغرض العام أو تسجيل الباركود يدوياً.')]));
+  } catch {if(unchanged())root.replaceChildren(state('offline','تعذر تحميل العبوات المسجّلة','حاول مجدداً عند عودة الاتصال.'));}
+}
 function catalogDataRevision(){
   const values=[];
   for(const row of rows){
@@ -521,7 +556,9 @@ function renderCatalog() {
       catalogView==='frequent' ? ['clock','لا توجد مشتريات متكررة','ستظهر الأغراض التي اشتريتموها أكثر من مرة.'] :
       catalogView==='recent' ? ['clock','لا توجد مشتريات حديثة','ستظهر الأغراض بعد إتمام الشراء.'] :
       ['search','لم نعثر على أغراض مطابقة','جرّب كلمة أخرى أو أضف غرضاً جديداً.'];
-    root.replaceChildren(state(...detail));
+    const searchPackages=query && !starred && catalogView==='browse'
+      ? button('البحث في العبوات المسجّلة',()=>findRegisteredPackages(query),'secondary','search') : undefined;
+    root.replaceChildren(state(...detail,searchPackages));
     return;
   }
   $('catalogCount').textContent = 'الأغراض: '+number.format(products.length);
@@ -614,10 +651,12 @@ $('quantityForm').onsubmit = event => {
   event.preventDefault();
   const selected = chosen;
   const unit = $('unit').value;
+  const commercialPreference=packagePicker.selection();
+  if (!commercialPreference) { notice('اختر العبوة أو الماركة من سجل الأسرة.',true);return; }
   $('quantityDialog').close();
-  if (selected && unit) queueShoppingItem(selected.item,{quantity,unit},selected.expected);
+  if (selected && unit) queueShoppingItem(selected.item,{quantity,unit,commercialPreference},selected.expected);
 };
-function choose(item) {
+function choose(item,{mapping,preference}={}) {
   if (!allowed || !online) return;
   const previous = rows.find(row => row.id === item.key);
   if (previous?.status === 'pending') {
@@ -629,6 +668,7 @@ function choose(item) {
     return;
   }
   chosen = { item, expected: previous };
+  packagePicker.start(item,{mapping,preference:preference??previous?.commercialPreference});
   $('chosenName').textContent = item.nameAr;
   setQuantity(previous?.quantity ?? 1);
   const subgroup = categoryById.get(item.categoryId)?.subcategories.find(row=>row.id===item.subcategoryId);
@@ -656,7 +696,7 @@ const lifecycleLabels = {added:'إضافة', edited:'تعديل', postponed:'ت�
 const unitsForEdit = ['حبة','كغ','غرام','لتر','عبوة','علبة','كرتون','ربطة'];
 let itemAction = null;
 let activityRequest = 0;
-let activityPage=null;
+let activityPage = null;
 let renderedKuwaitDay = '';
 const currency = new Intl.NumberFormat('ar-KW',{style:'currency',currency:'KWD'});
 const eventTime = new Intl.DateTimeFormat('ar-KW',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuwait'});
@@ -843,7 +883,7 @@ async function loadActivityPage(page) {
   try {
     const scope=page.itemId ? [where('itemId','==',page.itemId)] : [];
     const after=page.cursor ? [startAfter(page.cursor)] : [];
-    const snapshot=await getDocsFromServer(query(collection(db,'households/home/activity'),
+    const snapshot=await getDocsFromServer(query(collection(db,household+'/activity'),
       ...scope,orderBy('at','desc'),...after,limit(20)));
     if (!currentPage()) return;
     const cards=snapshot.docs.map(document=>eventCard(document.data()));
@@ -882,6 +922,9 @@ function rowElement(item, view) {
   if (view === 'archive' && item.updatedAt) labels.push(date.format(item.updatedAt.toDate()));
   if (item.priority && item.priority!=='normal') labels.push(priorityLabels[item.priority]);
   if (item.spending) labels.push(currency.format(item.spending.totalFils/1000));
+  if(item.commercialPreference?.mode==='brand')labels.push('الماركة المفضلة: '+item.commercialPreference.brand);
+  if(item.commercialPreference?.mode==='size')labels.push('حجم العبوة: '+packageSizeLabel(item.commercialPreference));
+  if(item.commercialPreference?.mode==='exact')labels.push(item.commercialPreference.acceptsAlternatives?'عبوة مفضلة':'العبوة المحددة فقط');
   details.append(title, element('small', null, labels.join(' · ')));
   if (item.completedBy) {
     const purchaser=actorName(item.completedBy);
@@ -912,7 +955,7 @@ function rowElement(item, view) {
     action.disabled=!online || busy.has(item.id);
     row.append(action);
   }
-  if (['pending','postponed','cancelled'].includes(view)) {
+  if (['pending','postponed','cancelled','completed','archive'].includes(view)) {
     const action=button('',()=>openItemActions(item),'icon-button item-more','more');
     action.setAttribute('aria-label','إجراءات '+item.name);
     action.disabled=!online || busy.has(item.id);
@@ -1009,8 +1052,49 @@ function showGate(title, description, retry = false) {
   $('sessionGate').hidden = false;
 }
 
+const householdPicker = $('householdPicker');
+let householdPickerRequest = 0;
+async function openHouseholdPicker() {
+  if (!current) return;
+  const user = current, active = session, request = ++householdPickerRequest;
+  const choices = $('householdChoices'), status = $('householdPickerStatus');
+  choices.replaceChildren();
+  status.textContent = 'جارٍ التحقق من البيوت المتاحة…';
+  openDialog(householdPicker);
+  const stillOpen = () => request === householdPickerRequest && active === session &&
+    user === current && householdPicker.open;
+  try {
+    const households = await discoverHouseholds(db, user.uid);
+    if (!stillOpen()) return;
+    status.textContent = households.length ? '' : 'لا توجد بيوت متاحة لهذا الحساب.';
+    for (const { id, name } of households) {
+      const link = element('a', 'secondary', name);
+      link.dir = 'auto';
+      const route = new URLSearchParams(id === 'home' ? {} : {household:id});
+      link.href = location.pathname + (route.size ? '?' + route.toString() : '');
+      if (allowed && id === householdId) link.setAttribute('aria-current', 'true');
+      choices.append(link);
+    }
+  } catch {
+    if (stillOpen()) status.textContent = 'تعذّر التحقق. اتصل بالإنترنت وحاول مجدداً.';
+  }
+}
+
+$('openHouseholdPicker').onclick = openHouseholdPicker;
+$('gateHouseholdPicker').onclick = openHouseholdPicker;
+$('closeHouseholdPicker').onclick = () => householdPicker.close();
+householdPicker.addEventListener('close', () => {
+  ++householdPickerRequest;
+  $('householdChoices').replaceChildren();
+});
+
 function clearHousehold() {
   allowed = false;
+  $('householdLabel').textContent = 'المشتريات المشتركة';
+  householdProfiles.clear();
+  notifications.clear();
+  activityPage=null;
+  $('loadMoreActivity').hidden=true;
   rows = [];
   archiveCache = null;
   archiveTask = null;
@@ -1023,26 +1107,26 @@ function clearHousehold() {
   renderAddStatus();
   $('home').hidden = true;
   document.body.classList.remove('signed-in');
-  householdProfiles.clear();
-  notifications.clear();
-  activityPage=null;
-  $('loadMoreActivity').hidden=true;
   $('activityScope').textContent='';
   $('priorityFilter').value='';
   for (const id of ['pending', 'postponed', 'cancelled', 'completed', 'archive', 'activity', 'cards']) $(id).replaceChildren();
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   chosen = null;
+  packagePicker.clear();
   setConnection(false);
 }
 
 function subscribe(user) {
   const active = ++session;
   stop?.();
+  stopRoster?.();
   stop = null;
+  stopRoster = null;
   current = user;
   clearHousehold();
   $('authShell').hidden = Boolean(user);
   $('sessionGate').hidden = !user;
+  $('openFamilyRedeem').hidden = !householdId;
   $('search').value = '';
   $('customName').value = '';
   $('email').value = '';
@@ -1059,8 +1143,18 @@ function subscribe(user) {
   favorites = new Set();
   notice();
   if (!user) return;
+  if (!householdId) {
+    showGate('رابط البيت غير صالح','افتح رابطاً صالحاً من مسؤول البيت.');
+    return;
+  }
   showGate('جارٍ التحقق من الحساب…', 'نفتح قائمة البيت بعد التحقق من صلاحية الحساب.');
-  try { favorites = new Set(JSON.parse(localStorage.getItem('manzil-favorites-' + user.uid) ?? '[]')); } catch {}
+  try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteStorageKey(householdId,user.uid)) ?? '[]')); } catch {}
+  stopRoster = onSnapshot(doc(db,household+'/access/roster'),{includeMetadataChanges:true},snapshot=>{
+    if (active!==session || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+    householdProfiles.setRole(snapshot.data()?.members?.[user.uid]?.role ?? 'member');
+  },()=>{
+    if (active===session) householdProfiles.setRole('member');
+  });
   stop = onSnapshot(itemRef, { includeMetadataChanges: true }, snapshot => {
     if (active !== session || snapshot.metadata.hasPendingWrites) return;
     if (snapshot.metadata.fromCache && !allowed) {
@@ -1076,6 +1170,11 @@ function subscribe(user) {
       $('sessionGate').hidden = true;
       $('home').hidden = false;
       document.body.classList.add('signed-in');
+      if (householdId !== 'home') $('householdLabel').textContent = householdId;
+      getDocFromServer(doc(db,household,'settings','profile')).then(profile=>{
+        const name=profile.data()?.name;
+        if (active===session && allowed && typeof name==='string' && name.length<=80) $('householdLabel').textContent=name;
+      }).catch(()=>{});
     }
     if(contentChanged){
       rows = snapshot.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() }));
@@ -1124,7 +1223,39 @@ window.addEventListener('online', async () => {
     // Wait for the live listener to reconnect before enabling writes.
   }
 });
+const spendingDay=entry=>kuwaitDate(entry.spending.date?.toDate()??entry.updatedAt.toDate());
+async function manualEntries(month) {
+  const archive=await getArchive();
+  const source=[...rows.filter(row=>row.status==='completed'),
+    ...archive.map(entry=>({...entry,id:entry.key}))].filter(row=>row.spending&&row.updatedAt);
+  return outstandingManualExpenses(db,source,month,spendingDay,household);
+}
+const reconcile=initializeReconciliation({db,auth,household,open:openDialog,manualEntries,items:()=>allowed&&online?rows:[]});
+async function manualSpending(month) {
+  const actual=await manualEntries(month);
+  return {count:actual.length,fils:actual.reduce((sum,row)=>sum+row.spending.totalFils,0)};
+}
+async function spendingCategories(){
+  if(catalogState==='idle')await loadCatalog();
+  return key=>categoryById.get(productByKey.get(key)?.categoryId)?.nameAr;
+}
+initializeReceipts({db,auth,household,open:openDialog,reconcile,manualSpending,categoryLookup:spendingCategories,available:()=>allowed&&online});
+const showPrices=initializePriceHistory({db,auth,household,open:openDialog});
+const packagePicker=createCommercialPackagePicker({db,auth,household,available:()=>allowed&&online,showPrices});
+$('quantityForm').querySelector('[type=submit]').before(packagePicker.element);
+initializeScanner({db,auth,household,open:openDialog,available:()=>allowed&&online,choose,showPrices,catalog:async()=>{
+  if (catalogState==='idle') await loadCatalog();
+  return [...productByKey.values(),...customCatalogItems()];
+}});
+initializeFamily({db,auth,household,open:openDialog,allowed:()=>allowed&&online,onNameChange:name=>{$('householdLabel').textContent=name;}});
 onAuthStateChanged(auth, subscribe);
+// A restored page may predate a household switch, sign-out, or revocation.
+window.addEventListener('pagehide', event => {
+  if (event.persisted) $('home').hidden = true;
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
 
 if ('serviceWorker' in navigator) {
   const wasControlled = Boolean(navigator.serviceWorker.controller);

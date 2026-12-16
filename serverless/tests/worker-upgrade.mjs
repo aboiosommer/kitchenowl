@@ -12,7 +12,7 @@ const before=new Map(await Promise.all(names.map(async name=>{
   assert.equal(response.status,200,name);
   return [name,Buffer.from(await response.arrayBuffer())];
 })));
-assert.doesNotMatch(before.get('index.html').toString(),/id="addStatus"/);
+assert.doesNotMatch(before.get('index.html').toString(),/id="receiptContrast"/);
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
   '.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 
@@ -20,7 +20,7 @@ for (const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]) {
   let useCandidate=false;
   const server=createServer(async (req,res)=>{
     const file=new URL(req.url,'http://local').pathname.slice(1)||'index.html';
-    if(!/^[A-Za-z0-9_.-]+$/.test(file)) {res.writeHead(404).end();return;}
+    if(!/^(?:catalog-media\/)?[A-Za-z0-9_.-]+$/.test(file)) {res.writeHead(404).end();return;}
     try {
       const bytes=useCandidate?await readFile(join('.test-dist',file)):before.get(file);
       if(!bytes) {res.writeHead(404).end();return;}
@@ -43,11 +43,11 @@ for (const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]) {
       await (await navigator.serviceWorker.getRegistration()).update();
       await Promise.race([activated,new Promise((_,reject)=>setTimeout(()=>reject(Error('No activation')),15000))]);
     }).catch(error=>{if(!/context was destroyed|navigation/i.test(error.message))throw error;});
-    await page.waitForFunction(()=>Boolean(document.querySelector('#addStatus')),null,{timeout:20000});
+    await page.waitForFunction(()=>Boolean(document.querySelector('#receiptContrast') && document.querySelector('#addStatus')),null,{timeout:20000});
     await ctx.setOffline(true);
     await page.reload();
     await page.locator('#login').waitFor();
-    await page.waitForFunction(()=>Boolean(document.querySelector('#addStatus')));
+    await page.waitForFunction(()=>Boolean(document.querySelector('#receiptContrast') && document.querySelector('#addStatus')));
     const cached=await page.evaluate(async()=>{
       const versions=(await caches.keys()).filter(name=>name.startsWith('manzil-static-'));
       const keys=(await Promise.all(versions.map(async name=>(await caches.open(name)).keys()))).flat();

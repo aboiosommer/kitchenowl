@@ -229,6 +229,59 @@ legend {font-weight:750;font-size:.84rem}
 .priority-field {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:0 10px}
 .priority-field select {inline-size:min(55%,155px);min-block-size:44px}
 
+.family-controls {display:grid;gap:6px;margin-block-start:12px}
+.family-row {flex-wrap:wrap}
+.family-row button {min-block-size:44px;font-size:.8rem}
+#familyCreateInvite, #familyInvitations {margin-block-start:14px}
+#familyInviteCode, #familyRedeemCode {text-align:start}
+
+.quick-tools {display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+#barcodeVideo {display:block;margin-block:8px;inline-size:100%;max-block-size:250px;background:var(--soft);border-radius:12px}
+#barcodeManual button, #barcodeMapping button {margin-block-start:8px}
+
+#receiptPreview {display:block;object-fit:contain;margin-block:8px;inline-size:100%;max-block-size:190px}
+.receipt-line {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border:1px solid var(--line);border-radius:12px}
+.receipt-line label:first-child {grid-column:1/-1}
+#receiptLines {margin-block:12px}
+#receiptHints {white-space:pre-wrap;overflow-wrap:anywhere;max-block-size:160px;overflow:auto;color:var(--muted)}
+#approveReceipt {margin-block-start:12px}
+
+.picker-label {display:inline-flex;align-items:center;min-block-size:44px;padding-inline:12px;cursor:pointer;margin-inline-end:6px}
+.file-picker:focus-visible + .picker-label {outline:2px solid var(--focus);outline-offset:3px}
+
+.receipt-preprocess {margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+.receipt-preprocess summary {min-block-size:44px;align-content:center;cursor:pointer}
+.receipt-preprocess input[type=range] {display:block;min-block-size:44px;inline-size:100%;accent-color:var(--action)}
+.receipt-preprocess label:has(input[type=checkbox]) {display:flex;min-block-size:44px;align-items:center;gap:8px}
+
+.price-trend {display:grid;gap:3px;margin-block:7px;font-size:.78rem}
+.price-trend meter {inline-size:100%;accent-color:var(--action)}
+#barcodePriceHistory {margin-block-start:8px}
+
+.profile-form { display: grid; gap: .55rem; margin-block: 1.1rem; }
+.profile-form input { inline-size: 100%; }
+.profile-form button { justify-self: start; margin-block-start: .15rem; }
+#profileAvatarIcon[hidden], #profileInitial[hidden] { display: none; }
+.profile-edit { display: flex; align-items: center; gap: .5rem; }
+.profile-edit input { min-inline-size: 0; flex: 1; }
+.profile-edit button { flex: none; }
+#profileAvatar[data-tone="1"] { background: #41614d; color: #fff; }
+#profileAvatar[data-tone="2"] { background: #654e83; color: #fff; }
+#profileAvatar[data-tone="3"] { background: #3b6274; color: #fff; }
+#profileInitial { font-weight: 700; }
+#profileRole { margin: .15rem 0; }
+.item-attribution { display: block; }
+.activity-page { margin-block-start: .75rem; }
+
+.catalog-thumbnail {position:relative;display:grid;place-items:center;inline-size:64px;block-size:45px;margin-block-end:3px}
+.catalog-thumbnail>* {grid-area:1/1}
+.catalog-thumbnail-image {inline-size:100%;block-size:100%;object-fit:contain}
+.registered-package {display:grid;align-content:start;gap:5px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);min-inline-size:0;overflow-wrap:anywhere}
+.registered-package small {color:var(--muted);font-size:.78rem}
+.commercial-package-picker {margin-block:11px;border:1px solid var(--line);border-radius:13px;padding:8px 10px}
+.commercial-package-picker summary {cursor:pointer;min-block-size:44px;align-content:center}
+.commercial-package-picker label {margin-block-start:8px}
+.commercial-package-details {display:grid;gap:4px;margin-block:6px;overflow-wrap:anywhere}
 .add-status {position:fixed;z-index:7;inset-inline:max(14px,var(--safe-right)) max(14px,var(--safe-left));inset-block-end:calc(76px + var(--safe-bottom));max-inline-size:540px;margin-inline:auto;padding:7px 10px;max-block-size:min(32dvh,185px);overflow:auto;pointer-events:none;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
 .add-status-row {display:flex;align-items:center;gap:8px;min-block-size:40px}
 .add-status-row button {pointer-events:auto}

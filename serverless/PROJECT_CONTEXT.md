@@ -6,6 +6,20 @@ MANZIL is an Arabic-first household PWA in `aboiosommer/kitchenowl/serverless`. 
 
 The prior verified production baseline is `5f2975d13cc9e9a715e802c5781621063a722586`. Identity is additive and holds the same two-member authority under `households/home.memberUids`. Existing events retain their sealed UID and, when captured, their display-name snapshot. V2.3 receipt, imagery, historical price, budget and roster work is maintained on `manzil/smart-household-intelligence-v23`. Keep that development branch separate from production until its applicable release gates pass.
 
+## V2.4 development
+
+On 16 December 2026 the dedicated integration branch joined production Release A with the tenant foundations and V2.3 features. The original allowlist remains active before the explicit migration marker. Navigation discovers server-authorized household profiles from the signed-in user’s private operator-managed directory hints. In-app read state and preferences are household scoped. No external provider or production roster was provisioned.
+
+See [integration](V24_INTEGRATION_REPORT.md), [architecture](ARCHITECTURE.md), [tenant security](MULTI_TENANCY_SECURITY.md), [push design](PUSH_NOTIFICATION_DESIGN.md), [capacity](FREE_TIER_CAPACITY.md) and [release readiness](RELEASE_READINESS.md).
+
+## Verified Release A
+
+On 16 December 2026 the in-app notification center went live at [MANZIL](https://manzil-bdcbf.web.app). Hosting release `1797390894210000` serves commit [cf90f46](https://github.com/aboiosommer/kitchenowl/commit/cf90f468e80c0a60c1dbe400da09c27814d878cb). The active Rules release uses ruleset `0a3c3950-496a-4ad7-a5b3-d8e177865e3d`. It preserves the existing access authority, profile schema, and activity index. No new index was needed.
+
+The release passed 24 automated checks, Chromium and WebKit mobile workflows, and the offline worker upgrade in both engines. The GitHub release checks were [Firebase feasibility](https://github.com/aboiosommer/kitchenowl/actions/runs/49707514774), [web build](https://github.com/aboiosommer/kitchenowl/actions/runs/49707514781), and [security checks](https://github.com/aboiosommer/kitchenowl/actions/runs/49707514780). Independent HTTPS verification matched all 13 assets to the tested build. Anonymous profile, notification-state and shopping reads returned 403. The two existing Auth identities and email fields, membership, shopping and archived purchase fingerprints matched before and after. Billing stayed disabled and unlinked.
+
+If the interface needs rollback, restore Hosting release `1797335669801000` from the same site's history and retain the compatible additive Rules. The tenant candidate is published independently at [87e0c6a](https://github.com/aboiosommer/kitchenowl/commit/87e0c6ab2925e952e6728391f4dfd3e748e6e397). It passed 55 synthetic checks and four browser workflows. The original production household and access mode remain unchanged.
+
 ## Architecture decisions and traceability
 
 | Work | Implementation and authority | Evidence and release gate |
