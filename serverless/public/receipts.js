@@ -38,14 +38,14 @@ function createLine(approved={}) {
   return wrapper;
 }
 
-export function initializeReceipts({db,auth,open,available,reconcile,manualSpending,categoryLookup}) {
+export function initializeReceipts({db,auth, household,open,available,reconcile,manualSpending,categoryLookup}) {
   const dialog=get('receiptDialog'), lines=get('receiptLines'), status=get('receiptStatus'), progress=get('receiptProgress');
   if (MANZIL_EXPERIMENTAL_ARABIC_OCR) {
     const language = get('receiptLanguage');
     language.add(new Option('عربية تجريبية', 'ara'));
     language.add(new Option('عربية وإنجليزية تجريبية', 'both'));
   }
-  const receipts=collection(db,'households/home/receipts');
+  const receipts=collection(db,household+'/receipts');
   let worker, images=[], angle=0, attempt=0, spendingAttempt=0;
   const revoke=()=>{
     for(const image of images) URL.revokeObjectURL(image);
@@ -73,7 +73,7 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
     const uid=auth.currentUser?.uid;
     purchaser.replaceChildren(new Option('أنا',uid));
     try {
-      const roster=await getDocFromServer(doc(db,'households/home/access/roster'));
+      const roster=await getDocFromServer(doc(db,household+'/access/roster'));
       if(!dialog.open || auth.currentUser?.uid!==uid)return;
       for(const [member,profile] of Object.entries(roster.data()?.members??{})) {
         if(member!==uid) purchaser.add(new Option(profile.name,member));
@@ -166,7 +166,7 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
           const code=barcodeKey(line.barcode);
           if(!code) throw Error('unrecognized barcode');
           if(!checked.has(code.id)){
-            const linked=await getDocFromServer(doc(db,'households/home/barcodes',code.id));
+            const linked=await getDocFromServer(doc(db,household+'/barcodes',code.id));
             if(!linked.exists())throw Error('unregistered barcode');
             checked.set(code.id,linked.data());
           }
@@ -225,7 +225,7 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
     const state=spendingModel, cents=scaledDecimal(read('budgetValue'));
     if(!state || cents===null) {get('budgetStatus').textContent='أدخل ميزانية صالحة بالدينار الكويتي.';return;}
     try {
-      await setDoc(doc(db,'households/home/budgets',state.month),{fils:cents,updatedAt:serverTimestamp(),updatedBy:state.uid});
+      await setDoc(doc(db,household+'/budgets',state.month),{fils:cents,updatedAt:serverTimestamp(),updatedBy:state.uid});
       if(spendingModel===state)refreshSpending();
     } catch {
       if(spendingModel===state)get('budgetStatus').textContent='تعذر تحديث الميزانية لهذا الحساب.';
@@ -247,8 +247,8 @@ export function initializeReceipts({db,auth,open,available,reconcile,manualSpend
       const prior=previousMonth(month);
       const [currentReceipts,older,budget,roster,manual]=await Promise.all([
         readMonth(receipts,month,valid,{includeVoided:true}),readMonth(receipts,prior,valid),
-        getDocFromServer(doc(db,'households/home/budgets',month)),
-        getDocFromServer(doc(db,'households/home/access/roster')),
+        getDocFromServer(doc(db,household+'/budgets',month)),
+        getDocFromServer(doc(db,household+'/access/roster')),
         manualSpending(month).catch(()=>null),
       ]);
       if(!valid())return;

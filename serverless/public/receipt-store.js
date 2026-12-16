@@ -147,15 +147,15 @@ export async function linkManualExpense(db,receipts,id,lineIndex,item,uid) {
   });
 }
 
-export async function outstandingManualExpenses(db,entries,month,dayFor) {
+export async function outstandingManualExpenses(db,entries,month,dayFor,household='households/home') {
   const candidates=month?entries.filter(row=>dayFor(row).startsWith(month+'-')):entries;
   const remaining=[];
   for(let index=0;index<candidates.length;index+=parallelLimit){
     const batch=await Promise.all(candidates.slice(index,index+parallelLimit).map(async row=>{
-      const reference=doc(db,'households/home/spendingLinks',row.id,'cycles',row.cycle??'legacy');
+      const reference=doc(db,household+'/spendingLinks',row.id,'cycles',row.cycle??'legacy');
       const link=(await getDocFromServer(reference)).data();
       if(!link)return row;
-      const receipt=(await getDocFromServer(doc(db,'households/home/receipts',link.receiptId))).data();
+      const receipt=(await getDocFromServer(doc(db,household+'/receipts',link.receiptId))).data();
       return receipt?.status==='approved' && receipt.day.slice(0,7)===dayFor(row).slice(0,7) ? null : row;
     }));
     remaining.push(...batch.filter(Boolean));

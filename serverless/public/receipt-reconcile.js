@@ -5,10 +5,10 @@ import { receiptItemMilli, reconcilePurchase } from './purchases.js';
 const byId=id=>document.getElementById(id);
 const number=new Intl.NumberFormat('ar-KW',{maximumFractionDigits:3});
 
-export function initializeReconciliation({db,auth,open,items,manualEntries}) {
+export function initializeReconciliation({db,auth, household,open,items,manualEntries}) {
   const dialog=byId('reconcileDialog');
   const status=byId('reconcileStatus');
-  const receiptScope=collection(db,'households/home/receipts');
+  const receiptScope=collection(db,household+'/receipts');
   let receiptRef, sourceRows=[], priorExpenses=[], session=0;
   byId('closeReconcile').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
@@ -79,7 +79,7 @@ export function initializeReconciliation({db,auth,open,items,manualEntries}) {
     const apply=byId('applyReconcile');
     apply.disabled=true;status.textContent='جارٍ تحديث القائمة…';
     try {
-      const outcome=await reconcilePurchase(db,doc(db,'households/home/items',target.id),receiptRef,Number(line.index),uid,target,{genericConfirmed:line.genericId!==target.id});
+      const outcome=await reconcilePurchase(db,doc(db,household+'/items',target.id),receiptRef,Number(line.index),uid,target,{genericConfirmed:line.genericId!==target.id});
       if(active!==session)return;
       status.textContent={completed:'تم تسجيل الغرض كمشترى.',partial:'تم خصم الكمية المشتراة.',conflict:'تغيّر الغرض. راجع القائمة المحدثة.',
         'already-applied':'تم ربط هذا السطر سابقاً.',incompatible:'الوحدة أو الكمية غير متوافقة.'}[outcome];

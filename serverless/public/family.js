@@ -20,9 +20,9 @@ function action(label, fn) {
   return control;
 }
 
-export function initializeFamily({db,auth,open,allowed}) {
-  const roster = doc(db,'households/home/access/roster');
-  const invites = collection(db,'households/home/invitations');
+export function initializeFamily({db,auth, household,open,allowed}) {
+  const roster = doc(db,household+'/access/roster');
+  const invites = collection(db,household+'/invitations');
   const panel=el('familyDialog');
   let view=0;
   const status=(message='')=>{el('familyStatus').textContent=message;};

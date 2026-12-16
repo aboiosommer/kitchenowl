@@ -12,7 +12,7 @@ function unitPaid(observation) {
   return Number((BigInt(observation.totalFils)+quantity/2n)/quantity);
 }
 
-export function initializePriceHistory({db,auth,open}) {
+export function initializePriceHistory({db,auth, household,open}) {
   const dialog=$('priceDialog');
   const root=$('historicalPriceRows');
   let generation=0;
@@ -27,7 +27,7 @@ export function initializePriceHistory({db,auth,open}) {
     root.textContent='جارٍ تحميل الأسعار المسجلة…';
     open(dialog);
     try {
-      const path=collection(db,'households/home/barcodes',code.id,'history');
+      const path=collection(db,household+'/barcodes',code.id,'history');
       const all=[];
       let cursor=null;
       do {
@@ -41,7 +41,7 @@ export function initializePriceHistory({db,auth,open}) {
       for(let index=0;index<receipts.length;index+=8){
         if(!current())return;
         await Promise.all(receipts.slice(index,index+8).map(async id=>{
-          const record=await getDocFromServer(doc(db,'households/home/receipts',id));
+          const record=await getDocFromServer(doc(db,household+'/receipts',id));
           if(record.data()?.status==='approved')approved.add(id);
         }));
       }

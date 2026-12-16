@@ -5,6 +5,11 @@ import { relative } from 'node:path';
 import { buildCatalog } from './catalog/generate.mjs';
 
 const emulator = process.argv.includes('--emulator');
+function emulatorPort(variable, fallback) {
+  const port = emulator ? Number(process.env[variable] ?? fallback) : fallback;
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid emulator port: '+variable);
+  return String(port);
+}
 const experimentalArabicOcr = process.argv.includes('--experimental-arabic-ocr');
 if (experimentalArabicOcr && !emulator) throw new Error('Experimental Arabic OCR requires an emulator build');
 const output = emulator ? '.test-dist' : 'dist';
@@ -49,7 +54,11 @@ await mkdir(output+'/'+ocrDirectory,{recursive:true});
 await Promise.all(Object.entries(optionalAssets).map(([target,source])=>cp(source,output+'/'+ocrDirectory+'/'+target)));
 const bundled = await build({
   entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,
-  outdir: output, splitting: true, chunkNames: '[name]-[hash]', metafile:true, define: { MANZIL_EMULATOR: String(emulator), MANZIL_EXPERIMENTAL_ARABIC_OCR: String(experimentalArabicOcr), MANZIL_OCR_PATH: JSON.stringify(ocrDirectory+'/') },
+  outdir: output, splitting: true, chunkNames: '[name]-[hash]', metafile:true, define: {
+    MANZIL_EMULATOR: String(emulator), MANZIL_EXPERIMENTAL_ARABIC_OCR: String(experimentalArabicOcr), MANZIL_OCR_PATH: JSON.stringify(ocrDirectory+'/'),
+    MANZIL_AUTH_EMULATOR_PORT: emulatorPort('MANZIL_AUTH_EMULATOR_PORT',9099),
+    MANZIL_FIRESTORE_EMULATOR_PORT: emulatorPort('MANZIL_FIRESTORE_EMULATOR_PORT',8080),
+  },
   plugins: [{
     name: 'firebase-config',
     setup(builder) {

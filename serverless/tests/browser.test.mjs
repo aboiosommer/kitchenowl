@@ -8,7 +8,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc } from 'firebase/firestore';
 
 const projectId = 'demo-manzil';
-const authHost = 'http://127.0.0.1:9099';
+const authHost = 'http://127.0.0.1:'+(process.env.MANZIL_AUTH_EMULATOR_PORT ?? 9099);
 let env;
 let server;
 let base;
@@ -32,7 +32,8 @@ before(async () => {
     projectId, firestore: { rules: await readFile('firestore.rules', 'utf8') },
   });
   server = createServer(async (request, response) => {
-    const file = request.url === '/' ? 'index.html' : request.url.slice(1);
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+    const file = pathname === '/' ? 'index.html' : pathname.slice(1);
     if (!/^(?:(?:ocr-[0-9a-f]{16}|catalog-media)\/)?[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
     const extension = file.split('.').at(-1);
     const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
@@ -62,6 +63,52 @@ async function signIn(page, account) {
 }
 
 for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
+  test(name + ' opens only authorized tenant routes and resets the visible household on navigation', { timeout: 45000 }, async () => {
+    await env.clearFirestore();
+    const [owner,other,outsider]=members;
+    await env.withSecurityRulesDisabled(async context=>{
+      const db=context.firestore();
+      for (const [household,user,label,member] of [
+        ['east',owner,'البيت الشرقي',other], ['west',outsider,'البيت الغربي',other],
+      ]) {
+        const path='households/'+household;
+        const roster={
+          schema:1,ownerUid:user.uid,lastChangedUid:user.uid,updatedAt:new Date(),members:{
+            [user.uid]:{name:'Fixture owner',role:'owner',invitationId:null},
+            [member.uid]:{name:'Fixture member',role:'member',invitationId:null},
+          },
+        };
+        await setDoc(doc(db,path,'access','roster'),roster);
+        await setDoc(doc(db,path,'settings','profile'),{name:label});
+        await setDoc(doc(db,path,'items','fixture'),{name:label+' · عنصر خاص',category:'اختبار',quantity:1,unit:'حبة',
+          status:'pending',addedBy:user.uid,updatedAt:new Date()});
+      }
+    });
+    const browser=await engine.launch(name==='Chromium' && process.env.MANZIL_CHROME
+      ? {executablePath:process.env.MANZIL_CHROME} : {});
+    try {
+      const context=await browser.newContext(name==='WebKit'?devices['iPhone 13']:{viewport:{width:390,height:844}});
+      const page=await context.newPage();
+      await page.goto(base+'/?household=east');
+      await signIn(page,other);
+      await expect(page.locator('#householdLabel')).toHaveText('البيت الشرقي');
+      await expect(page.locator('#pending')).toContainText('البيت الشرقي');
+      await page.goto(base+'/?household=west');
+      await expect(page.locator('#householdLabel')).toHaveText('البيت الغربي');
+      await expect(page.locator('#pending')).toContainText('البيت الغربي');
+      await expect(page.locator('#pending')).not.toContainText('البيت الشرقي');
+      await page.goto(base+'/?household=east&household=west');
+      await expect(page.locator('#gateHeading')).toHaveText('رابط البيت غير صالح');
+      await expect(page.locator('#home')).toBeHidden();
+      await page.goto(base+'/?household=missing');
+      await expect(page.locator('#gateHeading')).toHaveText('الحساب غير مصرح له');
+      await expect(page.locator('#home')).toBeHidden();
+      await expect(page.locator('#pending')).toBeEmpty();
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(name + ' household workflow, isolation and mobile PWA', { timeout: 170000 }, async () => {
     await env.clearFirestore();
     await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), 'households/home'), {

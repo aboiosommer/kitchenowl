@@ -92,7 +92,7 @@ function labelControl(id, text, control) {
   return wrapper;
 }
 
-export function createCommercialPackagePicker({ db, auth, available, showPrices }) {
+export function createCommercialPackagePicker({ db, auth, household, available, showPrices }) {
   const element = create('details');
   element.className = 'commercial-package-picker';
   const summary = create('summary', 'تفضيلات الماركة والعبوة');
@@ -176,7 +176,7 @@ export function createCommercialPackagePicker({ db, auth, available, showPrices 
     retry.hidden = true;
     status.textContent = 'جارٍ تحميل العبوات المسجّلة…';
     try {
-      const source = collection(db, 'households/home/barcodes');
+      const source = collection(db, household+'/barcodes');
       const snapshot = await getDocsFromServer(query(source, where('genericId', '==', product.key), limit(packagePageSize)));
       if (token !== generation || !enabled()) return;
       const byId = new Map(options.map(item => [item.id, item]));

@@ -8,6 +8,9 @@ service cloud.firestore {
     function isAuthenticated() {
       return request.auth != null;
     }
+    function validHouseholdId(household) {
+      return household.matches('^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$');
+    }
     function rosterPath(household) {
       return /databases/$(database)/documents/households/$(household)/access/roster;
     }
@@ -18,27 +21,28 @@ service cloud.firestore {
       return get(rosterPath(household)).data.members.get(request.auth.uid, {}).get('role','');
     }
     function manager(household) {
-      return isAuthenticated() && exists(rosterPath(household)) && role(household) in ['owner','admin'];
+      return isAuthenticated() && validHouseholdId(household) &&
+        exists(rosterPath(household)) && role(household) in ['owner','admin'];
     }
-    function legacyMember() {
+    function legacyMember(uid) {
       let home = get(/databases/$(database)/documents/households/home).data;
-      return home.memberUids is list && home.memberUids.size() == 2 &&
+      return home.get('accessMode','legacy') == 'legacy' &&
+        home.memberUids is list && home.memberUids.size() == 2 &&
         home.memberUids[0] is string && home.memberUids[0].size() > 0 &&
         home.memberUids[1] is string && home.memberUids[1].size() > 0 &&
-        home.memberUids[0] != home.memberUids[1] && request.auth.uid in home.memberUids;
+        home.memberUids[0] != home.memberUids[1] && uid in home.memberUids;
     }
     function memberOf(household) {
-      return isAuthenticated() && (exists(rosterPath(household))
+      return isAuthenticated() && validHouseholdId(household) && (exists(rosterPath(household))
         ? role(household) in ['owner','admin','member']
-        : (household == 'home' && legacyMember()));
+        : (household == 'home' && legacyMember(request.auth.uid)));
     }
-    function member() { return memberOf('home'); }
     function cycle(item) { return item.get('cycle','legacy'); }
-    function itemPath(id) { return /databases/$(database)/documents/households/home/items/$(id); }
-    function archivePath(id, purchaseId) {
-      return /databases/$(database)/documents/households/home/items/$(id)/purchases/$(purchaseId);
+    function itemPath(household, id) { return /databases/$(database)/documents/households/$(household)/items/$(id); }
+    function archivePath(household, id, purchaseId) {
+      return /databases/$(database)/documents/households/$(household)/items/$(id)/purchases/$(purchaseId);
     }
-    function eventPath(id) { return /databases/$(database)/documents/households/home/activity/$(id); }
+    function eventPath(household, id) { return /databases/$(database)/documents/households/$(household)/activity/$(id); }
     function fields(d, names) { return d is map && d.keys().hasOnly(names) && d.keys().hasAll(names); }
     function text(s, maximum) { return s is string && s.size() <= maximum; }
     function id(s) { return s is string && s.matches('^[A-Za-z0-9]{20}$'); }
@@ -94,7 +98,7 @@ service cloud.firestore {
         (d.status == 'completed' ? text(d.completedBy,128) && validSpending(d.spending) :
           d.completedBy == null && d.spending == null);
     }
-    function validCommercialPreference(itemId,d){
+    function validCommercialPreference(household, itemId,d){
       return d == null || (d.acceptsAlternatives is bool && (
         (d.mode == 'any' && fields(d,['mode','acceptsAlternatives']) && d.acceptsAlternatives) ||
         (d.mode == 'brand' && fields(d,['mode','brand','acceptsAlternatives']) &&
@@ -104,7 +108,7 @@ service cloud.firestore {
           d.netUnit in ['غرام','كغ','مل','لتر','حبة'] && d.packCount is int && d.packCount >= 1 && d.packCount <= 100) ||
         (d.mode == 'exact' && fields(d,['mode','packageId','acceptsAlternatives']) &&
           d.packageId.matches('^([0-9]{14}|c128-[0-9a-f]{2,96})$') &&
-          get(/databases/$(database)/documents/households/home/barcodes/$(d.packageId)).data.genericId == itemId)));
+          get(/databases/$(database)/documents/households/$(household)/barcodes/$(d.packageId)).data.genericId == itemId)));
     }
     function sameCommercialPreference(old,next) {
       return old.get('commercialPreference',null) == next.get('commercialPreference',null);
@@ -119,12 +123,12 @@ service cloud.firestore {
         old.status != next.status ? 'restored' : 'edited';
     }
 
-    function validEventAttribution(event, old, next) {
+    function validEventAttribution(household, event, old, next) {
       let actorName = event.get('actorName',null);
       let lastChange = next.get('lastChange',null);
       let previous = old == null ? null : old.get('lastChange',null);
       return (actorName == null ||
-        get(profilePath('home',request.auth.uid)).data.displayName == actorName) &&
+        get(profilePath(household,request.auth.uid)).data.displayName == actorName) &&
         (lastChange == {'uid':request.auth.uid,'name':actorName,'kind':event.kind,'revision':next.revision} ||
           (actorName == null && previous == lastChange));
     }
@@ -147,8 +151,8 @@ service cloud.firestore {
       return e.diff(expected).affectedKeys().hasOnly(['receipt','actorName','changes']) &&
         e.get('receipt',null) == next.get('recentReceipt',null);
     }
-    function hasEvent(itemId, old, next) {
-      let target = eventPath(next.eventId);
+    function hasEvent(household, itemId, old, next) {
+      let target = eventPath(household, next.eventId);
       return !exists(target) && eventMatches(getAfter(target).data,itemId,old,next);
     }
     function stableIdentity(old,next) {
@@ -177,10 +181,10 @@ service cloud.firestore {
         (active && next.status == 'cancelled' && newCancellation(next.cancellation,old.status)) ||
         (old.status in ['postponed','cancelled','completed'] && next.status == 'pending')));
     }
-    function validRepeat(itemId,old,next) {
-      let prior = archivePath(itemId,cycle(old));
+    function validRepeat(household, itemId,old,next) {
+      let prior = archivePath(household, itemId,cycle(old));
       return 'cycle' in next && old.status == 'completed' && next.status == 'pending' &&
-        samePreferences(old,next) && !exists(archivePath(itemId,cycle(next))) &&
+        samePreferences(old,next) && !exists(archivePath(household, itemId,cycle(next))) &&
         !exists(prior) && getAfter(prior).data == old;
     }
     function validRosterChange(household, old, next) {
@@ -212,7 +216,7 @@ service cloud.firestore {
     }
     function verifiedRecipient(invite) {
       return isAuthenticated() && request.auth.token.get('email_verified',false) == true &&
-        request.auth.token.get('email','') == invite.email && invite.expiresAt > request.time;
+        request.auth.token.get('email','').lower() == invite.email.lower() && invite.expiresAt > request.time;
     }
     function validNewInvitation(i) {
       return fields(i,['schema','email','displayName','state','recipientUid','createdBy','createdAt','updatedAt','expiresAt']) &&
@@ -233,15 +237,20 @@ service cloud.firestore {
             !(old.recipientUid in get(rosterPath(household)).data.members) &&
             getAfter(rosterPath(household)).data.members[old.recipientUid].invitationId == inviteId))));
     }
+    // Tenant creation and the home migration marker are operator-managed.
+    // Only this tenant's roster authorizes access to its display settings.
+    match /households/{household}/settings/profile {
+      allow get: if memberOf(household);
+    }
     match /households/{household}/access/roster {
       allow get: if memberOf(household);
       allow update: if manager(household) && validRosterChange(household,resource.data,request.resource.data);
     }
     match /households/{household}/invitations/{inviteId} {
-      allow get: if manager(household) || verifiedRecipient(resource.data);
+      allow get: if validHouseholdId(household) && (manager(household) || verifiedRecipient(resource.data));
       allow list: if manager(household) && request.query.limit <= 25;
       allow create: if manager(household) && id(inviteId) && validNewInvitation(request.resource.data);
-      allow update: if validInvitationChange(household,inviteId,resource.data,request.resource.data);
+      allow update: if validHouseholdId(household) && validInvitationChange(household,inviteId,resource.data,request.resource.data);
     }
 
     match /households/{household}/barcodes/{codeId} {
@@ -352,7 +361,7 @@ service cloud.firestore {
       return uid == request.auth.uid ||
         (exists(rosterPath(household))
           ? get(rosterPath(household)).data.members.get(uid,{}).get('role','') in ['owner','admin','member']
-          : household == 'home' && uid in get(/databases/$(database)/documents/households/home).data.memberUids);
+          : household == 'home' && legacyMember(uid));
     }
     // Receipt approval and void snapshots describe the authenticated actor.
     // The separate purchaserUid records who made the purchase.
@@ -460,8 +469,8 @@ service cloud.firestore {
         ((resource.data.importedBy == request.auth.uid || manager(household)) &&
           validReceiptVoid(household,resource.data,request.resource.data)));
     }
-    function receiptMarker(receiptId, lineIndex) {
-      return /databases/$(database)/documents/households/home/receipts/$(receiptId)/applied/$(string(lineIndex));
+    function receiptMarker(household, receiptId, lineIndex) {
+      return /databases/$(database)/documents/households/$(household)/receipts/$(receiptId)/applied/$(string(lineIndex));
     }
     function convertedReceiptMilli(line, unit) {
       return line.unit == unit ? line.quantityMilli :
@@ -471,11 +480,11 @@ service cloud.firestore {
     function markerMatches(marker, itemId, revision) {
       return marker == {'itemId':itemId,'actorUid':request.auth.uid,'at':request.time,'revision':revision};
     }
-    function validReconciliation(itemId, old, next) {
+    function validReconciliation(household, itemId, old, next) {
       let proof = next.recentReceipt;
-      let header = get(receiptHeader('home',proof.receiptId)).data;
-      let line = get(receiptChild('home',proof.receiptId,'lines',proof.lineIndex)).data;
-      let marker = receiptMarker(proof.receiptId,proof.lineIndex);
+      let header = get(receiptHeader(household,proof.receiptId)).data;
+      let line = get(receiptChild(household,proof.receiptId,'lines',proof.lineIndex)).data;
+      let marker = receiptMarker(household, proof.receiptId,proof.lineIndex);
       let quantity = convertedReceiptMilli(line,old.unit);
       return fields(proof,['receiptId','lineIndex','confirmed']) && proof.receiptId.matches('^[0-9a-f]{64}$') &&
         proof.lineIndex is int && proof.lineIndex >= 0 && proof.lineIndex < 112 && proof.confirmed is bool &&
@@ -489,46 +498,46 @@ service cloud.firestore {
             next.quantity == (old.quantity * 1000 - quantity) / 1000.0) &&
         !exists(marker) && markerMatches(getAfter(marker).data,itemId,next.revision);
     }
-    match /households/home/receipts/{receiptId}/applied/{lineIndex} {
-      allow get: if member();
+    match /households/{household}/receipts/{receiptId}/applied/{lineIndex} {
+      allow get: if memberOf(household);
       function approvedMarker() {
         let r = request.resource.data;
-        let target = itemPath(r.itemId);
+        let target = itemPath(household, r.itemId);
         let next = getAfter(target).data;
         let prior = get(target).data;
         let proof = next.recentReceipt;
         return validIndex(lineIndex,112) && proof.receiptId == receiptId && proof.lineIndex == int(lineIndex) &&
           markerMatches(r,r.itemId,next.revision) && next.revision == prior.get('revision',0)+1;
       }
-      allow create: if member() && text(request.resource.data.itemId,128) &&
+      allow create: if memberOf(household) && text(request.resource.data.itemId,128) &&
         request.resource.data.itemId.matches('^[^/]+$') && approvedMarker();
     }
-    function expenseReverse(receiptId,lineIndex) {
-      return /databases/$(database)/documents/households/home/receipts/$(receiptId)/expenseLinks/$(string(lineIndex));
+    function expenseReverse(household, receiptId,lineIndex) {
+      return /databases/$(database)/documents/households/$(household)/receipts/$(receiptId)/expenseLinks/$(string(lineIndex));
     }
-    match /households/home/receipts/{receiptId}/expenseLinks/{lineIndex} {
-      allow get: if member();
+    match /households/{household}/receipts/{receiptId}/expenseLinks/{lineIndex} {
+      allow get: if memberOf(household);
       function validReverse(d) {
-        let link = /databases/$(database)/documents/households/home/spendingLinks/$(d.itemId)/cycles/$(d.cycle);
+        let link = /databases/$(database)/documents/households/$(household)/spendingLinks/$(d.itemId)/cycles/$(d.cycle);
         let next = getAfter(link).data;
         return fields(d,['itemId','cycle','linkedBy','linkedAt']) &&
           text(d.itemId,128) && d.itemId.matches('^[^/]+$') && (d.cycle == 'legacy' || id(d.cycle)) &&
           d.linkedBy == request.auth.uid && d.linkedAt == request.time && validIndex(lineIndex,112) &&
           !exists(link) && next.receiptId == receiptId && next.lineIndex == int(lineIndex) && next.linkedAt == request.time;
       }
-      allow create: if member() && validReverse(request.resource.data);
+      allow create: if memberOf(household) && validReverse(request.resource.data);
     }
-    match /households/home/spendingLinks/{itemId}/cycles/{purchaseId} {
-      allow get: if member();
+    match /households/{household}/spendingLinks/{itemId}/cycles/{purchaseId} {
+      allow get: if memberOf(household);
       function manualRecord() {
-        let current = get(itemPath(itemId)).data;
-        return cycle(current) == purchaseId ? current : get(archivePath(itemId,purchaseId)).data;
+        let current = get(itemPath(household, itemId)).data;
+        return cycle(current) == purchaseId ? current : get(archivePath(household, itemId,purchaseId)).data;
       }
       function validSpendingLink(d) {
         let original = manualRecord();
-        let receipt = get(receiptHeader('home',d.receiptId)).data;
-        let line = get(receiptChild('home',d.receiptId,'lines',d.lineIndex)).data;
-        let reverse = expenseReverse(d.receiptId,d.lineIndex);
+        let receipt = get(receiptHeader(household,d.receiptId)).data;
+        let line = get(receiptChild(household,d.receiptId,'lines',d.lineIndex)).data;
+        let reverse = expenseReverse(household, d.receiptId,d.lineIndex);
         return fields(d,['receiptId','lineIndex','totalFils','linkedBy','linkedAt']) &&
           d.receiptId.matches('^[0-9a-f]{64}$') && d.lineIndex is int && d.lineIndex >= 0 && d.lineIndex < 112 &&
           d.linkedBy == request.auth.uid && d.linkedAt == request.time &&
@@ -538,52 +547,52 @@ service cloud.firestore {
           !exists(reverse) && getAfter(reverse).data ==
             {'itemId':itemId,'cycle':purchaseId,'linkedBy':request.auth.uid,'linkedAt':request.time};
       }
-      allow create: if member() && (purchaseId == 'legacy' || id(purchaseId)) && validSpendingLink(request.resource.data);
+      allow create: if memberOf(household) && (purchaseId == 'legacy' || id(purchaseId)) && validSpendingLink(request.resource.data);
     }
-    match /households/home/items/{itemId} {
-      allow read: if member();
-      allow create: if member() && validItem(request.resource.data) &&
+    match /households/{household}/items/{itemId} {
+      allow read: if memberOf(household);
+      allow create: if memberOf(household) && validItem(request.resource.data) &&
         request.resource.data.addedBy == request.auth.uid && request.resource.data.revision == 1 &&
         request.resource.data.status == 'pending' && 'cycle' in request.resource.data &&
-        validCommercialPreference(itemId,request.resource.data.get('commercialPreference',null)) &&
+        validCommercialPreference(household, itemId,request.resource.data.get('commercialPreference',null)) &&
         !('recentReceipt' in request.resource.data) &&
-        hasEvent(itemId,null,request.resource.data);
-      allow update: if member() && validItem(request.resource.data) &&
+        hasEvent(household, itemId,null,request.resource.data);
+      allow update: if memberOf(household) && validItem(request.resource.data) &&
         stableIdentity(resource.data,request.resource.data) &&
         request.resource.data.revision == resource.data.get('revision',0) + 1 &&
         ('recentReceipt' in request.resource.data
-          ? sameCommercialPreference(resource.data,request.resource.data) && validReconciliation(itemId,resource.data,request.resource.data)
+          ? sameCommercialPreference(resource.data,request.resource.data) && validReconciliation(household, itemId,resource.data,request.resource.data)
           : (cycle(resource.data) == cycle(request.resource.data)
             ? sameCommercialPreference(resource.data,request.resource.data) && validWithinCycle(resource.data,request.resource.data)
-            : validCommercialPreference(itemId,request.resource.data.get('commercialPreference',null)) && validRepeat(itemId,resource.data,request.resource.data))) &&
-        hasEvent(itemId,resource.data,request.resource.data);
+            : validCommercialPreference(household, itemId,request.resource.data.get('commercialPreference',null)) && validRepeat(household, itemId,resource.data,request.resource.data))) &&
+        hasEvent(household, itemId,resource.data,request.resource.data);
       allow delete: if false;
     }
-    match /households/home/activity/{eventId} {
-      allow get: if member();
-      allow list: if member() && request.query.limit <= 50;
+    match /households/{household}/activity/{eventId} {
+      allow get: if memberOf(household);
+      allow list: if memberOf(household) && request.query.limit <= 50;
       function validEvent(e) {
-        let target = itemPath(e.itemId);
+        let target = itemPath(household, e.itemId);
         let old = exists(target) ? get(target).data : null;
         let next = getAfter(target).data;
         return id(eventId) && next.eventId == eventId &&
           next.revision == (old == null ? 1 : old.get('revision',0)+1) &&
           eventMatches(e,e.itemId,old,next) &&
-          validEventAttribution(e,old,next) && validEventChanges(e,old,next);
+          validEventAttribution(household, e,old,next) && validEventChanges(e,old,next);
       }
-      allow create: if member() && text(request.resource.data.itemId,128) &&
+      allow create: if memberOf(household) && text(request.resource.data.itemId,128) &&
         request.resource.data.itemId.matches('^[^/]+$') && validEvent(request.resource.data);
       allow update,delete: if false;
     }
-    match /households/home/items/{itemId}/purchases/{purchaseId} {
-      allow read: if member();
+    match /households/{household}/items/{itemId}/purchases/{purchaseId} {
+      allow read: if memberOf(household);
       function validArchive() {
-        let old = get(itemPath(itemId)).data;
-        let next = getAfter(itemPath(itemId)).data;
+        let old = get(itemPath(household, itemId)).data;
+        let next = getAfter(itemPath(household, itemId)).data;
         return old.status == 'completed' && next.status == 'pending' &&
           purchaseId == cycle(old) && cycle(next) != cycle(old) && request.resource.data == old;
       }
-      allow create: if member() && validArchive();
+      allow create: if memberOf(household) && validArchive();
       allow update,delete: if false;
     }
     match /{document=**} { allow read,write: if false; }

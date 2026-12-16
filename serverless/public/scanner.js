@@ -1,7 +1,7 @@
 import { doc, collection, getDocFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { barcodeKey } from './barcode.js';
 
-export function initializeScanner({db,auth,open,available,catalog,choose,showPrices}) {
+export function initializeScanner({db,auth, household,open,available,catalog,choose,showPrices}) {
   const get=id=>document.getElementById(id);
   const panel=get('barcodeDialog'), video=get('barcodeVideo');
   let callbackToken=0, handle=null, selected=null, pending=false;
@@ -34,7 +34,7 @@ export function initializeScanner({db,auth,open,available,catalog,choose,showPri
     if (!available()) return;
     const token=callbackToken;pending=true;say('جارٍ البحث عن الصنف…');
     try {
-      const product=await getDocFromServer(doc(collection(db,'households/home/barcodes'),code.id));
+      const product=await getDocFromServer(doc(collection(db,household+'/barcodes'),code.id));
       const known=product.data();
       const products=await catalog();
       if (!active(token,uid)) return;
@@ -121,7 +121,7 @@ export function initializeScanner({db,auth,open,available,catalog,choose,showPri
     const token=callbackToken;pending=true;
     const variant=get('barcodeVariant').value.trim(), netUnit=get('barcodeNetUnit').value;
     try {
-      const target=doc(db,'households/home/barcodes',code.id);
+      const target=doc(db,household+'/barcodes',code.id);
       const created=await runTransaction(db,async tx=>{
         if ((await tx.get(target)).exists()) return false;
         tx.set(target,{schema:1,genericId:item.key,format:code.format,value:code.value,nameAr:item.nameAr,nameEn:item.nameEn||'',
