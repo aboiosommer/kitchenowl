@@ -7,3 +7,11 @@ For each accepted asset, record the generic or exact commercial package ID, sour
 Publish only local, content-addressed WebP thumbnails. Lazy load below-the-fold images with a stable original illustration fallback. Keep search and quick-add independent of image downloads. Report published commercial photography, generic photography, illustration coverage and placeholders separately.
 
 [Wikimedia Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) · [Red onion candidates](https://commons.wikimedia.org/wiki/Category:Red_onions) · [Open Food Facts licensing](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/) · [Existing package evidence](catalog/COMMERCIAL_EVIDENCE.md)
+
+## First onion file leads
+
+Wikimedia Commons lists distinct red, white, and yellow onion photographs and their licenses. These are source leads for the next increment. No copy or derivative is served by the current Hosting release.
+
+- Red onion, attributed to the source author with CC BY-SA 4.0 conditions. [Three whole red onions](https://commons.wikimedia.org/wiki/File:Three_whole_red_onions.jpg)
+- White onion, attributed to the source author under CC BY 2.0. [White onions](https://commons.wikimedia.org/wiki/File:White_onions.jpg)
+- Yellow onion, identified in the source description and designated CC0 for non-US reuse. [YellowOnions](https://commons.wikimedia.org/wiki/File:YellowOnions.jpg)

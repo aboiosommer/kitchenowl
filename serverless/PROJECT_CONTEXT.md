@@ -8,7 +8,7 @@ The production tenant increment is [a5b18b8](https://github.com/aboiosommer/kitc
 
 ## V2.5 incremental releases
 
-The [V2.5 requirements](V25_REQUIREMENTS.md) and [development tracker](V25_DEVELOPMENT_TRACKER.md) record the release ordering. The first candidate serves local Tajawal and corrects the Favorites chip. English localization, photography, barcode, manual finance and push each have an independent approval and validation gate. [Release readiness](RELEASE_READINESS.md)
+The [V2.5 requirements](V25_REQUIREMENTS.md) and [development tracker](V25_DEVELOPMENT_TRACKER.md) record the release ordering. The first increment serves local Tajawal and the revised Favorites chip on Hosting release `1797439776099000`, version `23f859fc3f5aac49`. The previous Hosting release `1797431870620000` is its rollback anchor. The project owner confirmed a later Administrator role change for the second existing account. The Hosting-only deployment preserved that approved roster revision. English localization, photography, barcode, manual finance and push each have an independent approval and validation gate. [Release readiness](RELEASE_READINESS.md)
 
 ## Controlled V2.4 rollout
 

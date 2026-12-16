@@ -3,7 +3,7 @@
 | Work | Current status |
 | --- | --- |
 | V2.4 household acceptance | Both members verified shared shopping and history on separate physical devices. Owner and Member roles confirmed. |
-| Typography and Favorites | Candidate implementation with four locally served Tajawal subsets. Native checkbox state and existing favorites storage are reused. |
+| Typography and Favorites | Live on Hosting release `1797439776099000`. Four local Tajawal subsets and the revised native Favorites checkbox passed registration-free, keyboard and visual validation. |
 | Bilingual UI | Translation surfaces and data boundaries identified in [LOCALIZATION_MATRIX.md](LOCALIZATION_MATRIX.md). Full language release remains pending. |
 | Taxonomy | The existing bilingual category, subcategory and generic product hierarchy is available. Proposed variant links are recorded in [CATALOG_VARIANTS.md](CATALOG_VARIANTS.md). |
 | Photography | Source and rights intake rules recorded in [IMAGE_PROVENANCE.md](IMAGE_PROVENANCE.md). A validated 100-candidate batch and photography release remain pending. |
