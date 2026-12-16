@@ -9,7 +9,9 @@ A future sender must use temporary, independently scoped authority to read a ded
 | Acceptance layer | Evidence to collect |
 | --- | --- |
 | Provider | Accepted/rejected receipt and retry timing with synthetic endpoints. |
-| Worker | Receipt, duplicate tag behavior, subscription renewal, same-origin click after authorization and badge reconciliation. |
+| Worker | Chromium DevTools injected a synthetic push after the app tab closed. The isolated registered worker created one generic notification, including on redelivery of the same tag. Subscription renewal and badge reconciliation remain open. |
 | OS | Actual closed-app lock-screen alert on physical iPhone, Android Chrome and supported desktop environments. |
 
 Permission UI, device registration and renewal, VAPID encryption, live sender and durable adapters, authoritative reminders, authenticated content deep links and physical-device validation remain pending. The current in-app center remains available regardless of push eligibility.
+
+Run the isolated browser receipt check with `node prototype/push/browser-probe.mjs`. A separate inspector verifies the browser registration only. Live provider acceptance and physical-device OS display require their own pilot. [DevTools ServiceWorker protocol](https://chromedevtools.github.io/devtools-protocol/tot/ServiceWorker/)

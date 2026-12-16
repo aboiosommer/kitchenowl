@@ -10,7 +10,7 @@ The prior verified production baseline is `5f2975d13cc9e9a715e802c5781621063a722
 
 On 16 December 2026 the dedicated integration branch joined production Release A with the tenant foundations and V2.3 features. The original allowlist remains active before the explicit migration marker. Navigation discovers server-authorized household profiles from the signed-in user’s private operator-managed directory hints. In-app read state and preferences are household scoped. No external provider or production roster was provisioned.
 
-See [integration](V24_INTEGRATION_REPORT.md), [architecture](ARCHITECTURE.md), [tenant security](MULTI_TENANCY_SECURITY.md), [push design](PUSH_NOTIFICATION_DESIGN.md), [capacity](FREE_TIER_CAPACITY.md) and [release readiness](RELEASE_READINESS.md).
+The tested candidate is [4f5bee3](https://github.com/aboiosommer/kitchenowl/commit/4f5bee3bbe447ac20509ce883c71fd662b4d2276). See [integration](V24_INTEGRATION_REPORT.md), [architecture](ARCHITECTURE.md), [tenant security](MULTI_TENANCY_SECURITY.md), [push design](PUSH_NOTIFICATION_DESIGN.md), [capacity](FREE_TIER_CAPACITY.md) and [release readiness](RELEASE_READINESS.md).
 
 ## Verified Release A
 

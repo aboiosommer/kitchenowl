@@ -149,8 +149,10 @@ async function matrix(browser, engine, theme, app, member) {
       await expect(page.locator('#spendingDialog')).toBeHidden();
       await page.locator('#openFamily').click();
       await expect(page.locator('#familyCreateInvite')).toBeVisible();
+      await expect(page.locator('#familyStatus')).toBeEmpty();
       await inspect(page,'34-family-invitations');
       await page.locator('#closeFamily').click();
+      await expect(page.locator('#familyDialog')).toBeHidden();
       await page.locator('#openHouseholdPicker').click();
       await expect(page.locator('#householdChoices').getByRole('link')).toHaveCount(1);
       await inspect(page,'37-household-picker');
