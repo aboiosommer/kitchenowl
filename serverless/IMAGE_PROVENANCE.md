@@ -1,6 +1,6 @@
 # Product image provenance
 
-The production baseline has 14 original category SVG illustrations and zero product photographs. Illustration coverage and distinct asset count are different measures. The existing commercial research register contains 13 package candidates and zero cleared commercial images. The first batch of 100 independently reviewed image candidates remains open.
+The production baseline has 14 original category SVG illustrations and zero product photographs. Illustration coverage and distinct asset count are different measures. The existing commercial research register contains 13 package candidates and zero cleared commercial images. The [Commons intake](catalog/commons-photo-candidates-v25.json) contains 111 distinct file leads for 20 existing generic parents after a metadata and filename review. All entries are pending visual and rights review. This candidate branch adds no public images.
 
 For each accepted asset, record the generic or exact commercial package ID, source file page, author, license and attribution requirements, identity evidence, any transformations, SHA-256, thumbnail bytes and derivative URL. Use a generic photograph only when the actual variety is identified. A manufacturer or retailer listing can confirm Kuwait-market package identity. Review photo, packaging and attribution rights separately. Distinct red, white and yellow onion photos require visibly correct specimens and separate source checks.
 
