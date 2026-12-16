@@ -15,4 +15,8 @@ WebKit 27.2, localhost emulators, 393 × 852 viewport, 160 seeded rows and the f
 | Search including layout | 19 ms | 27 ms | 40 ms | 24 ms | 41 ms | 97 ms |
 | Next animation frame | 34 ms | 147 ms | 147 ms | 45 ms | 272 ms | 272 ms |
 
-The server and layout tails rose in this run. Subsequent physical and network timing is open. The generated catalog was byte-identical to the prior deployment. Its image payload is unchanged at 14,693 raw bytes across 14 static illustration files. Initial catalog load timing and actual transfer under production conditions were not measured in this increment. The last measured production read/write rolling sample is recorded in the V2.4 activation runbook.
+The server and layout tails rose in this run. Subsequent physical and network timing is open. The generated catalog was byte-identical to the prior deployment. Its image payload is unchanged at 14,693 raw bytes across 14 static illustration files. A separate Chromium run measured catalog opening in synthetic sessions. Actual transfer under production conditions remains unmeasured. The last measured production read/write rolling sample is recorded in the V2.4 activation runbook.
+
+Chromium first catalog page and fonts were ready in 364 and 393 ms on the prior build and 114 and 264 ms on V2.5, with two local sessions per build. Both used the same 343,356-byte decoded expanded catalog. Resource Timing reported zero transferred bytes for catalog and illustrations in these worker-mediated observations. The raw illustration budget remains 14,693 bytes. These small samples do not identify a production-network improvement.
+
+Chromium four-sample quick-add feedback p50/p95/p99 was 1.0/2.2/2.2 ms before and 1.2/2.4/2.4 ms after. Server-confirmed visibility was 888/1,007/1,007 ms before and 263/359/359 ms after. Use the displayed values as local observations.
