@@ -1,7 +1,7 @@
 name: Manzil Firebase feasibility
 on:
   push:
-    branches: ['manzil/serverless-firebase', 'manzil/ui-professional', 'manzil/smart-shopping-v2', 'manzil/smart-household-intelligence-v23', 'manzil/priority-performance-hotfix', 'manzil/household-identity', 'manzil/notification-center', 'manzil/nextgen-tenant-foundations', 'manzil/v24-connected-household']
+    branches: ['manzil/serverless-firebase', 'manzil/ui-professional', 'manzil/smart-shopping-v2', 'manzil/smart-household-intelligence-v23', 'manzil/priority-performance-hotfix', 'manzil/household-identity', 'manzil/notification-center', 'manzil/nextgen-tenant-foundations', 'manzil/v24-connected-household', 'manzil/v24-push-isolated']
     paths: ['serverless/**', '.github/workflows/manzil-firebase.yml']
 permissions:
   contents: read
@@ -29,3 +29,10 @@ jobs:
           test -s .test-dist/app.js
           test -s .test-dist/index.html
           node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('.test-dist/catalog-v3.json','utf8')); if(c.items.length<1500 || new Set(c.items.map(x=>x.key)).size!==c.items.length) process.exit(1)"
+      - name: Verify isolated Web Push signing and encryption
+        if: github.ref_name == 'manzil/v24-push-isolated'
+        working-directory: serverless/prototype/push/crypto
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --omit=dev
+          node --test offline-crypto.test.mjs

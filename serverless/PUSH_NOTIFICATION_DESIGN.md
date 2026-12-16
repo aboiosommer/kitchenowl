@@ -15,3 +15,9 @@ A future sender must use temporary, independently scoped authority to read a ded
 Permission UI, device registration and renewal, VAPID encryption, live sender and durable adapters, authoritative reminders, authenticated content deep links and physical-device validation remain pending. The current in-app center remains available regardless of push eligibility.
 
 Run the isolated browser receipt check with `node prototype/push/browser-probe.mjs`. A separate inspector verifies the browser registration only. Live provider acceptance and physical-device OS display require their own pilot. [DevTools ServiceWorker protocol](https://chromedevtools.github.io/devtools-protocol/tot/ServiceWorker/)
+
+## Controlled rollout prototype
+
+The isolated Node prototype adds a SQLite delivery claim ledger, session-bound enrollment with short-lived one-time proof, renewal and sign-out revocation, and an explicit provider-origin allowlist. The scheduler accepts only a constrained due-item projection and creates stable reminder IDs. The resolver returns a same-origin query only for the assigned authenticated current member. The device and projection adapters are synthetic fixtures. A local SQLite ledger proves atomic restart behavior before implementing an approved deployment store.
+
+The pinned isolated Web Push test generates ephemeral keys, independently verifies the ES256 VAPID authorization audience and decrypts the AES-128-GCM payload. Run `npm ci --prefix prototype/push/crypto --ignore-scripts --no-fund` then `node --test prototype/push/*.test.mjs prototype/push/crypto/offline-crypto.test.mjs`. No transport runs in this test. The provider must still enforce narrowly scoped production projection access. Real enrollment and delivery need durable encrypted subscription custody, an authorized frontend and a separate physical pilot. [Web Push library](https://github.com/web-push-libs/web-push)
