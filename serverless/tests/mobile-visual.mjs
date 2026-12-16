@@ -170,6 +170,17 @@ async function matrix(browser, engine, theme, app, member) {
       await inspect(page,'22-activity');
       await page.locator('[data-tab=account]').click();
       await inspect(page, '11-account');
+      await page.locator('#openHouseholdPicker').click();
+      await expect(page.locator('#householdChoices').getByRole('link')).toHaveCount(1);
+      await inspect(page,'23-household-picker');
+      await page.locator('#closeHouseholdPicker').click();
+      await expect(page.locator('#householdPicker')).toBeHidden();
+      await page.locator('#openFamily').click();
+      await expect(page.locator('#familyCreateInvite')).toBeVisible();
+      await expect(page.locator('#familyStatus')).toBeEmpty();
+      await inspect(page,'24-member-management');
+      await page.locator('#closeFamily').click();
+      await expect(page.locator('#familyDialog')).toBeHidden();
       await page.locator('#openLogout').click();
       await inspect(page, '12-logout');
       await page.locator('#logoutDialog button[value=cancel]').first().click();
@@ -345,7 +356,13 @@ try {
   const now = Timestamp.fromDate(new Date('2026-12-09T10:30:00Z'));
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
-    await setDoc(doc(db,'households/home'), {memberUids:[member.uid,partner.uid]});
+    await setDoc(doc(db,'households/home'), {memberUids:[member.uid,partner.uid],accessMode:'roster-required'});
+    await setDoc(doc(db,'households/home/access/roster'),{
+      schema:1,ownerUid:member.uid,lastChangedUid:member.uid,updatedAt:now,members:{
+        [member.uid]:{name:'مالك الاختبار',role:'owner',invitationId:null},
+        [partner.uid]:{name:'عضو الاختبار',role:'member',invitationId:null},
+      },
+    });
     const sample = [
       ['milk-fixture','حليب طازج','الألبان',2,'لتر','pending'],
       ['bread-fixture','خبز أسمر','المخبوزات',1,'ربطة','pending'],

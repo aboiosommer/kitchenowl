@@ -1,10 +1,13 @@
 import { createCatalogThumbnail } from './catalog-media.js';
+import { readHouseholdRoute, favoriteStorageKey } from './tenant-context.js';
+import { discoverHouseholds } from './household-directory.js';
+import { initializeFamily } from './family.js';
 import { initializeNotifications } from './notifications.js';
 import { initializeHouseholdProfiles } from './profiles.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
-import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
+import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocFromServer, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
 import { createCatalogIndex, exactCatalogMatch, searchCatalog } from './catalog-search.js';
 import { firebaseConfig } from './firebase-config.js';
 import { actOnShoppingItem, cancellationReasons, dueDate, isDue, kuwaitDate, kuwaitDay, parseFils, saveShoppingItem, transitionShoppingItem } from './purchases.js';
@@ -18,7 +21,9 @@ if (MANZIL_EMULATOR) {
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
 }
 
-const itemRef = collection(db, 'households/home/items');
+const householdId = readHouseholdRoute(location.search);
+const household = 'households/' + (householdId ?? '_invalid');
+const itemRef = collection(db, household+'/items');
 const tabs = ['shopping', 'catalog', 'history', 'account'];
 const number = new Intl.NumberFormat('ar-KW', { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat('ar-KW', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuwait' });
@@ -26,11 +31,11 @@ const normalize = name => name.normalize('NFKC').toLowerCase().trim().replace(/\
 const categoryLabel = category => category.replace(/^[^\p{L}\p{N}]+/u, '');
 const busy = new Set();
 let waitingForReload=false, protectedNavigation=false;
-let current = null, session = 0, stop = null, allowed = false, online = false;
+let current = null, session = 0, stop = null, stopRoster = null, allowed = false, online = false;
 let rows = [], catalogState = 'idle', favorites = new Set();
 let chosen = null, quantity = 1, archiveRequest = 0, currentTab = 'shopping';
 const addQueue=createQuickAddQueue({
-  identifier:()=>doc(collection(db,'households/home/activity')).id,
+  identifier:()=>doc(collection(db,household+'/activity')).id,
   online:()=>online,
   active:owner=>allowed && owner===session && Boolean(current),
   submit:(entry,replay)=>saveShoppingItem(db,doc(itemRef,entry.id),entry.product,entry.selection,entry.uid,entry.expected,
@@ -80,11 +85,11 @@ function notice(text = '', error = false) {
 }
 
 const householdProfiles=initializeHouseholdProfiles({
-  db,auth,canWrite:()=>allowed && online && Boolean(current),
+  db,auth,household,canWrite:()=>allowed && online && Boolean(current),
   onChange:()=>{ if (allowed) render(); },announce:notice,
 });
 const notifications=initializeNotifications({
-  db,household:'home',allowed:()=>allowed,online:()=>online,open:openDialog,
+  db,household:householdId ?? '_invalid',allowed:()=>allowed,online:()=>online,open:openDialog,
   goToHistory:(id,name)=>{
     selectTab('history',true);
     showActivity(id ? {id,name} : undefined);
@@ -301,7 +306,7 @@ function updateFavorites(key) {
   if (!allowed || !current) return;
   if (favorites.has(key)) favorites.delete(key);
   else favorites.add(key);
-  try { localStorage.setItem('manzil-favorites-' + current.uid, JSON.stringify([...favorites])); } catch {}
+  try { localStorage.setItem(favoriteStorageKey(householdId,current.uid), JSON.stringify([...favorites])); } catch {}
   renderCatalog();
   [...$('cards').querySelectorAll('[data-favorite]')].find(control => control.dataset.favorite === key)?.focus({ preventScroll: true });
 }
@@ -845,7 +850,7 @@ async function loadActivityPage(page) {
   try {
     const scope=page.itemId ? [where('itemId','==',page.itemId)] : [];
     const after=page.cursor ? [startAfter(page.cursor)] : [];
-    const snapshot=await getDocsFromServer(query(collection(db,'households/home/activity'),
+    const snapshot=await getDocsFromServer(query(collection(db,household+'/activity'),
       ...scope,orderBy('at','desc'),...after,limit(20)));
     if (!currentPage()) return;
     const cards=snapshot.docs.map(document=>eventCard(document.data()));
@@ -1011,7 +1016,44 @@ function showGate(title, description, retry = false) {
   $('sessionGate').hidden = false;
 }
 
+const householdPicker = $('householdPicker');
+let householdPickerRequest = 0;
+async function openHouseholdPicker() {
+  if (!current) return;
+  const user = current, active = session, request = ++householdPickerRequest;
+  const choices = $('householdChoices'), status = $('householdPickerStatus');
+  choices.replaceChildren();
+  status.textContent = 'جارٍ التحقق من البيوت المتاحة…';
+  openDialog(householdPicker);
+  const stillOpen = () => request === householdPickerRequest && active === session &&
+    user === current && householdPicker.open;
+  try {
+    const households = await discoverHouseholds(db, user.uid);
+    if (!stillOpen()) return;
+    status.textContent = households.length ? '' : 'لا توجد بيوت متاحة لهذا الحساب.';
+    for (const { id, name } of households) {
+      const link = element('a', 'secondary', name);
+      link.dir = 'auto';
+      const route = new URLSearchParams(id === 'home' ? {} : {household:id});
+      link.href = location.pathname + (route.size ? '?' + route.toString() : '');
+      if (allowed && id === householdId) link.setAttribute('aria-current', 'true');
+      choices.append(link);
+    }
+  } catch {
+    if (stillOpen()) status.textContent = 'تعذّر التحقق. اتصل بالإنترنت وحاول مجدداً.';
+  }
+}
+
+$('openHouseholdPicker').onclick = openHouseholdPicker;
+$('gateHouseholdPicker').onclick = openHouseholdPicker;
+$('closeHouseholdPicker').onclick = () => householdPicker.close();
+householdPicker.addEventListener('close', () => {
+  ++householdPickerRequest;
+  $('householdChoices').replaceChildren();
+});
+
 function clearHousehold() {
+  $('householdLabel').textContent = 'المشتريات المشتركة';
   allowed = false;
   rows = [];
   archiveCache = null;
@@ -1037,14 +1079,29 @@ function clearHousehold() {
   setConnection(false);
 }
 
+function stopHouseholdSubscriptions() {
+  stop?.();
+  stopRoster?.();
+  stop = null;
+  stopRoster = null;
+}
+
+function rejectHousehold() {
+  ++session;
+  stopHouseholdSubscriptions();
+  clearHousehold();
+  showGate('الحساب غير مصرح له', 'قائمة البيت متاحة لأفراده المعتمدين.');
+  notice('هذا الحساب غير مصرح له بفتح قائمة البيت.', true);
+}
+
 function subscribe(user) {
   const active = ++session;
-  stop?.();
-  stop = null;
+  stopHouseholdSubscriptions();
   current = user;
   clearHousehold();
   $('authShell').hidden = Boolean(user);
   $('sessionGate').hidden = !user;
+  $('openFamilyRedeem').hidden = !householdId;
   $('search').value = '';
   $('customName').value = '';
   $('email').value = '';
@@ -1061,8 +1118,28 @@ function subscribe(user) {
   favorites = new Set();
   notice();
   if (!user) return;
+  if (!householdId) {
+    showGate('رابط البيت غير صالح','افتح رابطاً صالحاً من مسؤول البيت.');
+    return;
+  }
   showGate('جارٍ التحقق من الحساب…', 'نفتح قائمة البيت بعد التحقق من صلاحية الحساب.');
-  try { favorites = new Set(JSON.parse(localStorage.getItem('manzil-favorites-' + user.uid) ?? '[]')); } catch {}
+  try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteStorageKey(householdId,user.uid)) ?? '[]')); } catch {}
+  let checkedRoster = false;
+  stopRoster = onSnapshot(doc(db,household+'/access/roster'),{includeMetadataChanges:true},snapshot=>{
+    if (active!==session || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+    const role = snapshot.data()?.members?.[user.uid]?.role;
+    if (['owner','admin','member'].includes(role)) {
+      checkedRoster = true;
+      householdProfiles.setRole(role);
+    } else if (checkedRoster) {
+      rejectHousehold();
+    } else {
+      householdProfiles.setRole('member');
+    }
+  },error=>{
+    if (active!==session) return;
+    if (checkedRoster && error.code==='permission-denied') rejectHousehold();
+  });
   stop = onSnapshot(itemRef, { includeMetadataChanges: true }, snapshot => {
     if (active !== session || snapshot.metadata.hasPendingWrites) return;
     if (snapshot.metadata.fromCache && !allowed) {
@@ -1078,6 +1155,11 @@ function subscribe(user) {
       $('sessionGate').hidden = true;
       $('home').hidden = false;
       document.body.classList.add('signed-in');
+      if (householdId !== 'home') $('householdLabel').textContent = householdId;
+      getDocFromServer(doc(db,household,'settings','profile')).then(profile=>{
+        const name=profile.data()?.name;
+        if (active===session && allowed && typeof name==='string' && name.length<=80) $('householdLabel').textContent=name;
+      }).catch(()=>{});
     }
     if(contentChanged){
       rows = snapshot.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() }));
@@ -1094,11 +1176,12 @@ function subscribe(user) {
     if(contentChanged||first||connectionChanged)render();
   }, error => {
     if (active !== session) return;
-    clearHousehold();
     if (error.code === 'permission-denied') {
-      showGate('الحساب غير مصرح له', 'قائمة البيت متاحة لأفراده المعتمدين.');
-      notice('هذا الحساب غير مصرح له بفتح قائمة البيت.', true);
+      rejectHousehold();
     } else {
+      ++session;
+      stopHouseholdSubscriptions();
+      clearHousehold();
       showGate('تعذر الاتصال بالخادم', 'حاول مجدداً عند عودة الاتصال.', true);
     }
   });
@@ -1122,11 +1205,19 @@ window.addEventListener('online', async () => {
     addQueue.connectionChanged();
     addQueue.confirm(rows);
     render();
-  } catch {
-    // Wait for the live listener to reconnect before enabling writes.
+  } catch (error) {
+    if (active===session && error.code==='permission-denied') rejectHousehold();
   }
 });
+initializeFamily({db,auth,household,open:openDialog,allowed:()=>allowed&&online,onNameChange:name=>{$('householdLabel').textContent=name;}});
 onAuthStateChanged(auth, subscribe);
+// A restored page may predate a household switch, sign-out, or revocation.
+window.addEventListener('pagehide', event => {
+  if (event.persisted) $('home').hidden = true;
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
 
 if ('serviceWorker' in navigator) {
   const wasControlled = Boolean(navigator.serviceWorker.controller);

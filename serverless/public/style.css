@@ -282,3 +282,8 @@ body.keyboard-open .add-status {position:relative;inset:auto;margin:10px auto}
 .catalog-thumbnail {position:relative;display:grid;place-items:center;inline-size:64px;block-size:45px;margin-block-end:3px}
 .catalog-thumbnail>* {grid-area:1/1}
 .catalog-thumbnail-image {inline-size:100%;block-size:100%;object-fit:contain}
+.family-controls {display:grid;gap:6px;margin-block-start:12px}
+.family-controls > a {display:grid;place-items:center;padding:8px;border:1px solid var(--line);text-decoration:none}
+.family-controls > a[aria-current] {font-weight:700;border-color:currentColor}
+.family-row {flex-wrap:wrap}
+.family-row button {min-block-size:44px;font-size:.8rem}

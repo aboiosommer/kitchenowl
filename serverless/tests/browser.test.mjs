@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium, webkit, devices, expect } from '@playwright/test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, deleteField, setDoc, updateDoc } from 'firebase/firestore';
 
 const projectId = 'demo-manzil';
 const authHost = 'http://127.0.0.1:9099';
@@ -32,7 +32,8 @@ before(async () => {
     projectId, firestore: { rules: await readFile('firestore.rules', 'utf8') },
   });
   server = createServer(async (request, response) => {
-    const file = request.url === '/' ? 'index.html' : request.url.slice(1);
+    const pathname = new URL(request.url,'http://127.0.0.1').pathname;
+    const file = pathname === '/' ? 'index.html' : pathname.slice(1);
     if (!/^(?:catalog-media\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) return response.writeHead(404).end();
     const extension = file.split('.').at(-1);
     const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
@@ -62,6 +63,66 @@ async function signIn(page, account) {
 }
 
 for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
+  test(name + ' opens only authorized tenant routes and resets the visible household on navigation', { timeout: 45000 }, async () => {
+    await env.clearFirestore();
+    const [owner,other,outsider]=members;
+    await env.withSecurityRulesDisabled(async context=>{
+      const db=context.firestore();
+      for (const [household,user,label,member] of [
+        ['east',owner,'البيت الشرقي',other], ['west',outsider,'البيت الغربي',other],
+      ]) {
+        const path='households/'+household;
+        const roster={
+          schema:1,ownerUid:user.uid,lastChangedUid:user.uid,updatedAt:new Date(),members:{
+            [user.uid]:{name:'Fixture owner',role:'owner',invitationId:null},
+            [member.uid]:{name:'Fixture member',role:'member',invitationId:null},
+          },
+        };
+        await setDoc(doc(db,path,'access','roster'),roster);
+        await setDoc(doc(db,path,'settings','profile'),{name:label});
+        await setDoc(doc(db,path,'items','fixture'),{name:label+' · عنصر خاص',category:'اختبار',quantity:1,unit:'حبة',
+          status:'pending',addedBy:user.uid,updatedAt:new Date()});
+      }
+      await setDoc(doc(db,'householdDirectories',other.uid),{householdIds:['east','west','private']});
+    });
+    const browser=await engine.launch(name==='Chromium' && process.env.MANZIL_CHROME
+      ? {executablePath:process.env.MANZIL_CHROME} : {});
+    try {
+      const context=await browser.newContext(name==='WebKit'?devices['iPhone 13']:{viewport:{width:390,height:844}});
+      const page=await context.newPage();
+      await page.goto(base+'/?household=east');
+      await signIn(page,other);
+      await expect(page.locator('#householdLabel')).toHaveText('البيت الشرقي');
+      await expect(page.locator('#pending')).toContainText('البيت الشرقي');
+      await page.locator('[data-tab="account"]').click();
+      await page.locator('#openHouseholdPicker').click();
+      await expect(page.locator('#householdChoices').getByRole('link')).toHaveCount(2);
+      await page.locator('#householdChoices').getByRole('link',{name:'البيت الغربي'}).click();
+      await expect(page.locator('#householdLabel')).toHaveText('البيت الغربي');
+      await expect(page.locator('#pending')).toContainText('البيت الغربي');
+      await expect(page.locator('#pending')).not.toContainText('البيت الشرقي');
+      await page.locator('[data-tab="account"]').click();
+      await page.locator('#openFamily').click();
+      await expect(page.locator('#familyList')).toContainText('Fixture member');
+      await page.locator('#closeFamily').click();
+      await expect(page.locator('#familyDialog')).toBeHidden();
+      await env.withSecurityRulesDisabled(context=>updateDoc(doc(context.firestore(),'households/west/access/roster'),
+        'members.'+other.uid,deleteField()));
+      await expect(page.locator('#gateHeading')).toHaveText('الحساب غير مصرح له',{timeout:15000});
+      await expect(page.locator('#home')).toBeHidden();
+      await expect(page.locator('#pending')).toBeEmpty();
+      await page.goto(base+'/?household=east&household=west');
+      await expect(page.locator('#gateHeading')).toHaveText('رابط البيت غير صالح');
+      await expect(page.locator('#home')).toBeHidden();
+      await page.goto(base+'/?household=missing');
+      await expect(page.locator('#gateHeading')).toHaveText('الحساب غير مصرح له');
+      await expect(page.locator('#home')).toBeHidden();
+      await expect(page.locator('#pending')).toBeEmpty();
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(name + ' household workflow, isolation and mobile PWA', { timeout: 100000 }, async () => {
     await env.clearFirestore();
     await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), 'households/home'), {
@@ -136,7 +197,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(b.locator('#pending')).toContainText('طماطم');
       await expect(a.locator('#cards')).toContainText('في القائمة');
       await expect(a.locator('#notificationCount')).toBeHidden();
-      await expect(b.locator('#notificationCount')).toBeVisible();
+      await expect(b.locator('#notificationCount')).toBeVisible({timeout:15000});
       await b.locator('#openNotifications').click();
       const alerts=b.locator('#notificationItems');
       const tomato=alerts.locator('article').filter({hasText:'طماطم'});

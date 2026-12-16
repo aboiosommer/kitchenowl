@@ -1,0 +1,187 @@
+import { sendEmailVerification } from 'firebase/auth';
+import { collection, deleteField, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query,
+  runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+
+const roleLabels = {owner:'مالك العائلة',admin:'مسؤول العائلة',member:'فرد من العائلة'};
+const stateLabels = {pending:'بانتظار قبول الدعوة',requested:'بانتظار موافقة المسؤول',approved:'معتمدة',revoked:'أُلغيت'};
+const el = id => document.getElementById(id);
+const validCode = code => /^[A-Za-z0-9]{20}$/.test(code);
+const clean = value => value.trim().normalize('NFKC');
+const node = (tag,text,style) => {
+  const instance=document.createElement(tag);
+  instance.textContent=text;
+  if (style) instance.className=style;
+  return instance;
+};
+function action(label, fn) {
+  const control=node('button',label,'secondary');
+  control.type='button';
+  control.onclick=fn;
+  return control;
+}
+
+export function initializeFamily({db,auth, household,open,allowed,onNameChange}) {
+  const settings = doc(db,household,'settings','profile');
+  const rename = el('householdRename');
+  const roster = doc(db,household+'/access/roster');
+  const invites = collection(db,household+'/invitations');
+  const panel=el('familyDialog');
+  let view=0;
+  const status=(message='')=>{el('familyStatus').textContent=message;};
+  function reset() {
+    ++view;
+    el('familyList').replaceChildren();
+    el('familyInvitations').replaceChildren();
+    rename.reset();
+    rename.hidden = true;
+    el('familyCreateInvite').reset();
+    el('familyCreateInvite').hidden=true;
+    el('familyInviteCode').value='';
+    el('familyInviteOutput').hidden=true;
+    el('familyRedeemCode').value='';
+    status();
+  }
+  panel.addEventListener('close',reset);
+  async function act(operation) {
+    const person=auth.currentUser?.uid, generation=view;
+    try {
+      await operation();
+      if (generation===view && person===auth.currentUser?.uid && panel.open) await refresh();
+    } catch {
+      if (generation===view && panel.open) status('تعذّر حفظ التغيير. تحقّق من الاتصال وصلاحية الدعوة وحاول مجدداً.');
+    }
+  }
+  async function refresh() {
+    const user=auth.currentUser, generation=++view;
+    status('جارٍ تحميل أفراد العائلة…');
+    const valid=()=>generation===view && panel.open && user?.uid===auth.currentUser?.uid;
+    try {
+      const snapshot=await getDocFromServer(roster);
+      if (!valid()) return;
+      const data=snapshot.data();
+      if (!data) { status('إدارة العائلة قيد التفعيل.'); return; }
+      const mine=data.members[user.uid]?.role;
+      const manager=mine==='owner'||mine==='admin';
+      el('familyList').replaceChildren();
+      for (const [uid, person] of Object.entries(data.members)) {
+        const row=node('article','','item-row family-row');
+        const summary=node('div','','item-details');
+        summary.append(node('strong',person.name),node('small',roleLabels[person.role]));
+        row.append(summary);
+        if (uid!==user.uid && person.role!=='owner' && (mine==='owner' || (mine==='admin' && person.role==='member'))) {
+          if (mine==='owner') row.append(action(person.role==='admin'?'إزالة صلاحية الإدارة':'تعيين مسؤول',()=>
+            act(()=>changeMember(uid,{...person,role:person.role==='admin'?'member':'admin'}))));
+          row.append(action('إزالة من العائلة',()=>{
+            if (window.confirm('إزالة هذا الفرد من العائلة؟ تبقى مشترياته السابقة في السجل.')) act(()=>changeMember(uid,null));
+          }));
+        }
+        el('familyList').append(row);
+      }
+      el('familyCreateInvite').hidden=!manager;
+      rename.hidden = !manager;
+      if (manager) {
+        const settingsSnapshot = await getDocFromServer(settings);
+        if (!valid()) return;
+        el('householdNewName').value = settingsSnapshot.data()?.name ?? '';
+      }
+      status();
+      if (!manager) return;
+      const invitations=await getDocsFromServer(query(invites,orderBy('createdAt','desc'),limit(25)));
+      if (!valid()) return;
+      el('familyInvitations').replaceChildren();
+      for (const snapshot of invitations.docs) {
+        const invite=snapshot.data();
+        if (!['pending','requested'].includes(invite.state)) continue;
+        const expired=invite.expiresAt.toMillis()<=Date.now();
+        const row=node('article','','item-row family-row');
+        const summary=node('div','','item-details');
+        summary.append(node('strong',invite.displayName),node('small',expired?'انتهت مدة الدعوة':stateLabels[invite.state]));
+        row.append(summary);
+        if (invite.state==='pending' && !expired) row.append(action('عرض رمز الدعوة',()=>{
+          el('familyInviteCode').value=snapshot.id;
+          el('familyInviteOutput').hidden=false;
+          el('familyInviteCode').select();
+        }));
+        if (invite.state==='requested' && !expired) row.append(action('اعتماد العضوية',()=>act(()=>approve(snapshot.ref))));
+        row.append(action('إلغاء الدعوة',()=>act(()=>updateDoc(snapshot.ref,{state:'revoked',updatedAt:serverTimestamp()}))));
+        el('familyInvitations').append(row);
+      }
+    } catch {
+      if (valid()) status('إدارة العائلة غير متاحة لهذا الحساب حالياً.');
+    }
+  }
+  function changeMember(uid, profile) {
+    return updateDoc(roster,['members',uid].join('.'),profile ?? deleteField(),
+      'updatedAt',serverTimestamp(),'lastChangedUid',uid);
+  }
+  function approve(ref) {
+    return runTransaction(db,async transaction=>{
+      const [request,members]=await Promise.all([transaction.get(ref),transaction.get(roster)]);
+      const invite=request.data();
+      const uid=invite?.recipientUid;
+      if (invite?.state!=='requested' || !uid || members.data().members[uid]) throw Error('Invalid invitation');
+      transaction.update(roster,'members.'+uid,{name:invite.displayName,role:'member',invitationId:ref.id},
+        'updatedAt',serverTimestamp(),'lastChangedUid',uid);
+      transaction.update(ref,{state:'approved',updatedAt:serverTimestamp()});
+    });
+  }
+  el('openFamily').onclick=()=>{ open(panel); refresh(); };
+  el('closeFamily').onclick=()=>panel.close();
+  rename.onsubmit = event => {
+    event.preventDefault();
+    const user = auth.currentUser;
+    const name = clean(el('householdNewName').value);
+    if (!user || !allowed() || !name || name.length > 80) return;
+    act(async () => {
+      await setDoc(settings,{name,updatedAt:serverTimestamp()});
+      if (user === auth.currentUser && allowed()) onNameChange(name);
+    });
+  };
+  el('familyCreateInvite').onsubmit=event=>{
+    event.preventDefault();
+    if (!allowed()) return;
+    const displayName=clean(el('familyName').value);
+    const email=clean(el('familyEmail').value).toLowerCase();
+    if (!displayName || !email) return;
+    act(async()=>{
+      const ref=doc(invites);
+      await setDoc(ref,{schema:1,email,displayName,state:'pending',recipientUid:null,createdBy:auth.currentUser.uid,
+        createdAt:serverTimestamp(),updatedAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+7*86400_000)});
+      if (!panel.open) return;
+      el('familyInviteCode').value=ref.id;
+      el('familyInviteOutput').hidden=false;
+      el('familyCreateInvite').reset();
+    });
+  };
+  el('openFamilyRedeem').onclick=()=>open(el('familyRedeemDialog'));
+  el('closeFamilyRedeem').onclick=()=>el('familyRedeemDialog').close();
+  const resetRedeem=()=>{ el('familyRedeem').reset(); el('familyRedeemStatus').textContent=''; };
+  el('familyRedeemDialog').addEventListener('close',resetRedeem);
+  el('familyRedeem').onsubmit=async event=>{
+    event.preventDefault();
+    const user=auth.currentUser;
+    if (!user) return;
+    const statusBox=el('familyRedeemStatus');
+    const code=clean(el('familyRedeemCode').value);
+    if (!validCode(code)) {statusBox.textContent='أدخل رمز الدعوة المرسل إليك.';return;}
+    try {
+      await user.reload();
+      if (!user.emailVerified) {statusBox.textContent='أكّد بريدك أولاً ثم حاول مجدداً.';return;}
+      await user.getIdToken(true);
+      await updateDoc(doc(invites,code),{state:'requested',recipientUid:user.uid,updatedAt:serverTimestamp()});
+      if (auth.currentUser?.uid===user.uid) statusBox.textContent='تم إرسال طلب الانضمام. يمكن لمسؤول العائلة اعتماده.';
+    } catch { if (auth.currentUser?.uid===user.uid) statusBox.textContent='تعذر قبول الدعوة. تحقق من الرمز ومدته والبريد المرتبط به.'; }
+  };
+  async function verifyEmail() {
+    const user=auth.currentUser;
+    const output=el('familyRedeemDialog').open?el('familyRedeemStatus'):el('notice');
+    if (!user) return;
+    try {
+      await user.reload();
+      if (!user.emailVerified) await sendEmailVerification(user);
+      if (auth.currentUser?.uid===user.uid) output.textContent=user.emailVerified?'البريد الإلكتروني مؤكّد.':'أرسلنا رابط تأكيد البريد. افتح الرابط ثم ارجع إلى منزل.';
+    } catch { if (auth.currentUser?.uid===user.uid) output.textContent='تعذر إرسال رابط التأكيد. حاول لاحقاً.'; }
+  }
+  el('verifyMemberEmail').onclick=verifyEmail;
+  el('verifyInviteEmail').onclick=verifyEmail;
+}

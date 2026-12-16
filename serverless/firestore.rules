@@ -8,19 +8,46 @@ service cloud.firestore {
     function isAuthenticated() {
       return request.auth != null;
     }
-    function member() {
-      let home = get(/databases/$(database)/documents/households/home).data;
-      return isAuthenticated() && home.memberUids is list && home.memberUids.size() == 2 &&
+    function validHouseholdId(household) {
+      return household.matches('^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$');
+    }
+    function rosterPath(household) {
+      return /databases/$(database)/documents/households/$(household)/access/roster;
+    }
+    function invitationPath(household, invite) {
+      return /databases/$(database)/documents/households/$(household)/invitations/$(invite);
+    }
+    function role(household) {
+      return get(rosterPath(household)).data.members.get(request.auth.uid, {}).get('role','');
+    }
+    function homeAuthority() {
+      return get(/databases/$(database)/documents/households/home).data;
+    }
+    function usesRoster(household) {
+      return household != 'home' || homeAuthority().get('accessMode','legacy') == 'roster-required';
+    }
+    function manager(household) {
+      return isAuthenticated() && validHouseholdId(household) && usesRoster(household) &&
+        role(household) in ['owner','admin'];
+    }
+    function legacyMember(home, uid) {
+      return home.get('accessMode','legacy') == 'legacy' &&
+        home.memberUids is list && home.memberUids.size() == 2 &&
         home.memberUids[0] is string && home.memberUids[0].size() > 0 &&
         home.memberUids[1] is string && home.memberUids[1].size() > 0 &&
-        home.memberUids[0] != home.memberUids[1] && request.auth.uid in home.memberUids;
+        home.memberUids[0] != home.memberUids[1] && uid in home.memberUids;
+    }
+    function memberOf(household) {
+      return isAuthenticated() && validHouseholdId(household) && (usesRoster(household)
+        ? role(household) in ['owner','admin','member']
+        : legacyMember(homeAuthority(),request.auth.uid));
     }
     function cycle(item) { return item.get('cycle','legacy'); }
-    function itemPath(id) { return /databases/$(database)/documents/households/home/items/$(id); }
-    function archivePath(id, purchaseId) {
-      return /databases/$(database)/documents/households/home/items/$(id)/purchases/$(purchaseId);
+    function itemPath(household, id) { return /databases/$(database)/documents/households/$(household)/items/$(id); }
+    function archivePath(household, id, purchaseId) {
+      return /databases/$(database)/documents/households/$(household)/items/$(id)/purchases/$(purchaseId);
     }
-    function eventPath(id) { return /databases/$(database)/documents/households/home/activity/$(id); }
+    function eventPath(household, id) { return /databases/$(database)/documents/households/$(household)/activity/$(id); }
     function fields(d, names) { return d is map && d.keys().hasOnly(names) && d.keys().hasAll(names); }
     function text(s, maximum) { return s is string && s.size() <= maximum; }
     function id(s) { return s is string && s.matches('^[A-Za-z0-9]{20}$'); }
@@ -37,12 +64,12 @@ service cloud.firestore {
         !profile.displayName.matches('.* $') &&
         profile.createdAt is timestamp && profile.updatedAt == request.time;
     }
-    match /households/home/profiles/{uid} {
-      allow get: if member();
-      allow list: if member() && request.query.limit <= 50;
-      allow create: if member() && request.auth.uid == uid &&
+    match /households/{household}/profiles/{uid} {
+      allow get: if memberOf(household);
+      allow list: if memberOf(household) && request.query.limit <= 50;
+      allow create: if memberOf(household) && request.auth.uid == uid &&
         validProfile(request.resource.data) && request.resource.data.createdAt == request.time;
-      allow update: if member() && request.auth.uid == uid &&
+      allow update: if memberOf(household) && request.auth.uid == uid &&
         validProfile(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
     }
     function validSpending(d) {
@@ -84,12 +111,12 @@ service cloud.firestore {
         old.status == 'completed' ? 'undone' :
         old.status != next.status ? 'restored' : 'edited';
     }
-    function validEventAttribution(event, old, next) {
+    function validEventAttribution(household, event, old, next) {
       let actorName = event.get('actorName',null);
       let lastChange = next.get('lastChange',null);
       let previous = old == null ? null : old.get('lastChange',null);
       return (actorName == null ||
-        get(profilePath('home',request.auth.uid)).data.displayName == actorName) &&
+        get(profilePath(household,request.auth.uid)).data.displayName == actorName) &&
         (lastChange == {'uid':request.auth.uid,'name':actorName,'kind':event.kind,'revision':next.revision} ||
           (actorName == null && previous == lastChange));
     }
@@ -111,8 +138,8 @@ service cloud.firestore {
       };
       return e.diff(expected).affectedKeys().hasOnly(['actorName','changes']);
     }
-    function hasEvent(itemId, old, next) {
-      let target = eventPath(next.eventId);
+    function hasEvent(household, itemId, old, next) {
+      let target = eventPath(household, next.eventId);
       return !exists(target) && eventMatches(getAfter(target).data,itemId,old,next);
     }
     function stableIdentity(old,next) {
@@ -141,28 +168,102 @@ service cloud.firestore {
         (active && next.status == 'cancelled' && newCancellation(next.cancellation,old.status)) ||
         (old.status in ['postponed','cancelled','completed'] && next.status == 'pending')));
     }
-    function validRepeat(itemId,old,next) {
-      let prior = archivePath(itemId,cycle(old));
+    function validRepeat(household, itemId,old,next) {
+      let prior = archivePath(household, itemId,cycle(old));
       return 'cycle' in next && old.status == 'completed' && next.status == 'pending' &&
-        samePreferences(old,next) && !exists(archivePath(itemId,cycle(next))) &&
+        samePreferences(old,next) && !exists(archivePath(household, itemId,cycle(next))) &&
         !exists(prior) && getAfter(prior).data == old;
     }
-    match /households/home/items/{itemId} {
-      allow read: if member();
-      allow create: if member() && validItem(request.resource.data) &&
+    function validRosterChange(household, old, next) {
+      let uid = next.lastChangedUid;
+      let before = old.members.get(uid, {});
+      let after = next.members.get(uid, {});
+      let isOwner = role(household) == 'owner';
+      let adding = before.keys().size() == 0;
+      let removing = after.keys().size() == 0;
+      return fields(next,['schema','ownerUid','members','updatedAt','lastChangedUid']) &&
+        next.schema == 1 && old.schema == 1 && next.updatedAt == request.time &&
+        uid is string && uid.matches('^[A-Za-z0-9_-]{1,128}$') &&
+        uid != old.ownerUid && uid != request.auth.uid && next.ownerUid == old.ownerUid &&
+        next.members is map && next.members.size() > 0 && next.members.size() <= 10 &&
+        next.members.diff(old.members).affectedKeys().hasOnly([uid]) &&
+        next.members.diff(old.members).affectedKeys().hasAll([uid]) &&
+        (isOwner || (before.get('role','member') == 'member' && after.get('role','member') == 'member')) &&
+        (removing || (fields(after,['name','role','invitationId']) &&
+          text(after.name, 60) && after.name.size() > 0 && after.role in ['admin','member'] &&
+          (adding ? after.role == 'member' && validActivation(household,after.invitationId,uid) :
+            after.invitationId == before.invitationId)));
+    }
+    function validActivation(household,inviteId,uid) {
+      let path = invitationPath(household,inviteId);
+      let before = get(path).data;
+      let after = getAfter(path).data;
+      return id(inviteId) && before.state == 'requested' && before.recipientUid == uid &&
+        before.expiresAt > request.time && after.state == 'approved' && after.updatedAt == request.time;
+    }
+    function verifiedRecipient(invite) {
+      return isAuthenticated() && request.auth.token.get('email_verified',false) == true &&
+        request.auth.token.get('email','').lower() == invite.email.lower() && invite.expiresAt > request.time;
+    }
+    function validNewInvitation(i) {
+      return fields(i,['schema','email','displayName','state','recipientUid','createdBy','createdAt','updatedAt','expiresAt']) &&
+        i.schema == 1 && text(i.email,254) && i.email.matches('^[^ @]+@[^ @]+[.][^ @]+$') &&
+        text(i.displayName,60) && i.displayName.size() > 0 && i.state == 'pending' &&
+        i.recipientUid == null && i.createdBy == request.auth.uid && i.createdAt == request.time &&
+        i.updatedAt == request.time && i.expiresAt is timestamp &&
+        i.expiresAt > request.time && i.expiresAt <= request.time + duration.value(8,'d');
+    }
+    function validInvitationChange(household, inviteId, old, next) {
+      return next.updatedAt == request.time && (
+        (old.state == 'pending' && verifiedRecipient(old) && next.state == 'requested' &&
+          next.recipientUid == request.auth.uid && next.diff(old).affectedKeys().hasOnly(['updatedAt','state','recipientUid'])) ||
+        (manager(household) && old.state in ['pending','requested'] &&
+          next.diff(old).affectedKeys().hasOnly(['updatedAt','state']) &&
+          (next.state == 'revoked' || (old.state == 'requested' && next.state == 'approved' &&
+            validActivation(household,inviteId,old.recipientUid) &&
+            !(old.recipientUid in get(rosterPath(household)).data.members) &&
+            getAfter(rosterPath(household)).data.members[old.recipientUid].invitationId == inviteId))));
+    }
+    // Tenant creation and the home migration marker are operator-managed.
+    // Only this tenant's roster authorizes access to its display settings.
+    // Operator-managed hints. The household remains the authority.
+    match /householdDirectories/{uid} {
+      allow get: if isAuthenticated() && request.auth.uid == uid;
+    }
+    match /households/{household}/settings/profile {
+      allow get: if memberOf(household);
+      allow create, update: if manager(household) &&
+        fields(request.resource.data,['name','updatedAt']) &&
+        text(request.resource.data.name,80) && request.resource.data.name.matches('.*[^ ].*') &&
+        request.resource.data.updatedAt == request.time;
+    }
+    match /households/{household}/access/roster {
+      allow get: if memberOf(household) && (usesRoster(household) || !exists(rosterPath(household)));
+      allow update: if manager(household) && validRosterChange(household,resource.data,request.resource.data);
+    }
+    match /households/{household}/invitations/{inviteId} {
+      allow get: if validHouseholdId(household) && (manager(household) || verifiedRecipient(resource.data));
+      allow list: if manager(household) && request.query.limit <= 25;
+      allow create: if manager(household) && id(inviteId) && validNewInvitation(request.resource.data);
+      allow update: if validHouseholdId(household) && validInvitationChange(household,inviteId,resource.data,request.resource.data);
+    }
+
+    match /households/{household}/items/{itemId} {
+      allow read: if memberOf(household);
+      allow create: if memberOf(household) && validItem(request.resource.data) &&
         request.resource.data.addedBy == request.auth.uid && request.resource.data.revision == 1 &&
         request.resource.data.status == 'pending' && 'cycle' in request.resource.data &&
-        hasEvent(itemId,null,request.resource.data);
-      allow update: if member() && validItem(request.resource.data) &&
+        hasEvent(household, itemId,null,request.resource.data);
+      allow update: if memberOf(household) && validItem(request.resource.data) &&
         stableIdentity(resource.data,request.resource.data) &&
         request.resource.data.revision == resource.data.get('revision',0) + 1 &&
         (cycle(resource.data) == cycle(request.resource.data)
           ? validWithinCycle(resource.data,request.resource.data)
-          : validRepeat(itemId,resource.data,request.resource.data)) &&
-        hasEvent(itemId,resource.data,request.resource.data);
+          : validRepeat(household, itemId,resource.data,request.resource.data)) &&
+        hasEvent(household, itemId,resource.data,request.resource.data);
       allow delete: if false;
     }
-    match /households/home/notificationState/{uid} {
+    match /households/{household}/notificationState/{uid} {
       function validNotificationState(d) {
         return fields(d,['through','readIds','preferences']) &&
           (d.through == null || (d.through is timestamp && d.through <= request.time)) &&
@@ -172,37 +273,37 @@ service cloud.firestore {
           d.preferences.shopping is bool && d.preferences.edits is bool &&
           d.preferences.purchases is bool && d.preferences.self is bool;
       }
-      allow get: if member() && request.auth.uid == uid;
-      allow create: if member() && request.auth.uid == uid && validNotificationState(request.resource.data);
-      allow update: if member() && request.auth.uid == uid && validNotificationState(request.resource.data) &&
+      allow get: if memberOf(household) && request.auth.uid == uid;
+      allow create: if memberOf(household) && request.auth.uid == uid && validNotificationState(request.resource.data);
+      allow update: if memberOf(household) && request.auth.uid == uid && validNotificationState(request.resource.data) &&
         (resource.data.through == null || (request.resource.data.through is timestamp &&
           request.resource.data.through >= resource.data.through));
       allow list, delete: if false;
     }
-    match /households/home/activity/{eventId} {
-      allow read: if member();
+    match /households/{household}/activity/{eventId} {
+      allow read: if memberOf(household);
       function validEvent(e) {
-        let target = itemPath(e.itemId);
+        let target = itemPath(household, e.itemId);
         let old = exists(target) ? get(target).data : null;
         let next = getAfter(target).data;
         return id(eventId) && next.eventId == eventId &&
           next.revision == (old == null ? 1 : old.get('revision',0)+1) &&
           eventMatches(e,e.itemId,old,next) &&
-          validEventAttribution(e,old,next) && validEventChanges(e,old,next);
+          validEventAttribution(household, e,old,next) && validEventChanges(e,old,next);
       }
-      allow create: if member() && text(request.resource.data.itemId,128) &&
+      allow create: if memberOf(household) && text(request.resource.data.itemId,128) &&
         request.resource.data.itemId.matches('^[^/]+$') && validEvent(request.resource.data);
       allow update,delete: if false;
     }
-    match /households/home/items/{itemId}/purchases/{purchaseId} {
-      allow read: if member();
+    match /households/{household}/items/{itemId}/purchases/{purchaseId} {
+      allow read: if memberOf(household);
       function validArchive() {
-        let old = get(itemPath(itemId)).data;
-        let next = getAfter(itemPath(itemId)).data;
+        let old = get(itemPath(household, itemId)).data;
+        let next = getAfter(itemPath(household, itemId)).data;
         return old.status == 'completed' && next.status == 'pending' &&
           purchaseId == cycle(old) && cycle(next) != cycle(old) && request.resource.data == old;
       }
-      allow create: if member() && validArchive();
+      allow create: if memberOf(household) && validArchive();
       allow update,delete: if false;
     }
     match /{document=**} { allow read,write: if false; }

@@ -1,6 +1,6 @@
 import { collection, doc, getDocFromServer, limit, onSnapshot, query, runTransaction, serverTimestamp } from 'firebase/firestore';
 
-const household = 'households/home';
+const home = 'households/home';
 const validName = /^\p{L}[\p{L}\p{M}\p{N} .’'_-]*$/u;
 const roleNames = { owner:'مالك البيت', admin:'مشرف البيت', member:'فرد من البيت' };
 
@@ -18,7 +18,7 @@ export function cleanHouseholdUsername(value) {
   return /^[a-z0-9_]{3,24}$/.test(username) ? username : '';
 }
 
-export async function saveDisplayName(db, uid, name, username) {
+export async function saveDisplayName(db, uid, name, username, household=home) {
   const ref = profileReference(db, household, uid);
   await runTransaction(db, async transaction => {
     const previous = await transaction.get(ref);
@@ -35,7 +35,7 @@ export function profileTone(uid) {
   return [...uid].reduce((total, char) => (total * 39 + char.codePointAt(0)) % 4, 0);
 }
 
-export function initializeHouseholdProfiles({db, auth, canWrite, onChange, announce}) {
+export function initializeHouseholdProfiles({db, auth, household, canWrite, onChange, announce}) {
   const $ = id => document.getElementById(id);
   const form = $('profileForm');
   const input = $('displayName');
@@ -100,7 +100,7 @@ export function initializeHouseholdProfiles({db, auth, canWrite, onChange, annou
     saving = operation;
     paint();
     try {
-      await saveDisplayName(db, user.uid, name, username || null);
+      await saveDisplayName(db, user.uid, name, username || null, household);
       if (active !== generation || uid !== user.uid) return;
       profiles.set(user.uid, {displayName:name,username});
       usernameInput.value = username;

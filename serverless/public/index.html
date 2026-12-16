@@ -101,11 +101,11 @@
     <section id="sessionGate" class="state-card" hidden>
       <h2 id="gateHeading" tabindex="-1">التحقق من الحساب</h2>
       <p id="gateCopy" class="muted"></p>
-      <div class="gate-actions"><button type="button" id="retryGate" class="secondary" hidden>إعادة المحاولة</button><button type="button" id="gateLogout" class="text-button">تسجيل الخروج</button></div>
+      <div class="gate-actions"><button type="button" id="retryGate" class="secondary" hidden>إعادة المحاولة</button><button type="button" id="openFamilyRedeem" class="text-button">لدي رمز دعوة</button><button type="button" id="gateHouseholdPicker" class="text-button">بيوتي</button><button type="button" id="gateLogout" class="text-button">تسجيل الخروج</button></div>
     </section>
     <section id="home" hidden>
       <section id="shopping">
-        <div class="section-head"><div><h2 tabindex="-1">قائمة البيت</h2><p>المشتريات المشتركة</p></div><button class="action-chip" type="button" data-go="catalog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> إضافة</button></div>
+        <div class="section-head"><div><h2 tabindex="-1">قائمة البيت</h2><p id="householdLabel" dir="auto">المشتريات المشتركة</p></div><button class="action-chip" type="button" data-go="catalog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> إضافة</button></div>
         <div class="progress-card">
           <div class="progress-heading"><div><h3>تقدّم المشتريات</h3><p id="progressCopy">تُحدّث لكما مباشرة</p></div><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></div>
           <progress id="progressBar" value="0" max="1" aria-label="تقدّم المشتريات"></progress>
@@ -154,6 +154,7 @@
           <input id="householdUsername" name="householdUsername" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr">
           <button id="saveDisplayName" type="submit" class="secondary">حفظ الملف الشخصي</button>
         </form>
+        <div class="family-controls"><button type="button" id="openHouseholdPicker" class="secondary">تبديل البيت</button><button type="button" id="openFamily" class="secondary">إدارة أفراد العائلة</button><button type="button" id="verifyMemberEmail" class="text-button">تأكيد البريد الإلكتروني</button></div>
         <button class="secondary logout" id="openLogout" type="button"><svg class="icon" aria-hidden="true"><use href="#i-exit"/></svg> تسجيل الخروج</button>
       </section>
       <nav class="dock" aria-label="أقسام التطبيق">
@@ -235,6 +236,37 @@
           <button type="submit" class="secondary">حفظ التفضيلات</button>
         </form>
       </details>
+    </dialog>
+    <dialog id="householdPicker" aria-labelledby="householdPickerHeading">
+      <div class="dialog-head"><h2 id="householdPickerHeading">بيوتي</h2><button id="closeHouseholdPicker" type="button" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="householdPickerStatus" role="status"></p>
+      <div id="householdChoices" class="family-controls"></div>
+    </dialog>
+    <dialog id="familyDialog" aria-labelledby="familyHeading">
+      <div class="dialog-head"><h2 id="familyHeading">إدارة أفراد العائلة</h2><button class="icon-button" type="button" id="closeFamily" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="familyStatus" role="status"></p>
+      <div id="familyList" class="rows"></div>
+      <form id="householdRename" hidden>
+        <label for="householdNewName">اسم البيت</label><input id="householdNewName" maxlength="80" required>
+        <button type="submit" class="secondary">حفظ الاسم</button>
+      </form>
+      <form id="familyCreateInvite" hidden>
+        <h3>إضافة فرد</h3><label for="familyName">الاسم الظاهر</label><input id="familyName" maxlength="60" required>
+        <label for="familyEmail">البريد الإلكتروني</label><input id="familyEmail" type="email" maxlength="254" autocomplete="off" required>
+        <p class="muted">شارك رمز الدعوة مع صاحب البريد وحده. يحتاج إلى حساب ينشئه مسؤول المشروع، ثم يؤكد بريده ويطلب الانضمام.</p>
+        <button type="submit" class="primary">إنشاء دعوة</button>
+      </form>
+      <label id="familyInviteOutput" class="family-code" hidden>رمز الدعوة<input id="familyInviteCode" readonly dir="ltr" autocomplete="off"></label>
+      <div id="familyInvitations" class="rows" aria-label="الدعوات"></div>
+    </dialog>
+    <dialog id="familyRedeemDialog" aria-labelledby="familyRedeemHeading">
+      <div class="dialog-head"><h2 id="familyRedeemHeading">الانضمام إلى العائلة</h2><button class="icon-button" type="button" id="closeFamilyRedeem" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <form id="familyRedeem">
+        <label for="familyRedeemCode">رمز الدعوة</label><input id="familyRedeemCode" dir="ltr" minlength="20" maxlength="20" autocapitalize="none" spellcheck="false" required>
+        <button class="primary" type="submit">طلب الانضمام</button>
+        <button id="verifyInviteEmail" type="button" class="text-button">تأكيد البريد الإلكتروني</button>
+        <p id="familyRedeemStatus" role="status"></p>
+      </form>
     </dialog>
     <dialog id="logoutDialog" aria-labelledby="logoutHeading">
       <form method="dialog">

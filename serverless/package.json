@@ -4,7 +4,7 @@
   "type": "module",
   "engines": { "node": ">=24.12.0" },
   "scripts": {
-    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/rules.test.mjs tests/catalog.test.mjs tests/quick-add-queue.test.mjs tests/profiles.test.mjs tests/notifications.test.mjs tests/catalog-media.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-reporter=tap tests/rules.test.mjs tests/catalog.test.mjs tests/quick-add-queue.test.mjs tests/profiles.test.mjs tests/notifications.test.mjs tests/catalog-media.test.mjs tests/activation.test.mjs tests/roster-plan.test.mjs",
     "test:catalog": "node --test --test-reporter=tap tests/catalog.test.mjs",
     "test:browser": "node build.mjs --emulator && node --test --test-reporter=tap tests/browser.test.mjs",
     "test:emulator": "firebase emulators:exec --config firebase.json --project demo-manzil --only auth,firestore --non-interactive \"npm test && npm run test:browser\"",
