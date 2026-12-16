@@ -162,6 +162,23 @@ service cloud.firestore {
         hasEvent(itemId,resource.data,request.resource.data);
       allow delete: if false;
     }
+    match /households/home/notificationState/{uid} {
+      function validNotificationState(d) {
+        return fields(d,['through','readIds','preferences']) &&
+          (d.through == null || (d.through is timestamp && d.through <= request.time)) &&
+          text(d.readIds,2099) && (d.readIds == '' ||
+            d.readIds.matches('^([A-Za-z0-9]{20},){0,99}[A-Za-z0-9]{20}$')) &&
+          fields(d.preferences,['shopping','edits','purchases','self']) &&
+          d.preferences.shopping is bool && d.preferences.edits is bool &&
+          d.preferences.purchases is bool && d.preferences.self is bool;
+      }
+      allow get: if member() && request.auth.uid == uid;
+      allow create: if member() && request.auth.uid == uid && validNotificationState(request.resource.data);
+      allow update: if member() && request.auth.uid == uid && validNotificationState(request.resource.data) &&
+        (resource.data.through == null || (request.resource.data.through is timestamp &&
+          request.resource.data.through >= resource.data.through));
+      allow list, delete: if false;
+    }
     match /households/home/activity/{eventId} {
       allow read: if member();
       function validEvent(e) {

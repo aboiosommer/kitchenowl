@@ -1,0 +1,257 @@
+import { collection, doc, getDocsFromServer, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter } from 'firebase/firestore';
+
+export const notificationPageSize = 21;
+export const maximumReadIds = 100;
+const maximumRetained = notificationPageSize*4;
+const categories = Object.freeze({shopping:true, edits:true, purchases:true, self:false});
+const kinds = new Map([
+  ['added', ['shopping', 'plus', 'إضافة إلى القائمة']],
+  ['repeated', ['shopping', 'plus', 'إضافة لدورة شراء جديدة']],
+  ['edited', ['edits', 'pencil', 'تعديل الغرض']],
+  ['cancelled', ['edits', 'close', 'إلغاء الغرض']],
+  ['postponed', ['edits', 'clock', 'تأجيل الغرض']],
+  ['restored', ['edits', 'undo', 'إعادة إلى القائمة']],
+  ['completed', ['purchases', 'check', 'تم الشراء']],
+  ['undone', ['purchases', 'undo', 'التراجع عن الشراء']],
+]);
+const idPattern = /^[A-Za-z0-9]{20}$/;
+const timestamps = new Intl.DateTimeFormat('ar-KW', {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Kuwait'});
+const numbers = new Intl.NumberFormat('ar-KW');
+
+function preferences(data) {
+  return Object.fromEntries(Object.entries(categories).map(([key, fallback])=>[
+    key, typeof data?.[key] === 'boolean' ? data[key] : fallback,
+  ]));
+}
+
+export function notificationReadState(value) {
+  return {
+    through:value?.through ?? null,
+    readIds:typeof value?.readIds === 'string' ? value.readIds.split(',').filter(id=>idPattern.test(id)) : [],
+    preferences:preferences(value?.preferences),
+  };
+}
+
+export function notificationFor(id, event) {
+  const kind=kinds.get(event.kind);
+  if (!idPattern.test(id) || !kind || !event.at?.toDate ||
+      typeof event.itemName!=='string' || typeof event.itemId!=='string' || !event.itemId || event.itemId.includes('/')) return null;
+  const [category, icon, defaultLabel]=kind;
+  const selectionChanged=event.kind==='edited' && (event.previousQuantity!==event.quantity || event.previousUnit!==event.unit);
+  return {id, category, icon, label:selectionChanged?'تغيير الكمية أو الوحدة':defaultLabel,
+    actorName:typeof event.actorName==='string'?event.actorName:'',
+    actorUid:event.actorUid,itemId:event.itemId,itemName:event.itemName,at:event.at};
+}
+
+export function notificationsForUser(records, uid, settings) {
+  return records.filter(item=>settings[item.category] && (settings.self || item.actorUid!==uid));
+}
+
+export function notificationIsRead(entry,state) {
+  return Boolean(state.through && entry.at.valueOf()<=state.through.valueOf()) || state.readIds.includes(entry.id);
+}
+
+export async function changeNotificationState(db, stateRef, change) {
+  return runTransaction(db,async transaction=>{
+    const previous=notificationReadState((await transaction.get(stateRef)).data());
+    const next={through:previous.through,readIds:previous.readIds,preferences:previous.preferences};
+    if (change.all) {
+      next.through=serverTimestamp();
+      next.readIds=[];
+    } else if (change.entry) {
+      if (notificationIsRead(change.entry,previous)) return;
+      if (previous.readIds.length>=maximumReadIds) throw new RangeError('notification-read-limit');
+      next.readIds=[...previous.readIds,change.entry.id];
+    } else {
+      next.preferences=preferences(change.preferences);
+    }
+    transaction.set(stateRef,{...next,readIds:next.readIds.join(',')});
+  });
+}
+
+export function initializeNotifications({db, household, allowed, online, open, goToHistory, element, button, icon}) {
+  const $=id=>document.getElementById(id);
+  const dialog=$('notificationDialog'), list=$('notificationItems'), status=$('notificationStatus');
+  const bell=$('openNotifications'), badge=$('notificationCount'), markAll=$('readAllNotifications');
+  const more=$('moreNotifications'), form=$('notificationPreferences');
+  const feed=collection(db,'households',household,'activity');
+  let uid=null, generation=0, view=0, stopFeed, stopState;
+  let latest=[], older=new Map(), anchor=null, latestAnchor=null, cursor=null, feedReady=false, stateReady=false;
+  let historyEnd=false, statusError='', paging=false, saving=false, failed=false;
+  let state=notificationReadState();
+
+  function records(snapshot) {
+    return snapshot.docs.map(doc=>notificationFor(doc.id,doc.data())).filter(Boolean);
+  }
+  function settingsValue() {
+    return Object.fromEntries(Object.keys(categories).map(name=>[name,form.elements.namedItem(name).checked]));
+  }
+  function settingsFromServer() {
+    const dirty=form.dataset.dirty==='true';
+    if (dirty) return;
+    for (const [name,enabled] of Object.entries(state.preferences)) form.elements.namedItem(name).checked=enabled;
+  }
+  function paint() {
+    const authorized=Boolean(uid) && allowed();
+    bell.hidden=!authorized;
+    const count=authorized && stateReady ? notificationsForUser(latest,uid,state.preferences).filter(item=>!notificationIsRead(item,state)).length : 0;
+    const capped=count>=notificationPageSize;
+    badge.hidden=!count;
+    badge.textContent=count?numbers.format(capped?notificationPageSize-1:count)+(capped?'+':''):'';
+    bell.setAttribute('aria-label',count?'الإشعارات، '+badge.textContent+' غير مقروءة في النشاط الحديث':'الإشعارات');
+    if (!dialog.open) return;
+    const enabled=authorized && online() && feedReady && stateReady && !failed;
+    $('retryNotifications').hidden=!failed;
+    markAll.disabled=!enabled || saving || (!count && !older.size && !latest.length);
+    const cappedHistory=older.size>=maximumRetained;
+    more.hidden=!(cursor??anchor) || historyEnd || cappedHistory;
+    $('allNotificationActivity').hidden=!cappedHistory;
+    more.disabled=!enabled || paging;
+    form.querySelector('button[type=submit]').disabled=!enabled || saving;
+    for (const control of form.querySelectorAll('input')) control.disabled=!enabled || saving;
+    status.textContent=statusError || (failed?'تعذر تحميل الإشعارات. أغلقها ثم حاول مجدداً.':
+      !online()?'انقطع الاتصال. تعرض آخر الإشعارات المتاحة.':
+      !feedReady || !stateReady?'جارٍ تحميل الإشعارات…':'');
+    const all=new Map([...older,...latest.map(entry=>[entry.id,entry])]);
+    const visible=notificationsForUser([...all.values()].sort((a,b)=>a.at.valueOf()>b.at.valueOf()?-1:a.at.valueOf()<b.at.valueOf()?1:0),uid,state.preferences);
+    const focused=list.contains(document.activeElement) ? document.activeElement : null;
+    const focusId=focused?.closest('[data-event-id]')?.dataset.eventId;
+    const wasReading=focused?.classList.contains('notification-read');
+    list.replaceChildren(...visible.map(entry=>{
+      const read=notificationIsRead(entry,state);
+      const row=element('article','notification-row');
+      row.dataset.eventId=entry.id;
+      row.classList.toggle('notification-unread',!read);
+      const visual=element('span','round-icon');
+      visual.append(icon(entry.icon));
+      const body=element('div','notification-body');
+      const title=button('',()=>{dialog.close();goToHistory(entry.itemId,entry.itemName);},'notification-link');
+      const titleText=element('bdi',null,entry.itemName);
+      title.append(document.createTextNode(entry.label+' · '),titleText);
+      const detail=element('small','muted');
+      const actor=element('bdi',null,entry.actorName || (entry.actorUid===uid?'أنت':'أحد أفراد البيت'));
+      const time=element('time',null,timestamps.format(entry.at.toDate()));
+      time.dateTime=entry.at.toDate().toISOString();
+      detail.append(actor,document.createTextNode(' · '),time);
+      body.append(title,detail);
+      row.append(visual,body);
+      if (!read) {
+        const readButton=button('تمييز كمقروء',()=>write({entry}),'text-button notification-read');
+        readButton.disabled=!enabled || saving;
+        row.append(readButton);
+      }
+      return row;
+    }));
+    if (focusId) {
+      const row=list.querySelector('[data-event-id="'+focusId+'"]');
+      const mark=wasReading?row?.querySelector('.notification-read'):null;
+      (mark && !mark.disabled ? mark : row?.querySelector('.notification-link'))?.focus({preventScroll:true});
+    }
+    if (!visible.length && feedReady && stateReady && !failed)
+      list.append(element('p','notification-empty muted','لا توجد إشعارات بهذه التفضيلات.'));
+  }
+  function fail(error) {
+    if (error.code==='permission-denied') {
+      clear();
+      return;
+    }
+    failed=true;
+    paint();
+  }
+  function start(userId) {
+    if (uid===userId || !allowed()) return;
+    uid=userId;
+    const active=++generation;
+    const guard=()=>active===generation && allowed();
+    const watch={includeMetadataChanges:true};
+    stopState=onSnapshot(doc(db,'households',household,'notificationState',uid),watch,snapshot=>{
+      if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+      state=notificationReadState(snapshot.data());
+      stateReady=true;
+      settingsFromServer();
+      paint();
+    }, error=>{if(guard())fail(error);});
+    stopFeed=onSnapshot(query(feed,orderBy('at','desc'),limit(notificationPageSize)),watch,snapshot=>{
+      if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+      if (feedReady && !snapshot.docChanges().length) return;
+      const next=records(snapshot);
+      if (dialog.open && (cursor || anchor)) {
+        const retained=new Set(next.map(entry=>entry.id));
+        for (const entry of latest) if (!retained.has(entry.id) && older.size<maximumRetained) older.set(entry.id,entry);
+      }
+      latest=next;
+      latestAnchor=snapshot.size===notificationPageSize?snapshot.docs.at(-1):null;
+      if (!dialog.open || !anchor) anchor=latestAnchor;
+      feedReady=true;
+      paint();
+    }, error=>{if(guard())fail(error);});
+  }
+  async function write(change) {
+    if (!uid || !allowed() || !online() || !stateReady || saving) return;
+    const active=generation;
+    saving=true; statusError='';paint();
+    try {
+      await changeNotificationState(db,doc(db,'households',household,'notificationState',uid),change);
+      if (active===generation && change.preferences) {form.dataset.dirty='false';settingsFromServer();}
+    } catch(error) {
+      if (active===generation) statusError=error instanceof RangeError
+        ? 'بلغت حد التمييز الفردي. يمكنك تمييز كل الإشعارات كمقروءة.'
+        : 'تعذر حفظ التغيير. حاول مجدداً عند عودة الاتصال.';
+    } finally {
+      if (active===generation) {saving=false;paint();}
+    }
+  }
+  function resetPage() {
+    view++;
+    older.clear();
+    anchor=latestAnchor;
+    cursor=null;
+    paging=false;
+    historyEnd=false;
+  }
+  more.onclick=async()=>{
+    const boundary=cursor??anchor;
+    if (!boundary || !uid || !allowed() || !online() || paging) return;
+    const activeView=view;
+    paging=true;statusError='';paint();
+    try {
+      const next=await getDocsFromServer(query(feed,orderBy('at','desc'),startAfter(boundary),limit(notificationPageSize)));
+      if (activeView!==view || !allowed() || !dialog.open) return;
+      for (const entry of records(next)) if (older.size<maximumRetained) older.set(entry.id,entry);
+      cursor=next.docs.at(-1)??cursor;
+      historyEnd=next.size<notificationPageSize;
+    } catch { if(activeView===view)statusError='تعذر تحميل الإشعارات الأقدم. أعد المحاولة.'; }
+    finally { if(activeView===view){paging=false;paint();} }
+  };
+  form.oninput=()=>{form.dataset.dirty='true';};
+  form.onsubmit=event=>{event.preventDefault();void write({preferences:settingsValue()});};
+  markAll.onclick=()=>void write({all:true});
+  $('allNotificationActivity').onclick=()=>{dialog.close();goToHistory();};
+  bell.onclick=()=>{if(uid && allowed()){open(dialog);paint();}};
+  $('closeNotifications').onclick=()=>dialog.close();
+  $('retryNotifications').onclick=()=>{
+    const userId=uid;
+    if (!userId || !allowed() || !online()) return;
+    clear();
+    start(userId);
+    open(dialog);
+    paint();
+  };
+  dialog.addEventListener('close',()=>{
+    resetPage(); list.replaceChildren(); statusError=''; form.dataset.dirty='false'; settingsFromServer();
+  });
+
+  function clear() {
+    generation++;
+    stopFeed?.(); stopState?.();
+    stopFeed=stopState=null;
+    uid=null; latest=[];anchor=latestAnchor=null;feedReady=stateReady=false;statusError='';saving=failed=false;
+    resetPage();state=notificationReadState();
+    form.dataset.dirty='false';
+    settingsFromServer();
+    if(dialog.open)dialog.close();
+    list.replaceChildren();status.textContent='';
+    paint();
+  }
+  return {start,clear,sync:paint};
+}

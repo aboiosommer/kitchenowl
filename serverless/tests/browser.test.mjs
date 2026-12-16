@@ -132,6 +132,25 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.getByRole('button',{name:'إضافة سريعة: طماطم',exact:true}).click();
       await expect(b.locator('#pending')).toContainText('طماطم');
       await expect(a.locator('#cards')).toContainText('في القائمة');
+      await expect(a.locator('#notificationCount')).toBeHidden();
+      await expect(b.locator('#notificationCount')).toBeVisible();
+      await b.locator('#openNotifications').click();
+      const alerts=b.locator('#notificationItems');
+      const tomato=alerts.locator('article').filter({hasText:'طماطم'});
+      await expect(tomato).toContainText('نور الاختبار');
+      await expect(tomato).toHaveClass(/notification-unread/);
+      assert.equal(await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if(process.env.MANZIL_NOTIFICATION_SCREENSHOTS)
+        await b.screenshot({path:process.env.MANZIL_NOTIFICATION_SCREENSHOTS+'/'+name.toLowerCase()+'-notifications.png',animations:'disabled'});
+      await tomato.getByRole('button',{name:'تمييز كمقروء'}).click();
+      await expect(tomato).not.toHaveClass(/notification-unread/);
+      await expect(b.locator('#notificationCount')).toBeHidden();
+      await tomato.getByRole('button',{name:/طماطم/}).click();
+      await expect(b.locator('#notificationDialog')).not.toBeVisible();
+      await expect(b.locator('#activityScope')).toContainText('طماطم');
+      await expect(b.locator('#activityScope')).toBeFocused();
+      await expect(b.locator('#activity')).toContainText('نور الاختبار');
+      await b.locator('[data-tab=shopping]').click();
       await a.locator('#categories').getByRole('button',{name:'الكل',exact:true}).click();
       await a.locator('#search').fill('');
       await a.locator('#openCustom').click();
@@ -175,6 +194,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await pending.getByRole('button', { name: 'تم الشراء' }).click();
       await a.locator('[data-tab=history]').click();
       await b.locator('[data-tab=history]').click();
+      await b.locator('#showCompleted').click();
       await expect(a.locator('#completed')).toContainText('راشد الاختبار');
       await expect(b.locator('#completed')).toContainText('راشد الاختبار');
       await b.locator('#completed').getByRole('button', { name: 'تراجع' }).click();
@@ -197,6 +217,14 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(a.locator('#activity')).toContainText('إلغاء · شاي اختبار');
       await expect(a.locator('#activity')).toContainText('راشد الاختبار');
       await expect(a.locator('#activity')).toContainText('نور الاختبار');
+      await a.locator('#openNotifications').click();
+      await a.locator('#notificationSettings summary').click();
+      await a.locator('#notificationPreferences [name=self]').check();
+      await a.locator('#notificationPreferences button[type=submit]').click();
+      await expect(a.locator('#notificationItems')).toContainText('نور الاختبار');
+      await a.locator('#readAllNotifications').click();
+      await expect(a.locator('#notificationItems .notification-unread')).toHaveCount(0);
+      await a.locator('#closeNotifications').click();
 
       await contextB.setOffline(true);
       await expect(b.locator('#connection')).toContainText('انقطع الاتصال');

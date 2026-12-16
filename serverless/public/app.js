@@ -1,3 +1,4 @@
+import { initializeNotifications } from './notifications.js';
 import { initializeHouseholdProfiles } from './profiles.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
 import { initializeApp } from 'firebase/app';
@@ -81,6 +82,16 @@ const householdProfiles=initializeHouseholdProfiles({
   db,auth,canWrite:()=>allowed && online && Boolean(current),
   onChange:()=>{ if (allowed) render(); },announce:notice,
 });
+const notifications=initializeNotifications({
+  db,household:'home',allowed:()=>allowed,online:()=>online,open:openDialog,
+  goToHistory:(id,name)=>{
+    selectTab('history',true);
+    showActivity(id ? {id,name} : undefined);
+    $(id ? 'activityScope' : 'showActivity').focus({preventScroll:true});
+  },
+  element,button,icon,
+});
+
 const addMessages={
   saving:'جارٍ الحفظ',waiting:'بانتظار المزامنة',failed:'تعذر التأكد من الحفظ',
   synced:'تم الحفظ',present:'موجود بالفعل في القائمة',
@@ -275,6 +286,7 @@ $('gateLogout').onclick = () => signOut(auth).catch(() => notice('تعذر تس�
 function setConnection(connected) {
   online = connected;
   householdProfiles.sync();
+  notifications.sync();
   const badge = $('connection');
   badge.hidden = !allowed;
   badge.toggleAttribute('data-offline', !connected);
@@ -810,7 +822,8 @@ function showActivity(item) {
   activityPage={session, request:++activityRequest, itemId, cursor:null, first:true, loading:false};
   $('activityScope').hidden=!itemId;
   $('resetActivityScope').hidden=!itemId;
-  $('activityScope').textContent=itemId ? 'نشاط '+item.name : '';
+  $('activityScope').replaceChildren();
+  if (itemId) $('activityScope').append(document.createTextNode('نشاط '),element('bdi',null,item.name));
   $('loadMoreActivity').hidden=true;
   if (!online) {
     root.replaceChildren(state('offline','النشاط غير متاح دون اتصال','حاول مجدداً عند عودة الإنترنت.'));
@@ -1011,6 +1024,7 @@ function clearHousehold() {
   $('home').hidden = true;
   document.body.classList.remove('signed-in');
   householdProfiles.clear();
+  notifications.clear();
   activityPage=null;
   $('loadMoreActivity').hidden=true;
   $('activityScope').textContent='';
@@ -1073,6 +1087,7 @@ function subscribe(user) {
     if(!snapshot.metadata.fromCache) {
       addQueue.confirm(rows);
       householdProfiles.start(user.uid);
+      if(first)queueMicrotask(()=>{if(active===session && allowed)notifications.start(user.uid);});
     }
     if(contentChanged||first||connectionChanged)render();
   }, error => {
