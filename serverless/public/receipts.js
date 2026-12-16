@@ -248,7 +248,10 @@ export function initializeReceipts({db,auth, household,open,available,reconcile,
       const [currentReceipts,older,budget,roster,manual]=await Promise.all([
         readMonth(receipts,month,valid,{includeVoided:true}),readMonth(receipts,prior,valid),
         getDocFromServer(doc(db,household+'/budgets',month)),
-        getDocFromServer(doc(db,household+'/access/roster')),
+        getDocFromServer(doc(db,household+'/access/roster')).catch(error=>{
+          if (error.code==='permission-denied') return null;
+          throw error;
+        }),
         manualSpending(month).catch(()=>null),
       ]);
       if(!valid())return;
@@ -297,7 +300,7 @@ export function initializeReceipts({db,auth, household,open,available,reconcile,
         };
         root.append(button,categories);
       }
-      const role=roster.data()?.members[uid]?.role;
+      const role=roster?.data()?.members?.[uid]?.role;
       for(const receipt of list.toReversed()){
         add(receipt.day+' · '+receipt.retailer+' · '+currency.format(receipt.totalFils/1000));
         audit('اعتمد الفاتورة:',receipt.approval?.name,receipt.approvedAt);

@@ -230,6 +230,8 @@ legend {font-weight:750;font-size:.84rem}
 .priority-field select {inline-size:min(55%,155px);min-block-size:44px}
 
 .family-controls {display:grid;gap:6px;margin-block-start:12px}
+.family-controls > a {display:grid;place-items:center;padding:8px;border:1px solid var(--line);text-decoration:none}
+.family-controls > a[aria-current] {font-weight:700;border-color:currentColor}
 .family-row {flex-wrap:wrap}
 .family-row button {min-block-size:44px;font-size:.8rem}
 #familyCreateInvite, #familyInvitations {margin-block-start:14px}

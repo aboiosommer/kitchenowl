@@ -151,6 +151,14 @@ async function matrix(browser, engine, theme, app, member) {
       await expect(page.locator('#familyCreateInvite')).toBeVisible();
       await inspect(page,'34-family-invitations');
       await page.locator('#closeFamily').click();
+      await page.locator('#openHouseholdPicker').click();
+      await expect(page.locator('#householdChoices').getByRole('link')).toHaveCount(1);
+      await inspect(page,'37-household-picker');
+      await page.locator('#closeHouseholdPicker').click();
+      await page.locator('#openNotifications').click();
+      await expect(page.locator('#notificationDialog')).toBeVisible();
+      await inspect(page,'38-notification-center');
+      await page.locator('#closeNotifications').click();
       await page.locator('[data-tab=shopping]').click();
       await page.locator('#openBarcode').click();
       await page.locator('#barcodeValue').fill('96385074');
@@ -339,7 +347,7 @@ async function upgrade(browser, name) {
   try {
     const page = await context.newPage();
     await page.goto(app.url);
-    await expect(page.locator('#itemActions')).toHaveCount(0);
+    await expect(page.locator('#householdPicker')).toHaveCount(0);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -362,11 +370,11 @@ async function upgrade(browser, name) {
       const keys = (await caches.keys()).filter(name => name.startsWith('manzil-static-'));
       if (keys.length !== 1) return false;
       const index = await (await caches.open(keys[0])).match('./index.html');
-      return (await index?.text())?.includes('id="itemActions"');
+      return (await index?.text())?.includes('id="householdPicker"');
     });
     await page.reload();
     await expect(page.locator('#authShell')).toBeVisible();
-    await expect(page.locator('#itemActions')).toHaveCount(1);
+    await expect(page.locator('#householdPicker')).toHaveCount(1);
     await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', './manifest.webmanifest');
     await context.setOffline(true);
     await page.reload();
@@ -387,7 +395,7 @@ try {
   const now = Timestamp.fromDate(new Date('2026-12-09T10:30:00Z'));
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
-    await setDoc(doc(db,'households/home'), {memberUids:[member.uid,partner.uid]});
+    await setDoc(doc(db,'households/home'), {memberUids:[member.uid,partner.uid],accessMode:'roster-required'});
     await setDoc(doc(db,'households/home/access/roster'),{
       schema:1,ownerUid:member.uid,lastChangedUid:member.uid,updatedAt:now,members:{
         [member.uid]:{name:'أنت',role:'owner',invitationId:null},
