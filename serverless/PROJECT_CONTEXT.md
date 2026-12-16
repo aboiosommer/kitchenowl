@@ -8,7 +8,7 @@ The prior verified production baseline is `5f2975d13cc9e9a715e802c5781621063a722
 
 ## Controlled V2.4 rollout
 
-The first increment stages only original catalog illustrations from the integrated V2.4 candidate. Release scope, activation approvals and iPhone acceptance are documented in [V24_CONTROLLED_ROLLOUT.md](V24_CONTROLLED_ROLLOUT.md).
+The first increment deployed original catalog illustrations as Hosting release `1797429525905000` from [0e0c55b](https://github.com/aboiosommer/kitchenowl/commit/0e0c55b2a95bba10b01ff8bebd0f69ca41db9a6a). Hosting release `1797390894210000` remains the rollback anchor. Production retains the legacy two-member authority, existing Firestore Rules and unlinked Spark billing. Release scope, activation approvals and iPhone acceptance are documented in [V24_CONTROLLED_ROLLOUT.md](V24_CONTROLLED_ROLLOUT.md).
 
 ## Verified Release A
 
