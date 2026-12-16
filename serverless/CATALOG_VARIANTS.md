@@ -1,0 +1,9 @@
+# Catalog variants
+
+Production has 1,855 generic IDs with bilingual category and subcategory metadata. Keep every generic key and preserve the current quick-add entry point. Variant selection remains optional.
+
+Associate a stable variant ID with an existing generic parent and represent type, form, and variety as separate facets where appropriate. Associate verified commercial packages with the variant. Keep brand, declared net quantity, unit, pack count, Kuwait-market evidence, normalized GTIN and photo provenance on the package. Avoid overwriting historical references during variant selection or catalog corrections.
+
+Onion research starts with red, white, yellow, spring, shallot and pearl forms. Milk research starts with full fat, reduced fat, skimmed and lactose-free forms, plus fresh and long-life processing. Keep fat content, lactose status, and shelf life independent. Commercial brand names require primary product evidence before publishing a package association.
+
+Check the current catalog for an equivalent generic product before adding new variant IDs. Validate the parent, uniqueness, and any GTIN only when supplied. Use synthetic examples in tests. The V2.5 typography increment changes no catalog data.

@@ -227,7 +227,8 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(pending).toContainText('٢ علبة');
       await expect(pending).toContainText('نور الاختبار');
       await a.getByRole('button', { name: 'المفضلة: شاي اختبار' }).click();
-      await a.locator('#favoritesOnly').check();
+      await a.locator('label.favorite-filter').click();
+      await expect(a.locator('#favoritesOnly')).toBeChecked();
       await expect(a.locator('#cards .product')).toHaveCount(1);
       const optionsButton=pending.getByRole('button',{name:'إجراءات شاي اختبار'});
       await optionsButton.click();
@@ -314,7 +315,8 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await signIn(a, members[1]);
       await expect(a.locator('#connection')).toContainText('متصل');
       await a.locator('[data-tab=catalog]').click();
-      await a.locator('#favoritesOnly').check();
+      await a.locator('label.favorite-filter').click();
+      await expect(a.locator('#favoritesOnly')).toBeChecked();
       await expect(a.locator('#cards .product')).toHaveCount(0);
     } finally {
       await browser.close();

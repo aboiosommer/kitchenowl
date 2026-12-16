@@ -1,9 +1,34 @@
 @font-face {
-  font-family: "Manzil Arabic";
-  src: url("./noto-sans-arabic.woff2") format("woff2");
-  font-weight: 400 800;
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 400;
   font-display: swap;
-  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;
+  src: url("./tajawal-v12-arabic-400.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./tajawal-v12-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./tajawal-v12-arabic-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./tajawal-v12-latin-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
   color-scheme: light;
@@ -30,11 +55,11 @@
 *,*::before,*::after {box-sizing:border-box}
 [hidden] {display:none!important}
 html {background:var(--canvas);scroll-padding-block:14px var(--dock-space);-webkit-text-size-adjust:100%}
-body {margin:0;min-block-size:100vh;min-block-size:100dvh;color:var(--ink);font:400 16px/1.7 "Manzil Arabic",system-ui,-apple-system,sans-serif}
+body {margin:0;min-block-size:100vh;min-block-size:100dvh;color:var(--ink);font:400 16px/1.7 Tajawal,system-ui,-apple-system,sans-serif}
 h1,h2,h3,p {margin:0}
 h2,h3 {text-wrap:pretty;overflow-wrap:anywhere}
-h2 {font-size:clamp(1.45rem,5.2vw,1.9rem);line-height:1.42;font-weight:800}
-h3 {font-size:1rem;line-height:1.55;font-weight:750}
+h2 {font-size:clamp(1.45rem,5.2vw,1.9rem);line-height:1.42;font-weight:700}
+h3 {font-size:1rem;line-height:1.55;font-weight:700}
 a {color:inherit}
 button,input,select {font:inherit;font-size:16px;color:inherit;max-inline-size:100%;min-inline-size:0}
 button {display:inline-flex;align-items:center;justify-content:center;gap:.48rem;min-block-size:44px;border:1px solid transparent;border-radius:13px;padding:.55rem .8rem;background:transparent;font-weight:700;cursor:pointer;touch-action:manipulation}
@@ -56,11 +81,11 @@ output,b {font-variant-numeric:tabular-nums}
 .masthead {display:flex;align-items:center;justify-content:space-between;gap:10px;min-block-size:76px;padding-block-start:calc(var(--safe-top) + 13px);padding-block-end:13px}
 .brand {display:flex;align-items:center;gap:10px;min-inline-size:0}
 .brand img {flex:none;border-radius:13px}
-.brand h1 {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;font-size:1.25rem;line-height:1.35;font-weight:800;white-space:nowrap}
-.brand bdi {font:700 .57rem/1 system-ui,sans-serif;letter-spacing:.14em;color:var(--muted)}
+.brand h1 {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;font-size:1.25rem;line-height:1.35;font-weight:700;white-space:nowrap}
+.brand bdi {font:700 .57rem/1 Tajawal,system-ui,sans-serif;letter-spacing:.14em;color:var(--muted)}
 main {padding-block-start:4px;padding-block-end:calc(24px + var(--safe-bottom))}
 body.signed-in main {padding-block-end:var(--dock-space)}
-.connection {display:inline-flex;align-items:center;gap:5px;border-radius:50px;padding:3px 8px;background:var(--active);font-size:.68rem;color:var(--ink);font-weight:750;white-space:nowrap}
+.connection {display:inline-flex;align-items:center;gap:5px;border-radius:50px;padding:3px 8px;background:var(--active);font-size:.68rem;color:var(--ink);font-weight:700;white-space:nowrap}
 .connection .icon {inline-size:13px;block-size:13px}
 .connection[data-offline] {background:var(--error-bg);color:var(--error)}
 .connection:not([data-offline])::before {content:"";inline-size:6px;block-size:6px;border-radius:50%;background:var(--action);flex:none}
@@ -127,12 +152,14 @@ progress::-moz-progress-bar {background:var(--gold)}
 .state-card h2 {font-size:1.38rem}
 .state-card p {max-inline-size:36ch}
 .gate-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.filters {display:flex;align-items:end;justify-content:space-between;gap:6px;margin-block:10px 13px}
-.category-field {min-inline-size:0;flex:1}
+.filters {display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px;margin-block:10px 13px}
+.category-field {grid-column:1/-1;min-inline-size:0}
 .category-field select {margin-block-start:3px}
-.favorite-filter {display:flex;align-items:center;gap:4px;min-block-size:49px;flex:none;padding-inline:7px;background:var(--surface);border:1px solid var(--line);border-radius:13px;cursor:pointer;font-size:.73rem}
-.favorite-filter input {block-size:16px;inline-size:16px;margin:0}
-.favorite-filter .icon {inline-size:14px;block-size:14px}
+.favorite-filter {position:relative;display:inline-flex;align-items:center;gap:7px;min-block-size:49px;padding-inline:12px;background:var(--surface);border:1px solid var(--line);border-radius:13px;cursor:pointer;font-size:.88rem;font-weight:700}
+.favorite-filter .icon {inline-size:17px;block-size:17px}
+.favorite-filter:has(input:checked) {color:var(--action);background:var(--active);border-color:var(--action)}
+.favorite-filter:has(input:checked) .icon {fill:currentColor}
+.favorite-filter:has(input:focus-visible) {outline:2px solid var(--focus);outline-offset:3px}
 .catalog-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .catalog-grid .state-card {grid-column:1/-1}
 .product {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:15px;min-block-size:88px;padding:4px}
@@ -145,7 +172,7 @@ progress::-moz-progress-bar {background:var(--gold)}
 .segmented button[aria-pressed=true] {background:var(--active);color:var(--ink)}
 .account-card {display:flex;align-items:center;gap:11px;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
 .account-card div {min-inline-size:0;overflow-wrap:anywhere}
-.account-card bdi {font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+.account-card bdi {font-size:.85rem;color:var(--muted)}
 .logout {inline-size:100%;margin-block-start:13px}
 .dock {position:fixed;inset-inline:0;inset-block-end:0;z-index:3;padding:5px max(9px,var(--safe-right)) calc(6px + var(--safe-bottom)) max(9px,var(--safe-left));border-block-start:1px solid var(--line);background:var(--surface)}
 .dock-inner {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-inline-size:684px;margin-inline:auto}
@@ -163,10 +190,10 @@ body.keyboard-open dialog {inset-block-end:var(--keyboard-inset,0px)}
 .dialog-head h2 {font-size:1.35rem}
 dialog label {margin-block:10px 4px}
 fieldset {min-inline-size:0;margin:0;padding:0;border:0}
-legend {font-weight:750;font-size:.84rem}
+legend {font-weight:700;font-size:.84rem}
 .stepper {display:grid;grid-template-columns:44px 1fr 44px;gap:5px;align-items:center;margin-block:7px 8px;padding:5px;border:1px solid var(--line);background:var(--soft);border-radius:14px}
 .stepper button,.presets button {background:var(--surface);color:var(--action);border-color:var(--line);padding:2px}
-.stepper output {text-align:center;font-size:1.5rem;font-weight:800;line-height:1.3}
+.stepper output {text-align:center;font-size:1.5rem;font-weight:700;line-height:1.3}
 .presets {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .presets button[aria-pressed=true] {background:var(--active);color:var(--ink);border-color:var(--action)}
 @media (max-width:359px) {
@@ -174,7 +201,6 @@ legend {font-weight:750;font-size:.84rem}
   .welcome {padding-inline:15px;min-block-size:185px}
   .welcome-art {inset-inline-end:-21px}
   .form-panel {padding-inline:13px}
-  .favorite-filter .icon {display:none}
   .brand h1 {gap:3px;font-size:1.1rem}
 }
 @media (min-width:600px) {
@@ -196,13 +222,12 @@ legend {font-weight:750;font-size:.84rem}
 .category-chip {border:1px solid var(--line);background:var(--surface);color:var(--ink);padding-inline:9px;font-size:.75rem}
 .category-chip .icon {inline-size:17px;block-size:17px;color:var(--action)}
 .category-chip[aria-pressed=true] {background:var(--active);border-color:var(--action)}
-#catalog .filters {align-items:center;flex-wrap:wrap}
 #catalog .category-field {flex:1 1 130px}
-#catalogCount {margin-inline-start:auto;font-size:.75rem;white-space:nowrap}
+#catalogCount {margin-inline-start:auto;font-size:.75rem;text-align:end}
 .product {display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-block-size:124px;padding:5px;min-inline-size:0}
 .product-main {align-items:flex-start;min-block-size:76px;inline-size:100%;padding:5px 6px;gap:3px}
 .product-name,.product-en {max-inline-size:100%;overflow-wrap:anywhere}
-.product-en {color:var(--muted);font:400 .72rem/1.35 system-ui,sans-serif;display:block;text-align:start}
+.product-en {color:var(--muted);font:400 .72rem/1.35 Tajawal,system-ui,sans-serif;display:block;text-align:start}
 .product-footer {display:flex;align-items:center;justify-content:space-between;gap:2px;border-block-start:1px solid var(--line);padding-block-start:3px}
 .product-footer .quick-add {color:var(--action);background:var(--active)}
 .already-listed {min-block-size:44px;display:flex;align-items:center;gap:3px;color:var(--muted);font-size:.7rem}

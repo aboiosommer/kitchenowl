@@ -145,13 +145,29 @@ async function matrix(browser, engine, theme, app, member) {
       await inspect(page, '05-catalog');
       await page.locator('#search').fill('شاي');
       await page.locator('#search').blur();
-      await page.locator('#favoritesOnly').check();
+      const favoriteFilter = page.locator('#favoritesOnly');
+      await favoriteFilter.focus();
+      await favoriteFilter.press('Space');
+      await expect(favoriteFilter).toBeChecked();
+      await expect(page.locator('label.favorite-filter')).toHaveCSS('outline-style', 'solid');
+      await favoriteFilter.blur();
       await expect(page.locator('#cards .product')).toHaveCount(1);
       await inspect(page, '06-search-favorites');
+      await screenshot(page, root, '06-search-favorites-' + width);
+      await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+      try {
+        const chip = page.locator('label.favorite-filter');
+        await expect(chip.locator('svg')).toBeVisible();
+        assert.ok((await chip.boundingBox()).height >= 44, 'Favorites chip touch target in LTR');
+        await check(page, width, 'left-to-right Favorites chip');
+      } finally {
+        await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+      }
       await page.locator('#cards').getByRole('button', {name:'شاي',exact:true}).click();
       await inspect(page, '07-quantity');
       await page.locator('#cancelQty').click();
-      await page.locator('#favoritesOnly').uncheck();
+      await page.locator('label.favorite-filter').click();
+      await expect(favoriteFilter).not.toBeChecked();
       await page.locator('#search').fill('');
       await page.locator('#search').blur();
       await page.locator('#openCustom').click();
@@ -195,12 +211,12 @@ async function matrix(browser, engine, theme, app, member) {
     await screenshot(guest, 'after-' + engine + '-' + theme, '14-sign-in-error');
     const safeArea = await page.evaluate(async () => {
       const root = document.documentElement;
-      const font = await document.fonts.load('700 16px "Manzil Arabic"', 'منزل');
+      const font = await document.fonts.load('700 16px Tajawal', 'منزل 123');
       root.style.setProperty('--safe-top','54px');
       root.style.setProperty('--safe-bottom','34px');
       const brand = document.querySelector('.brand').getBoundingClientRect();
       const dockButton = document.querySelector('.dock button').getBoundingClientRect();
-      const result = { fontLoaded:font.some(face=>face.status==='loaded'),
+      const result = { fontLoaded:font.length === 2 && font.every(face=>face.status==='loaded'),
         theme:getComputedStyle(root).colorScheme, topProtected:brand.top>=54,
         bottomProtected:dockButton.bottom<=innerHeight-34 };
       root.style.removeProperty('--safe-top');
@@ -269,10 +285,10 @@ async function matrix(browser, engine, theme, app, member) {
   }
 }
 
-async function beforeShots(browser, theme, app, member) {
+async function beforeShots(browser, engine, theme, app, member) {
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor:1,
     viewport:{width:393,height}, colorScheme:theme, reducedMotion:'reduce' });
-  const root = 'before-' + theme;
+  const root = 'before-' + engine + '-' + theme;
   try {
     const page = await context.newPage();
     await page.goto(app);
@@ -285,7 +301,14 @@ async function beforeShots(browser, theme, app, member) {
     await screenshot(page, root, '05-catalog');
     await page.locator('#search').fill('شاي');
     await page.locator('#search').blur();
-    await screenshot(page, root, '06-search-favorites');
+    await page.getByRole('button', {name:'المفضلة: شاي',exact:true}).click();
+    await page.locator('#favoritesOnly').check();
+    await expect(page.locator('#cards .product')).toHaveCount(1);
+    for (const width of widths) {
+      await page.setViewportSize({width,height});
+      await screenshot(page, root, '06-search-favorites-' + width);
+    }
+    await page.setViewportSize({width:393,height});
     await page.locator('#cards').getByRole('button', {name:/شاي/}).first().click();
     await screenshot(page, root, '07-quantity');
     await page.locator('#cancelQty').click();
@@ -340,6 +363,8 @@ async function upgrade(browser, name) {
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator('#login')).toBeVisible();
+    const loaded = await page.evaluate(async () => (await document.fonts.load('400 16px Tajawal', 'منزل 123')).filter(font => font.status === 'loaded').length === 2);
+    assert.equal(loaded, true, 'Tajawal loads with the shell offline');
     process.stdout.write(name + ': prior worker upgraded in-place and new shell reloads offline\n');
   } finally {
     await context.close();
@@ -385,9 +410,9 @@ try {
   for (const [name, engine] of [['chromium',chromium],['webkit',webkit]]) {
     const browser = await engine.launch(name === 'chromium' && process.env.MANZIL_CHROME ? {executablePath:process.env.MANZIL_CHROME} : {});
     try {
-      if (baseline && report && name === 'chromium') {
+      if (baseline && report) {
         const old = await serve(baseline);
-        try { for (const theme of ['light','dark']) await beforeShots(browser,theme,old.url,member); }
+        try { for (const theme of ['light','dark']) await beforeShots(browser,name,theme,old.url,member); }
         finally { await old.close(); }
       }
       for (const theme of ['light','dark']) await matrix(browser,name,theme,app.url,member);

@@ -51,6 +51,10 @@
         ]
       },
       {
+        "source": "/tajawal-v12-*.woff2",
+        "headers": [{"key":"Cache-Control","value":"public,max-age=31536000,immutable"}]
+      },
+      {
         "source": "/catalog-media/*.svg",
         "headers": [{"key":"Cache-Control","value":"public,max-age=31536000,immutable"}]
       }

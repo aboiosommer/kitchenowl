@@ -6,6 +6,10 @@ MANZIL is an Arabic-first household PWA in `aboiosommer/kitchenowl/serverless`. 
 
 The production tenant increment is [a5b18b8](https://github.com/aboiosommer/kitchenowl/commit/a5b18b8a48f3de9fd1ed45d129cd41f0ad8e6475). The same identities are authorized under `households/home/access/roster`. The active marker is `roster-required`. The project owner accepted the activation after both existing members verified access on separate physical devices. Both saw the same shopping list and history, and the interface showed the expected Owner and Member roles. Existing events retain their sealed UID and, when captured, their display-name snapshot. V2.3 receipt, imagery, historical price, budget and roster work is maintained on `manzil/smart-household-intelligence-v23`. Keep that development branch separate from production until its applicable release gates pass.
 
+## V2.5 incremental releases
+
+The [V2.5 requirements](V25_REQUIREMENTS.md) and [development tracker](V25_DEVELOPMENT_TRACKER.md) record the release ordering. The first candidate serves local Tajawal and corrects the Favorites chip. English localization, photography, barcode, manual finance and push each have an independent approval and validation gate. [Release readiness](RELEASE_READINESS.md)
+
 ## Controlled V2.4 rollout
 
 The first increment deployed original catalog illustrations as Hosting release `1797429525905000` from [0e0c55b](https://github.com/aboiosommer/kitchenowl/commit/0e0c55b2a95bba10b01ff8bebd0f69ca41db9a6a). Production then activated the approved roster under Hosting release `1797431870620000` and Firestore ruleset `b9c30c9a-2097-45b1-9bc2-db65cd9e7c51`. The preceding catalog Hosting release `1797429525905000` is the current shell rollback anchor. Retain the active roster-required marker and tenant Rules during Hosting rollback. Spark remains active with Cloud Billing disabled and unlinked. See [tenant activation](V24_TENANT_ACTIVATION.md) and [controlled rollout](V24_CONTROLLED_ROLLOUT.md).

@@ -7,7 +7,9 @@ const emulator = process.argv.includes('--emulator');
 const output = emulator ? '.test-dist' : 'dist';
 const staticFiles = [
   'index.html', 'style.css', 'catalog.json', 'catalog-v3.json', 'manifest.webmanifest', 'manzil.svg',
-  'manzil-180.png', 'manzil-192.png', 'manzil-512.png', 'noto-sans-arabic.woff2',
+  'manzil-180.png', 'manzil-192.png', 'manzil-512.png',
+  'tajawal-v12-arabic-400.woff2', 'tajawal-v12-latin-400.woff2',
+  'tajawal-v12-arabic-700.woff2', 'tajawal-v12-latin-700.woff2',
 ];
 const keys = ['apiKey', 'authDomain', 'projectId', 'appId'];
 const existingConfig = emulator ? {
@@ -25,7 +27,7 @@ await mkdir(output, { recursive: true });
 await Promise.all(staticFiles.map(file => file === 'catalog-v3.json'
   ? buildCatalog().then(catalog => writeFile(output + '/' + file, JSON.stringify(catalog)))
   : cp('public/' + file, output + '/' + file)));
-await cp('public/OFL-noto-sans-arabic.txt', output + '/OFL-noto-sans-arabic.txt');
+await cp('public/OFL-tajawal.txt', output + '/OFL-tajawal.txt');
 await cp('public/catalog-media', output + '/catalog-media', {
   recursive:true, filter:source=>!source.endsWith('.gitattributes'),
 });
