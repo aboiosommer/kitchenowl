@@ -1,3 +1,4 @@
+import { createCatalogThumbnail } from './catalog-media.js';
 import { initializeNotifications } from './notifications.js';
 import { initializeHouseholdProfiles } from './profiles.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
@@ -424,7 +425,8 @@ function historyRank(view) {
 
 function catalogCard(item, count) {
   const card = element('div','product');
-  const addDetails = button('',()=>choose(item),'product-main',iconFor(item));
+  const addDetails = button('',()=>choose(item),'product-main');
+  addDetails.append(createCatalogThumbnail(item,icon(iconFor(item))));
   addDetails.append(element('span','product-name',item.nameAr));
   if (item.nameEn && item.nameEn !== item.nameAr) {
     const secondary = element('bdi','product-en',item.nameEn);

@@ -26,6 +26,9 @@ await Promise.all(staticFiles.map(file => file === 'catalog-v3.json'
   ? buildCatalog().then(catalog => writeFile(output + '/' + file, JSON.stringify(catalog)))
   : cp('public/' + file, output + '/' + file)));
 await cp('public/OFL-noto-sans-arabic.txt', output + '/OFL-noto-sans-arabic.txt');
+await cp('public/catalog-media', output + '/catalog-media', {
+  recursive:true, filter:source=>!source.endsWith('.gitattributes'),
+});
 await build({
   entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,
   outfile: output + '/app.js', define: { MANZIL_EMULATOR: String(emulator) },

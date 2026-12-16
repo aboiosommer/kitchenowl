@@ -19,7 +19,7 @@ async function serve(initial) {
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname;
     const file = path === '/' ? 'index.html' : path.slice(1);
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) return response.writeHead(404).end();
+    if (!/^(?:catalog-media\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) return response.writeHead(404).end();
     try {
       const bytes = await readFile(resolve(directory, file));
       response.writeHead(200, { 'Content-Type':mime[file.split('.').at(-1)] ?? 'text/plain', 'Cache-Control':'no-cache' }).end(bytes);
@@ -298,7 +298,6 @@ async function upgrade(browser, name) {
   try {
     const page = await context.newPage();
     await page.goto(app.url);
-    await expect(page.locator('#itemActions')).toHaveCount(0);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -320,8 +319,8 @@ async function upgrade(browser, name) {
     await page.waitForFunction(async () => {
       const keys = (await caches.keys()).filter(name => name.startsWith('manzil-static-'));
       if (keys.length !== 1) return false;
-      const index = await (await caches.open(keys[0])).match('./index.html');
-      return (await index?.text())?.includes('id="itemActions"');
+      const app = await (await caches.open(keys[0])).match('./app.js');
+      return (await app?.text())?.includes('catalog-thumbnail-image');
     });
     await page.reload();
     await expect(page.locator('#authShell')).toBeVisible();

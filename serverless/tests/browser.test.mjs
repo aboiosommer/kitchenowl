@@ -33,7 +33,7 @@ before(async () => {
   });
   server = createServer(async (request, response) => {
     const file = request.url === '/' ? 'index.html' : request.url.slice(1);
-    if (!/^[a-zA-Z0-9._-]+$/.test(file)) return response.writeHead(404).end();
+    if (!/^(?:catalog-media\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) return response.writeHead(404).end();
     const extension = file.split('.').at(-1);
     const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
       webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
@@ -129,6 +129,9 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('#subcategory').selectOption('vegetables/fruiting');
       await a.locator('#search').fill('بندورة');
       await expect(a.locator('#cards .product')).toHaveCount(1);
+      const thumbnail = a.locator('#cards .catalog-thumbnail-image');
+      await expect(thumbnail).toHaveAttribute('loading','lazy');
+      await expect(thumbnail).toBeVisible();
       await a.getByRole('button',{name:'إضافة سريعة: طماطم',exact:true}).click();
       await expect(b.locator('#pending')).toContainText('طماطم');
       await expect(a.locator('#cards')).toContainText('في القائمة');
