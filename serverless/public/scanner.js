@@ -1,3 +1,4 @@
+import { lookupVerifiedPackage } from './verified-packages.js';
 import { createBarcodeMappings } from './barcode-mappings.js';
 
 export function initializeBarcode({db, householdId, session, tr, open, product, search, displayName, choose}) {
@@ -42,8 +43,10 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
   }
 
   function describe(mapping) {
-    return [displayName(mapping),mapping.brand,mapping.variant,
-      mapping.netQuantity+' '+tr(mapping.netUnit),mapping.packCount+' ×'].filter(Boolean).join(' · ');
+    const variant = mapping.variant ?? (document.documentElement.lang === 'en' ? mapping.variantEn : mapping.variantAr);
+    const size = mapping.netQuantity + ' ' + tr(mapping.netUnit);
+    const pack = mapping.packCount > 1 ? mapping.packCount + ' × ' + size : size;
+    return [displayName(mapping), mapping.brand, variant, pack].filter(Boolean).join(' · ');
   }
 
   function showKnown(result) {
@@ -52,7 +55,7 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
     match.hidden=false;
     element('barcodeDescription').textContent=describe(result.mapping);
     element('barcodeAdd').disabled=!product(result.mapping.genericId);
-    say('تم العثور على العبوة.');
+    say(result.source === 'verified' ? 'عبوة موثقة في دليل الكويت.' : 'عبوة من سجل الأسرة الخاص.');
   }
 
   function showProducts() {
@@ -81,11 +84,22 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
       canonical.textContent=result.code.value;
       canonical.hidden=false;
       if(result.state==='known'){showKnown(result);return;}
+      let verified, registryUnavailable = false;
+      try {
+        verified = await lookupVerifiedPackage(result.code);
+      } catch {
+        registryUnavailable = true;
+      }
+      if (!active(request,identity)) return;
+      if (verified) {
+        showKnown({...result, state:'known', source:'verified', mapping:verified});
+        return;
+      }
       current={...result,raw:value,format};
       registration.reset();
       registration.hidden=false;
       showProducts();
-      say('عبوة جديدة. اربطها بغرض من الدليل.');
+      say(registryUnavailable ? 'دليل العبوات غير متاح. يمكنك إضافة ربط خاص.' : 'لم نعثر على عبوة موثقة. أضف ربطاً خاصاً بالأسرة.');
     } catch {
       if(active(request,identity))say('تعذر البحث. تحقق من الاتصال وأعد المحاولة.');
     }
@@ -160,13 +174,14 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
     event.preventDefault();
     const identity=session();
     const item=product(element('barcodeProduct').value);
-    if(!identity || !item || !current || current.state!=='unknown' || saving)return;
+    if(!identity || !item || current?.state!=='unknown' || saving || !element('barcodeConfirm').checked)return;
     const request=revision;
     const submit=element('saveBarcode');
     saving=true;
     submit.disabled=true;
     try {
       const result=await mappings.register(current.raw,current.format,item,{
+        nameAr:element('barcodeNameAr').value, nameEn:element('barcodeNameEn').value,
         brand:element('barcodeBrand').value,variant:element('barcodeVariety').value,
         netQuantity:element('barcodeSize').valueAsNumber,netUnit:element('barcodeUnit').value,
         packCount:element('barcodePack').valueAsNumber,

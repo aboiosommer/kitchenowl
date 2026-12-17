@@ -330,3 +330,15 @@ body.keyboard-open .add-status {position:relative;inset:auto;margin:10px auto}
 .language-setting {display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,44%);align-items:center;gap:10px;margin-block:14px 5px;padding-inline:2px}
 .language-setting select {font-weight:700}
 html[dir=ltr] .icon:has(use[href="#i-arrow"]),html[dir=ltr] .icon:has(use[href="#i-undo"]) {transform:scaleX(-1)}
+
+.barcode-confirm {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+}
+.barcode-confirm input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "gtin": "06271002107989",
+    "genericId": "manzil_yogurt",
+    "nameAr": "زبادي طازج كامل الدسم",
+    "nameEn": "Full Cream Fresh Yoghurt",
+    "brand": "KDD",
+    "variantAr": "كامل الدسم",
+    "variantEn": "Full cream",
+    "netQuantity": 200,
+    "netUnit": "غرام",
+    "packCount": 6,
+    "market": "KW",
+    "evidence": [
+      "https://furdtk.com/en/shop/kdd-full-cream-fresh-yoghurt-205851",
+      "https://gcc.luluhypermarket.com/en-kw/kdd-full-cream-fresh-yoghurt-6-x-200-g/p/2433904/",
+      "https://fattuta.com/kw/en/product/kdd-full-cream-fresh-yoghurt-6-x-200-g-fs2f2414d8f4"
+    ]
+  },
+  {
+    "gtin": "06271003014019",
+    "genericId": "manzil_flour",
+    "nameAr": "طحين فاخر متعدد الاستخدامات",
+    "nameEn": "Patent All-Purpose Flour",
+    "brand": "KFMB",
+    "variantAr": "متعدد الاستخدامات",
+    "variantEn": "All-purpose",
+    "netQuantity": 1,
+    "netUnit": "كغ",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://ebaqala.com/en/kuwait-indian-grocery/bakery-and-flours/3309/kfmc_patent_flour_1kg.html",
+      "https://fattuta.com/kw/en/product/kfmb-patent-all-purpose-flour-1kg-fs4d64b1a672"
+    ]
+  }
+]

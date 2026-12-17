@@ -9,3 +9,11 @@
 | Manual finance and OCR | Manual receipt reconciliation remains isolated. Arabic OCR remains experimental after the skew-and-shadow results. [Prior release evidence](RELEASE_READINESS.md) |
 | Background push | The prototype remains isolated pending the provider authorization and real closed-app delivery gate. In-app notifications remain available. [Feasibility](PUSH_FEASIBILITY.md) |
 | Performance | [Benchmarks](PERFORMANCE_BENCHMARK.md) distinguish local timings, payload size and published assets. |
+
+## Smart product recognition
+
+The independent recognition candidate checks the private household mapping first. It checks a same-origin catalog only after a valid GTIN misses the household mapping. Two Kuwait packages have exact barcode and pack-size evidence in catalog/verified-packages.json. Verified results are read-only and display their origin. Unknown items support a private mapping with Arabic and English package names, brand, quantity, unit, count, linked generic catalog product and explicit packaging confirmation. The existing create-only transaction and Firestore Rules enforce household boundaries.
+
+The Open Food Facts lookup for the public yoghurt barcode returned product-not-found. Public-source imports remain subject to exact-identity review. Browser scans stay on the application origin and its existing Firebase services. Exact commercial photographs remain subject to separate publication rights. Private original photo storage is pending.
+
+For a Hosting rollback, restore release 1797521766069000 or the verified Hosting release immediately preceding the increment. Existing private barcode documents use the original schema.
