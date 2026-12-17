@@ -9,3 +9,9 @@ The barcode branch is an independent candidate. Complete its automated gates, th
 5. Review the independent rules, visual and browser CI before promoting. If the scanner must be rolled back, restore the prior Hosting build. Preserve already saved private mappings and disable new candidate use while reviewing.
 
 WebKit emulation can validate layout, manual entry and failure handling. Physical iPhone evidence is required for camera behavior before any production promotion.
+
+## Candidate build and tested boundary
+
+Run the development build with `npm run build -- --emulator` on the demo project. The Chromium and WebKit workflow denies camera permission on purpose, checks the manual fallback and invalid checksum, registers a synthetic package against a catalog variety, and confirms another household session sees the same mapping. A synthetic camera frame independently exercises the pinned ZXing decoder. Camera frames stay in browser memory, and the decoder downloads only when a shopper requests the camera.
+
+The explicit `--barcode-preview` build writes `.barcode-preview-dist/`. Ordinary Hosting uses `dist/` and excludes the decoder. Use a separate, approved HTTPS acceptance environment with synthetic accounts and rules before opening the physical acceptance window. Verify the supplied staging configuration, membership and network path first. Keep the primary Hosting site and its Rules outside the acceptance exercise.

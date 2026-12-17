@@ -180,6 +180,10 @@ progress::-moz-progress-bar {background:var(--gold)}
 .dock button[aria-current=page] {background:var(--active);color:var(--ink)}
 .dock .icon {inline-size:19px;block-size:19px}
 dialog {position:fixed;inset: auto 0 0;max-inline-size:min(100%,480px);inline-size:100%;max-block-size:min(88dvh,var(--visible-height,88dvh));margin:0 auto;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:15px max(15px,var(--safe-right)) calc(14px + var(--safe-bottom)) max(15px,var(--safe-left));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+#openBarcode {margin-block-end:8px}
+#barcodeVideo {display:block;max-inline-size:100%;max-block-size:35dvh;margin-block:8px;border-radius:12px}
+#barcodeVideo[hidden] {display:none}
+#barcodeManual button {margin-block-start:10px}
 dialog::backdrop {background:#142219a8}
 dialog input {scroll-margin-block:12px 50px}
 body.dialog-open {overflow:hidden}

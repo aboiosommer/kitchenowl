@@ -122,6 +122,7 @@
       </section>
       <section id="catalog" hidden>
         <div class="section-head"><div><h2 tabindex="-1">دليل الأغراض</h2><p>أضف احتياجات البيت إلى القائمة</p></div><button class="action-chip" type="button" id="openCustom"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> غرض جديد</button></div>
+        <button class="secondary" type="button" id="openBarcode" hidden>قراءة الباركود</button>
         <label for="search" class="sr-only">ابحث عن غرض</label>
         <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" name="search" type="search" placeholder="ابحث عن غرض…" autocomplete="off"></div>
         <div id="catalogViews" class="segmented catalog-views" aria-label="طرق استكشاف الأغراض">
@@ -170,6 +171,33 @@
       </nav>
     </section>
     <div id="addStatus" class="add-status rows" role="status" aria-live="polite" hidden></div>
+    <dialog id="barcodeDialog" aria-labelledby="barcodeHeading">
+      <div class="dialog-head"><h2 id="barcodeHeading">قراءة الباركود</h2><button id="closeBarcode" class="icon-button" type="button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <button id="barcodeCamera" type="button" class="secondary">استخدم الكاميرا</button>
+      <video id="barcodeVideo" muted playsinline hidden></video>
+      <form id="barcodeManual">
+        <label for="barcodeValue">رقم الباركود</label>
+        <input id="barcodeValue" required maxlength="48" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="numeric">
+        <label for="barcodeFormat">نوع الباركود</label>
+        <select id="barcodeFormat"><option value="auto">تلقائي</option><option>EAN_13</option><option>EAN_8</option><option>UPC_A</option><option>UPC_E</option><option>CODE_128</option></select>
+        <button type="submit" class="secondary">ابحث عن العبوة</button>
+      </form>
+      <p id="barcodeStatus" aria-live="polite"></p>
+      <div id="barcodeMatch" hidden><p id="barcodeDescription" dir="auto"></p><button id="barcodeAdd" type="button" class="primary">اختر الكمية</button></div>
+      <form id="barcodeRegistration" hidden>
+        <label for="barcodeProductSearch">ابحث عن غرض</label>
+        <input id="barcodeProductSearch" type="search" autocomplete="off">
+        <label for="barcodeProduct">الغرض المرتبط</label>
+        <select id="barcodeProduct" required></select>
+        <label for="barcodeBrand">العلامة التجارية</label><input id="barcodeBrand" maxlength="80" required>
+        <label for="barcodeVariety">وصف العبوة</label><input id="barcodeVariety" maxlength="80">
+        <label for="barcodeSize">حجم العبوة</label><input id="barcodeSize" type="number" min="0.001" max="100000" step="0.001" required>
+        <label for="barcodeUnit">وحدة العبوة</label>
+        <select id="barcodeUnit"><option value="غرام">غرام</option><option value="كغ">كغ</option><option value="مل">مل</option><option value="لتر">لتر</option><option value="حبة">حبة</option></select>
+        <label for="barcodePack">عدد العبوات</label><input id="barcodePack" type="number" min="1" max="100" value="1" required>
+        <button id="saveBarcode" type="submit" class="primary">احفظ الربط</button>
+      </form>
+    </dialog>
     <dialog id="quantityDialog" aria-labelledby="chosenName">
       <form id="quantityForm">
         <div class="dialog-head"><h2 id="chosenName"></h2><button id="cancelQty" type="button" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>

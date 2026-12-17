@@ -1,5 +1,6 @@
 import { englishUi,localFormatter,mountLocalization,readLanguage,saveLanguage,tr,unitLabel } from './localization.js';
 import { mergeCatalogVariants } from './catalog-variants.js';
+import { initializeBarcode } from './scanner.js';
 import { createCatalogThumbnail } from './catalog-media.js';
 import { readHouseholdRoute, favoriteStorageKey } from './tenant-context.js';
 import { discoverHouseholds } from './household-directory.js';
@@ -560,6 +561,7 @@ async function loadOptionalVariants(items) {
     variantsByParent=variantCatalog.families;
     additiveVariantKeys=variantCatalog.variantKeys;
     catalogIndex=createCatalogIndex([...productByKey.values()]);
+    scanner?.refresh();
     if (chosen && $('quantityDialog').open) $('browseVariants').hidden=!variantsByParent.has(chosen.item.key);
     renderCatalog();
   } catch {
@@ -615,6 +617,15 @@ function changeCatalogPage(step) {
 }
 $('catalogMore').onclick=()=>changeCatalogPage(1);
 $('catalogPrevious').onclick=()=>changeCatalogPage(-1);
+const scanner=MANZIL_BARCODE ? initializeBarcode({
+  db,householdId,tr,open:openDialog,displayName,
+  session:()=>allowed && online && current ? {uid:current.uid,generation:session} : null,
+  product:key=>productByKey.get(key),
+  search:value=>searchCatalog(catalogIndex,value),
+  choose,
+}) : null;
+if(scanner)$('openBarcode').hidden=false;
+
 $('openCustom').onclick = () => {
   if (!online || !allowed) return;
   $('customName').value = '';
@@ -1031,6 +1042,7 @@ function render() {
   $('progressBar').value = completed.length;
   $('progressCopy').textContent = online ? (rows.length ? tr('تُحدّث لكما مباشرة') : tr('ابدأ بإضافة احتياجات البيت')) : tr('القائمة للعرض فقط حتى يعود الاتصال');
   $('openCustom').disabled = !online;
+  $('openBarcode').disabled = !online;
   if(currentTab==='catalog'){
     if(displayedCatalogRevision!==catalogDataRevision())renderCatalog();
     else patchCatalogMembership();
@@ -1110,6 +1122,7 @@ householdPicker.addEventListener('close', () => {
 });
 
 function clearHousehold() {
+  scanner?.close();
   householdDisplayName=null;
   $('householdLabel').textContent = tr('المشتريات المشتركة');
   allowed = false;
