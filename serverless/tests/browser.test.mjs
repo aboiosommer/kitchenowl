@@ -63,6 +63,61 @@ async function signIn(page, account) {
 }
 
 for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
+  test(name + ' uses session or remembered authentication and clears both on explicit sign-out', {timeout: 90000}, async()=> {
+    await env.clearFirestore();
+    const user=await localAccount('persistence');
+    await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'households/home'),{memberUids:[user.uid,members[1].uid]}));
+    const browser=await engine.launch(name==='Chromium' && process.env.MANZIL_CHROME ? {executablePath:process.env.MANZIL_CHROME} : {});
+    try {
+      const context=await browser.newContext(devices['iPhone 13']);
+      const page=await context.newPage();
+      await page.goto(base);
+      await page.locator('#guestLanguage').selectOption('en');
+      async function stored(tab) {
+        return tab.evaluate(()=>[sessionStorage,localStorage].map(storage=>
+          Object.keys(storage).some(key=>key.startsWith('firebase:authUser:')&&storage.getItem(key)!==null)));
+      }
+      async function signOut(tab) {
+        await tab.locator('[data-tab=account]').click();
+        await tab.locator('#openLogout').click();
+        await tab.locator('#logoutDialog button[value=logout]').click();
+        await expect(tab.locator('#login')).toBeVisible();
+      }
+      await expect(page.locator('#rememberMe')).not.toBeChecked();
+      await page.locator('#forgotPassword').click();
+      await expect(page.locator('#resetHeading')).toHaveText('Reset your password');
+      await page.locator('#backLogin').click();
+      await signIn(page,user);
+      await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
+      assert.deepEqual(await stored(page),[true,false]);
+      await page.reload();
+      await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
+      const unrelatedTab=await context.newPage();
+      await unrelatedTab.goto(base);
+      await expect(unrelatedTab.locator('#login')).toBeVisible();
+      assert.deepEqual(await stored(unrelatedTab),[false,false]);
+      await unrelatedTab.close();
+      await signOut(page);
+      assert.deepEqual(await stored(page),[false,false]);
+
+      await page.locator('#rememberMe').check();
+      await signIn(page,user);
+      await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
+      assert.deepEqual(await stored(page),[false,true]);
+      await page.close();
+      const reopened=await context.newPage();
+      await reopened.goto(base);
+      await expect(reopened.locator('#connection')).toHaveText('Connected',{timeout:20000});
+      await signOut(reopened);
+      assert.deepEqual(await stored(reopened),[false,false]);
+      await reopened.reload();
+      await expect(reopened.locator('#login')).toBeVisible();
+      await expect(reopened.locator('#rememberMe')).not.toBeChecked();
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(name + ' keeps independent Arabic and English preferences and the same stored household records', {timeout: 90000}, async()=>{
     await env.clearFirestore();
     const [owner,partner]=members;
@@ -86,7 +141,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(a.locator('#login h2')).toHaveText('Sign in');
       await expect(a.locator('#showPassword')).toHaveAttribute('aria-label','Show password');
       await a.locator('#resetPassword').click();
-      await expect(a.locator('#resetForm h2')).toHaveText('Set password');
+      await expect(a.locator('#resetForm h2')).toHaveText('Set a password for the first time');
       await a.locator('#backLogin').click();
       await Promise.all([signIn(a,owner),signIn(b,partner)]);
       await expect(a.locator('#connection')).toHaveText('Connected');

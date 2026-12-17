@@ -9,7 +9,7 @@ import { initializeNotifications } from './notifications.js';
 import { initializeHouseholdProfiles } from './profiles.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
+import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, browserLocalPersistence, setPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
 import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocFromServer, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
 import { createCatalogIndex, exactCatalogMatch, searchCatalog } from './catalog-search.js';
 import { firebaseConfig } from './firebase-config.js';
@@ -19,7 +19,7 @@ const $ = id => document.getElementById(id);
 const applyLanguage=mountLocalization(document);
 applyLanguage(readLanguage(localStorage));
 const app = initializeApp(firebaseConfig);
-const auth = initializeAuth(app, { persistence: browserSessionPersistence });
+const auth = initializeAuth(app, { persistence: [browserSessionPersistence, browserLocalPersistence] });
 auth.languageCode=document.documentElement.lang;
 const db = initializeFirestore(app, { localCache: memoryLocalCache() });
 if (MANZIL_EMULATOR) {
@@ -233,16 +233,28 @@ function selectHistory(view) {
 }
 $('showCompleted').onclick = () => selectHistory('completed');
 
+let resetMode = 'setup';
+function updateResetCopy() {
+  const recovering = resetMode === 'recover';
+  $('resetHeading').textContent = tr(recovering ? 'استعادة كلمة المرور' : 'تعيين كلمة المرور لأول مرة');
+  $('resetHelp').textContent = tr(recovering ? 'أدخل بريدك لطلب رابط استعادة كلمة المرور.' : 'أدخل البريد المعتمد ليصلك رابط تعيين كلمة المرور.');
+}
+
 function selectAuth(reset, focus = false) {
   $('login').hidden = reset;
   $('resetForm').hidden = !reset;
   if (focus) (reset ? $('resetHeading') : $('email')).focus();
 }
-$('resetPassword').onclick = () => {
+function openPasswordForm(mode) {
+  resetMode = mode;
+  updateResetCopy();
   $('resetEmail').value = $('email').value.trim();
+  $('password').value = '';
   notice();
   selectAuth(true, true);
-};
+}
+$('resetPassword').onclick = () => openPasswordForm('setup');
+$('forgotPassword').onclick = () => openPasswordForm('recover');
 $('backLogin').onclick = () => {
   $('email').value = $('resetEmail').value.trim();
   notice();
@@ -256,38 +268,61 @@ $('showPassword').onclick = () => {
 };
 $('login').onsubmit = async event => {
   event.preventDefault();
-  const submit = event.currentTarget.querySelector('[type=submit]');
-  submit.disabled = true;
+  const form = event.currentTarget;
+  const submit = form.querySelector('[type=submit]');
+  if (submit.disabled) return;
   const label = submit.firstChild;
-  label.textContent = tr('جارٍ تسجيل الدخول… ');
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  const persistence = $('rememberMe').checked ? browserLocalPersistence : browserSessionPersistence;
+  const passwordActions = [$('forgotPassword'), $('resetPassword')];
+  submit.disabled = true;
+  $('guestLanguage').disabled = true;
+  passwordActions.forEach(button => { button.disabled = true; });
+  form.setAttribute('aria-busy', 'true');
+  label.textContent = tr('جارٍ تسجيل الدخول…');
   notice();
   try {
-    await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value);
+    await setPersistence(auth, persistence);
+    await signInWithEmailAndPassword(auth, email, password);
   } catch {
     notice(tr('تعذر تسجيل الدخول. تحقق من بيانات الحساب والاتصال.'), true);
   } finally {
     $('password').value = '';
-    label.textContent = tr('دخول')+' ';
+    label.textContent = tr('تسجيل الدخول');
     submit.disabled = false;
+    $('guestLanguage').disabled = false;
+    form.removeAttribute('aria-busy');
+    passwordActions.forEach(button => { button.disabled = false; });
   }
 };
 $('resetForm').onsubmit = async event => {
   event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('[type=submit]');
+  if (submit.disabled) return;
+  const label = submit.firstChild;
   const active = session;
-  const submit = event.currentTarget.querySelector('[type=submit]');
   submit.disabled = true;
-  submit.textContent = tr('جارٍ الإرسال…');
+  $('guestLanguage').disabled = true;
+  $('backLogin').disabled = true;
+  form.setAttribute('aria-busy', 'true');
+  label.textContent = tr('جارٍ الإرسال…');
   notice();
+  const sent = () => notice(tr('إذا كان البريد مرتبطاً بحساب، سيصلك رابط تعيين كلمة المرور.'));
   try {
     await sendPasswordResetEmail(auth, $('resetEmail').value.trim());
-    if (active === session) notice(tr('إذا كان البريد مرتبطاً بحساب، سيصلك رابط تعيين كلمة المرور.'));
+    if (active === session) sent();
   } catch (error) {
     if (active !== session) return;
     if (error.code === 'auth/network-request-failed') notice(tr('تعذر الاتصال. أعد المحاولة عند عودة الإنترنت.'), true);
-    else notice(tr('إذا كان البريد مرتبطاً بحساب، سيصلك رابط تعيين كلمة المرور.'));
+    else sent();
   } finally {
     submit.disabled = false;
-    submit.textContent = tr('إرسال الرابط');
+    $('guestLanguage').disabled = false;
+    $('backLogin').disabled = false;
+    form.removeAttribute('aria-busy');
+    label.textContent = tr('إرسال الرابط');
   }
 };
 
@@ -1189,6 +1224,8 @@ function subscribe(user) {
   $('customName').value = '';
   $('email').value = '';
   $('resetEmail').value = '';
+  $('password').value = '';
+  $('rememberMe').checked = false;
   clearCatalogView();
   if (catalogState==='ready') renderCategories();
   $('favoritesOnly').checked = false;
@@ -1300,6 +1337,7 @@ $('guestLanguage').onchange = event => {
   saveLanguage(localStorage,null,language);
   applyLanguage(language);
   auth.languageCode=document.documentElement.lang;
+  updateResetCopy();
   $('showPassword').setAttribute('aria-label',tr($('password').type==='password'?'إظهار كلمة المرور':'إخفاء كلمة المرور'));
   notice();
 };

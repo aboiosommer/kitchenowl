@@ -1,5 +1,14 @@
 // Arabic source copy and English UI equivalents.
 export const english = Object.freeze({
+  "كل احتياجات بيتك، تحت السيطرة.": "All your household needs, under control.",
+  "تذكّرني": "Remember me",
+  "أبقني مسجلاً للدخول على هذا الجهاز.": "Keep me signed in on this device.",
+  "نسيت كلمة المرور؟": "Forgot password?",
+  "تعيين كلمة المرور لأول مرة": "Set a password for the first time",
+  "استعادة كلمة المرور": "Reset your password",
+  "أدخل بريدك لطلب رابط استعادة كلمة المرور.": "Enter your email to request a password reset link.",
+  "أدخل كلمة المرور": "Enter your password",
+  "جارٍ تسجيل الدخول…": "Signing in…",
   "مل": "mL",
   "قراءة الباركود": "Scan barcode",
   "استخدم الكاميرا": "Use camera",
