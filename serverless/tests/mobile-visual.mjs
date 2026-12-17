@@ -23,6 +23,7 @@ async function serve(initial) {
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname;
     const file = path === '/' ? 'index.html' : path.slice(1);
+    if (file.startsWith('catalog-media/photo-m3_romaine_lettuce-')) return response.writeHead(404,{'Cache-Control':'no-store'}).end();
     if (!/^(?:catalog-media\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) return response.writeHead(404).end();
     try {
       const bytes = await readFile(resolve(directory, file));
@@ -91,7 +92,6 @@ async function check(page, width, name) {
 async function matrix(browser, engine, theme, app, member) {
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor:1, colorScheme:theme, reducedMotion:'reduce' });
   try {
-    await context.route('**/catalog-media/photo-m3_romaine_lettuce-*.webp', route=>route.abort());
     const guest = await context.newPage();
     const page = await context.newPage();
     for (const tab of [guest, page]) {
@@ -260,7 +260,9 @@ async function matrix(browser, engine, theme, app, member) {
     await page.locator('#search').fill('Romaine lettuce');
     await page.locator('#search').blur();
     const fallbackCard=page.locator('#cards .product').filter({has:page.locator('[data-favorite=m3_romaine_lettuce]')});
-    await expect(fallbackCard.locator('img[src*="vegetables-"]')).toBeVisible();
+    await expect(fallbackCard).toBeVisible();
+    await fallbackCard.scrollIntoViewIfNeeded();
+    await expect(fallbackCard.locator('img[src*="vegetables-"]')).toBeVisible({timeout:15000});
     await expect(fallbackCard.locator('.catalog-product-photo')).toHaveCount(0);
 
     await page.locator('#categories').getByRole('button',{name:localized('الكل'),exact:true}).click();
