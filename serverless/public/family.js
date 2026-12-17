@@ -1,3 +1,4 @@
+import { tr } from './localization.js';
 import { sendEmailVerification } from 'firebase/auth';
 import { collection, deleteField, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query,
   runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
@@ -48,31 +49,31 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
       await operation();
       if (generation===view && person===auth.currentUser?.uid && panel.open) await refresh();
     } catch {
-      if (generation===view && panel.open) status('تعذّر حفظ التغيير. تحقّق من الاتصال وصلاحية الدعوة وحاول مجدداً.');
+      if (generation===view && panel.open) status(tr('تعذّر حفظ التغيير. تحقّق من الاتصال وصلاحية الدعوة وحاول مجدداً.'));
     }
   }
   async function refresh() {
     const user=auth.currentUser, generation=++view;
-    status('جارٍ تحميل أفراد العائلة…');
+    status(tr('جارٍ تحميل أفراد العائلة…'));
     const valid=()=>generation===view && panel.open && user?.uid===auth.currentUser?.uid;
     try {
       const snapshot=await getDocFromServer(roster);
       if (!valid()) return;
       const data=snapshot.data();
-      if (!data) { status('إدارة العائلة قيد التفعيل.'); return; }
+      if (!data) { status(tr('إدارة العائلة قيد التفعيل.')); return; }
       const mine=data.members[user.uid]?.role;
       const manager=mine==='owner'||mine==='admin';
       el('familyList').replaceChildren();
       for (const [uid, person] of Object.entries(data.members)) {
         const row=node('article','','item-row family-row');
         const summary=node('div','','item-details');
-        summary.append(node('strong',person.name),node('small',roleLabels[person.role]));
+        summary.append(node('strong',person.name),node('small',tr(roleLabels[person.role])));
         row.append(summary);
         if (uid!==user.uid && person.role!=='owner' && (mine==='owner' || (mine==='admin' && person.role==='member'))) {
-          if (mine==='owner') row.append(action(person.role==='admin'?'إزالة صلاحية الإدارة':'تعيين مسؤول',()=>
+          if (mine==='owner') row.append(action(person.role==='admin'?tr('إزالة صلاحية الإدارة'):tr('تعيين مسؤول'),()=>
             act(()=>changeMember(uid,{...person,role:person.role==='admin'?'member':'admin'}))));
-          row.append(action('إزالة من العائلة',()=>{
-            if (window.confirm('إزالة هذا الفرد من العائلة؟ تبقى مشترياته السابقة في السجل.')) act(()=>changeMember(uid,null));
+          row.append(action(tr('إزالة من العائلة'),()=>{
+            if (window.confirm(tr('إزالة هذا الفرد من العائلة؟ تبقى مشترياته السابقة في السجل.'))) act(()=>changeMember(uid,null));
           }));
         }
         el('familyList').append(row);
@@ -95,19 +96,19 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
         const expired=invite.expiresAt.toMillis()<=Date.now();
         const row=node('article','','item-row family-row');
         const summary=node('div','','item-details');
-        summary.append(node('strong',invite.displayName),node('small',expired?'انتهت مدة الدعوة':stateLabels[invite.state]));
+        summary.append(node('strong',invite.displayName),node('small',expired?tr('انتهت مدة الدعوة'):tr(stateLabels[invite.state])));
         row.append(summary);
-        if (invite.state==='pending' && !expired) row.append(action('عرض رمز الدعوة',()=>{
+        if (invite.state==='pending' && !expired) row.append(action(tr('عرض رمز الدعوة'),()=>{
           el('familyInviteCode').value=snapshot.id;
           el('familyInviteOutput').hidden=false;
           el('familyInviteCode').select();
         }));
-        if (invite.state==='requested' && !expired) row.append(action('اعتماد العضوية',()=>act(()=>approve(snapshot.ref))));
-        row.append(action('إلغاء الدعوة',()=>act(()=>updateDoc(snapshot.ref,{state:'revoked',updatedAt:serverTimestamp()}))));
+        if (invite.state==='requested' && !expired) row.append(action(tr('اعتماد العضوية'),()=>act(()=>approve(snapshot.ref))));
+        row.append(action(tr('إلغاء الدعوة'),()=>act(()=>updateDoc(snapshot.ref,{state:'revoked',updatedAt:serverTimestamp()}))));
         el('familyInvitations').append(row);
       }
     } catch {
-      if (valid()) status('إدارة العائلة غير متاحة لهذا الحساب حالياً.');
+      if (valid()) status(tr('إدارة العائلة غير متاحة لهذا الحساب حالياً.'));
     }
   }
   function changeMember(uid, profile) {
@@ -163,14 +164,14 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
     if (!user) return;
     const statusBox=el('familyRedeemStatus');
     const code=clean(el('familyRedeemCode').value);
-    if (!validCode(code)) {statusBox.textContent='أدخل رمز الدعوة المرسل إليك.';return;}
+    if (!validCode(code)) {statusBox.textContent=tr('أدخل رمز الدعوة المرسل إليك.');return;}
     try {
       await user.reload();
-      if (!user.emailVerified) {statusBox.textContent='أكّد بريدك أولاً ثم حاول مجدداً.';return;}
+      if (!user.emailVerified) {statusBox.textContent=tr('أكّد بريدك أولاً ثم حاول مجدداً.');return;}
       await user.getIdToken(true);
       await updateDoc(doc(invites,code),{state:'requested',recipientUid:user.uid,updatedAt:serverTimestamp()});
-      if (auth.currentUser?.uid===user.uid) statusBox.textContent='تم إرسال طلب الانضمام. يمكن لمسؤول العائلة اعتماده.';
-    } catch { if (auth.currentUser?.uid===user.uid) statusBox.textContent='تعذر قبول الدعوة. تحقق من الرمز ومدته والبريد المرتبط به.'; }
+      if (auth.currentUser?.uid===user.uid) statusBox.textContent=tr('تم إرسال طلب الانضمام. يمكن لمسؤول العائلة اعتماده.');
+    } catch { if (auth.currentUser?.uid===user.uid) statusBox.textContent=tr('تعذر قبول الدعوة. تحقق من الرمز ومدته والبريد المرتبط به.'); }
   };
   async function verifyEmail() {
     const user=auth.currentUser;
@@ -179,8 +180,8 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
     try {
       await user.reload();
       if (!user.emailVerified) await sendEmailVerification(user);
-      if (auth.currentUser?.uid===user.uid) output.textContent=user.emailVerified?'البريد الإلكتروني مؤكّد.':'أرسلنا رابط تأكيد البريد. افتح الرابط ثم ارجع إلى منزل.';
-    } catch { if (auth.currentUser?.uid===user.uid) output.textContent='تعذر إرسال رابط التأكيد. حاول لاحقاً.'; }
+      if (auth.currentUser?.uid===user.uid) output.textContent=user.emailVerified?tr('البريد الإلكتروني مؤكّد.'):tr('أرسلنا رابط تأكيد البريد. افتح الرابط ثم ارجع إلى منزل.');
+    } catch { if (auth.currentUser?.uid===user.uid) output.textContent=tr('تعذر إرسال رابط التأكيد. حاول لاحقاً.'); }
   }
   el('verifyMemberEmail').onclick=verifyEmail;
   el('verifyInviteEmail').onclick=verifyEmail;

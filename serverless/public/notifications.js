@@ -1,3 +1,4 @@
+import { localFormatter,tr,unreadLabel } from './localization.js';
 import { collection, doc, getDocsFromServer, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter } from 'firebase/firestore';
 
 export const notificationPageSize = 21;
@@ -15,8 +16,8 @@ const kinds = new Map([
   ['undone', ['purchases', 'undo', 'التراجع عن الشراء']],
 ]);
 const idPattern = /^[A-Za-z0-9]{20}$/;
-const timestamps = new Intl.DateTimeFormat('ar-KW', {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Kuwait'});
-const numbers = new Intl.NumberFormat('ar-KW');
+const timestamps = localFormatter(Intl.DateTimeFormat, {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Kuwait'});
+const numbers = localFormatter(Intl.NumberFormat);
 
 function preferences(data) {
   return Object.fromEntries(Object.entries(categories).map(([key, fallback])=>[
@@ -38,7 +39,7 @@ export function notificationFor(id, event) {
       typeof event.itemName!=='string' || typeof event.itemId!=='string' || !event.itemId || event.itemId.includes('/')) return null;
   const [category, icon, defaultLabel]=kind;
   const selectionChanged=event.kind==='edited' && (event.previousQuantity!==event.quantity || event.previousUnit!==event.unit);
-  return {id, category, icon, label:selectionChanged?'تغيير الكمية أو الوحدة':defaultLabel,
+  return {id, category, icon, label:selectionChanged?tr('تغيير الكمية أو الوحدة'):defaultLabel,
     actorName:typeof event.actorName==='string'?event.actorName:'',
     actorUid:event.actorUid,itemId:event.itemId,itemName:event.itemName,at:event.at};
 }
@@ -98,7 +99,7 @@ export function initializeNotifications({db, household, allowed, online, open, g
     const capped=count>=notificationPageSize;
     badge.hidden=!count;
     badge.textContent=count?numbers.format(capped?notificationPageSize-1:count)+(capped?'+':''):'';
-    bell.setAttribute('aria-label',count?'الإشعارات، '+badge.textContent+' غير مقروءة في النشاط الحديث':'الإشعارات');
+    bell.setAttribute('aria-label',unreadLabel(capped?notificationPageSize-1:count,capped));
     if (!dialog.open) return;
     const enabled=authorized && online() && feedReady && stateReady && !failed;
     $('retryNotifications').hidden=!failed;
@@ -109,9 +110,9 @@ export function initializeNotifications({db, household, allowed, online, open, g
     more.disabled=!enabled || paging;
     form.querySelector('button[type=submit]').disabled=!enabled || saving;
     for (const control of form.querySelectorAll('input')) control.disabled=!enabled || saving;
-    status.textContent=statusError || (failed?'تعذر تحميل الإشعارات. أغلقها ثم حاول مجدداً.':
-      !online()?'انقطع الاتصال. تعرض آخر الإشعارات المتاحة.':
-      !feedReady || !stateReady?'جارٍ تحميل الإشعارات…':'');
+    status.textContent=statusError || (failed?tr('تعذر تحميل الإشعارات. أغلقها ثم حاول مجدداً.'):
+      !online()?tr('انقطع الاتصال. تعرض آخر الإشعارات المتاحة.'):
+      !feedReady || !stateReady?tr('جارٍ تحميل الإشعارات…'):'');
     const all=new Map([...older,...latest.map(entry=>[entry.id,entry])]);
     const visible=notificationsForUser([...all.values()].sort((a,b)=>a.at.valueOf()>b.at.valueOf()?-1:a.at.valueOf()<b.at.valueOf()?1:0),uid,state.preferences);
     const focused=list.contains(document.activeElement) ? document.activeElement : null;
@@ -127,16 +128,16 @@ export function initializeNotifications({db, household, allowed, online, open, g
       const body=element('div','notification-body');
       const title=button('',()=>{dialog.close();goToHistory(entry.itemId,entry.itemName);},'notification-link');
       const titleText=element('bdi',null,entry.itemName);
-      title.append(document.createTextNode(entry.label+' · '),titleText);
+      title.append(document.createTextNode(tr(entry.label)+' · '),titleText);
       const detail=element('small','muted');
-      const actor=element('bdi',null,entry.actorName || (entry.actorUid===uid?'أنت':'أحد أفراد البيت'));
+      const actor=element('bdi',null,entry.actorName || (entry.actorUid===uid?tr('أنت'):tr('أحد أفراد البيت')));
       const time=element('time',null,timestamps.format(entry.at.toDate()));
       time.dateTime=entry.at.toDate().toISOString();
       detail.append(actor,document.createTextNode(' · '),time);
       body.append(title,detail);
       row.append(visual,body);
       if (!read) {
-        const readButton=button('تمييز كمقروء',()=>write({entry}),'text-button notification-read');
+        const readButton=button(tr('تمييز كمقروء'),()=>write({entry}),'text-button notification-read');
         readButton.disabled=!enabled || saving;
         row.append(readButton);
       }
@@ -148,7 +149,7 @@ export function initializeNotifications({db, household, allowed, online, open, g
       (mark && !mark.disabled ? mark : row?.querySelector('.notification-link'))?.focus({preventScroll:true});
     }
     if (!visible.length && feedReady && stateReady && !failed)
-      list.append(element('p','notification-empty muted','لا توجد إشعارات بهذه التفضيلات.'));
+      list.append(element('p','notification-empty muted',tr('لا توجد إشعارات بهذه التفضيلات.')));
   }
   function fail(error) {
     if (error.code==='permission-denied') {
@@ -195,8 +196,8 @@ export function initializeNotifications({db, household, allowed, online, open, g
       if (active===generation && change.preferences) {form.dataset.dirty='false';settingsFromServer();}
     } catch(error) {
       if (active===generation) statusError=error instanceof RangeError
-        ? 'بلغت حد التمييز الفردي. يمكنك تمييز كل الإشعارات كمقروءة.'
-        : 'تعذر حفظ التغيير. حاول مجدداً عند عودة الاتصال.';
+        ? tr('بلغت حد التمييز الفردي. يمكنك تمييز كل الإشعارات كمقروءة.')
+        : tr('تعذر حفظ التغيير. حاول مجدداً عند عودة الاتصال.');
     } finally {
       if (active===generation) {saving=false;paint();}
     }
@@ -220,7 +221,7 @@ export function initializeNotifications({db, household, allowed, online, open, g
       for (const entry of records(next)) if (older.size<maximumRetained) older.set(entry.id,entry);
       cursor=next.docs.at(-1)??cursor;
       historyEnd=next.size<notificationPageSize;
-    } catch { if(activeView===view)statusError='تعذر تحميل الإشعارات الأقدم. أعد المحاولة.'; }
+    } catch { if(activeView===view)statusError=tr('تعذر تحميل الإشعارات الأقدم. أعد المحاولة.'); }
     finally { if(activeView===view){paging=false;paint();} }
   };
   form.oninput=()=>{form.dataset.dirty='true';};

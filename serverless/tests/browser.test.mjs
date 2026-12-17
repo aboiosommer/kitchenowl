@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium, webkit, devices, expect } from '@playwright/test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, deleteField, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, deleteField, getDocFromServer, setDoc, updateDoc } from 'firebase/firestore';
 
 const projectId = 'demo-manzil';
 const authHost = 'http://127.0.0.1:9099';
@@ -63,6 +63,75 @@ async function signIn(page, account) {
 }
 
 for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
+  test(name + ' keeps independent Arabic and English preferences and the same stored household records', {timeout: 90000}, async()=>{
+    await env.clearFirestore();
+    const [owner,partner]=members;
+    const item=doc(env.authenticatedContext(owner.uid).firestore(),'households/home/items/localized-fixture');
+    await env.withSecurityRulesDisabled(async context=>{
+      const database=context.firestore();
+      await setDoc(doc(database,'households/home'),{memberUids:[owner.uid,partner.uid]});
+      await setDoc(doc(database,item.path),{
+        name:'اسم محفوظ', category:'الألبان', quantity:2, unit:'حبة',
+        status:'pending', addedBy:owner.uid, updatedAt:new Date(),
+      });
+    });
+    const before=(await getDocFromServer(item)).data();
+    const browser=await engine.launch(name==='Chromium' && process.env.MANZIL_CHROME?{executablePath:process.env.MANZIL_CHROME}:{});
+    try {
+      const [contextA,contextB]=await Promise.all([browser.newContext(devices['iPhone 13']),browser.newContext(devices['iPhone 13'])]);
+      const [a,b]=await Promise.all([contextA.newPage(),contextB.newPage()]);
+      await Promise.all([a.goto(base),b.goto(base)]);
+      await a.locator('#guestLanguage').selectOption('en');
+      await expect(a.locator('html')).toHaveAttribute('dir','ltr');
+      await expect(a.locator('#login h2')).toHaveText('Sign in');
+      await expect(a.locator('#showPassword')).toHaveAttribute('aria-label','Show password');
+      await a.locator('#resetPassword').click();
+      await expect(a.locator('#resetForm h2')).toHaveText('Set password');
+      await a.locator('#backLogin').click();
+      await Promise.all([signIn(a,owner),signIn(b,partner)]);
+      await expect(a.locator('#connection')).toHaveText('Connected');
+      await expect(b.locator('#connection')).toHaveText('متصل');
+      await expect(a.locator('#pending')).toContainText('اسم محفوظ');
+      await expect(a.locator('#pending')).toContainText('2 pieces');
+      await expect(b.locator('#pending')).toContainText('اسم محفوظ');
+      await a.locator('#pending .item-more').click();
+      await a.getByRole('button',{name:'Edit item',exact:true}).click();
+      await expect(a.locator('#editUnit')).toHaveValue('حبة');
+      await expect(a.locator('#editUnit option:checked')).toHaveText('piece');
+      await a.locator('#closeItemActions').click();
+      await a.locator('[data-tab=account]').click();
+      await a.locator('#accountLanguage').selectOption('ar');
+      await expect(a.locator('#connection')).toHaveText('متصل');
+      await a.locator('#accountLanguage').selectOption('en');
+      await expect(a.locator('#connection')).toHaveText('Connected');
+      await expect(a.locator('#profileRole')).toContainText('Member');
+      await a.locator('[data-tab=catalog]').click();
+      await a.locator('#search').fill('Tea');
+      await a.locator('#search').blur();
+      await expect(a.locator('.favorite-filter')).toContainText('Favorites only');
+      await expect(a.getByRole('button',{name:'Tea',exact:true})).toBeVisible();
+      await expect(a.getByRole('button',{name:'Quick add: Tea',exact:true})).toBeVisible();
+      await a.reload();
+      await expect(a.locator('#connection')).toHaveText('Connected');
+      await expect(a.locator('html')).toHaveAttribute('dir','ltr');
+      await a.locator('[data-tab=account]').click();
+      await a.locator('#openLogout').click();
+      await a.locator('#logoutDialog button[value=logout]').click();
+      await expect(a.locator('#login')).toBeVisible();
+      await signIn(a,partner);
+      await expect(a.locator('#connection')).toHaveText('متصل');
+      await a.locator('[data-tab=account]').click();
+      await a.locator('#openLogout').click();
+      await a.locator('#logoutDialog button[value=logout]').click();
+      await expect(a.locator('#login')).toBeVisible();
+      await signIn(a,owner);
+      await expect(a.locator('#connection')).toHaveText('Connected');
+      assert.deepEqual((await getDocFromServer(item)).data(),before,'language changes preserve the exact shared document');
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(name + ' opens only authorized tenant routes and resets the visible household on navigation', { timeout: 45000 }, async () => {
     await env.clearFirestore();
     const [owner,other,outsider]=members;

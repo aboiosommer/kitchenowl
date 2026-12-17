@@ -312,3 +312,6 @@ body.keyboard-open .add-status {position:relative;inset:auto;margin:10px auto}
 .family-controls > a[aria-current] {font-weight:700;border-color:currentColor}
 .family-row {flex-wrap:wrap}
 .family-row button {min-block-size:44px;font-size:.8rem}
+.language-setting {display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,44%);align-items:center;gap:10px;margin-block:14px 5px;padding-inline:2px}
+.language-setting select {font-weight:700}
+html[dir=ltr] .icon:has(use[href="#i-arrow"]),html[dir=ltr] .icon:has(use[href="#i-undo"]) {transform:scaleX(-1)}

@@ -1,3 +1,4 @@
+import { tr } from './localization.js';
 import { collection, doc, getDocFromServer, limit, onSnapshot, query, runTransaction, serverTimestamp } from 'firebase/firestore';
 
 const home = 'households/home';
@@ -62,8 +63,8 @@ export function initializeHouseholdProfiles({db, auth, household, canWrite, onCh
     usernameLabel.hidden = !username;
     if (usernameInput.value === presentedUsername) usernameInput.value = username;
     presentedUsername = username;
-    heading.textContent = displayName ?? 'حسابك المعتمد';
-    status.textContent = uid ? roleNames[role] + ' · عضو نشط' : '';
+    heading.textContent = displayName ?? tr('حسابك المعتمد');
+    status.textContent = uid ? tr(roleNames[role]) + tr(' · عضو نشط') : '';
     avatar.textContent = displayName ? [...displayName][0] : '';
     avatar.hidden = !displayName;
     $('profileAvatarIcon').toggleAttribute('hidden',Boolean(displayName));
@@ -86,12 +87,12 @@ export function initializeHouseholdProfiles({db, auth, household, canWrite, onCh
     const name = cleanDisplayName(input.value);
     const username = cleanHouseholdUsername(usernameInput.value);
     if (usernameInput.value.trim() && !username) {
-      announce('استخدم ٣ إلى ٢٤ حرفاً إنجليزياً أو رقماً أو شرطة سفلية لاسم المستخدم.', true);
+      announce(tr('استخدم ٣ إلى ٢٤ حرفاً إنجليزياً أو رقماً أو شرطة سفلية لاسم المستخدم.'), true);
       return;
     }
     const user = auth.currentUser;
     if (!name) {
-      announce('أدخل اسماً صالحاً يبدأ بحرف ويحتوي على ٦٠ حرفاً أو أقل.', true);
+      announce(tr('أدخل اسماً صالحاً يبدأ بحرف ويحتوي على ٦٠ حرفاً أو أقل.'), true);
       return;
     }
     if (!canWrite() || !user || user.uid !== uid || saving) return;
@@ -105,11 +106,11 @@ export function initializeHouseholdProfiles({db, auth, household, canWrite, onCh
       profiles.set(user.uid, {displayName:name,username});
       usernameInput.value = username;
       input.value = name;
-      announce('تم حفظ اسم العرض.');
+      announce(tr('تم حفظ اسم العرض.'));
       onChange();
       refreshName(user.uid, active).catch(() => {});
     } catch {
-      if (active === generation) announce('تعذر حفظ الاسم. تحقق من الاتصال وحاول مرة أخرى.', true);
+      if (active === generation) announce(tr('تعذر حفظ الاسم. تحقق من الاتصال وحاول مرة أخرى.'), true);
     } finally {
       if (saving === operation) {
         saving = null;

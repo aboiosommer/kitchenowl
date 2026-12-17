@@ -1,3 +1,4 @@
+import { tr } from './localization.js';
 import { doc, getDocFromServer } from 'firebase/firestore';
 import { validHouseholdId } from './tenant-context.js';
 
@@ -12,7 +13,7 @@ export async function discoverHouseholds(db, uid) {
     const profile = await getDocFromServer(doc(db, 'households', id, 'settings', 'profile'));
     const name = profile.data()?.name;
     return { id, name: typeof name === 'string' && name.length <= 80 && name.trim()
-      ? name : id === 'home' ? 'البيت' : id };
+      ? name : id === 'home' ? tr('البيت') : id };
   }));
   const unavailable = checks.find(check => check.status === 'rejected' && check.reason?.code !== 'permission-denied');
   if (unavailable) throw unavailable.reason;

@@ -57,7 +57,7 @@
   </svg>
   <a class="skip" href="#main">انتقل إلى المحتوى</a>
   <header class="masthead">
-    <div class="brand"><img src="./manzil.svg" alt="" width="42" height="42"><h1>مَنزل <bdi lang="en">MANZIL</bdi></h1></div>
+    <div class="brand"><img src="./manzil.svg" alt="" width="42" height="42"><h1 lang="ar">مَنزل <bdi lang="en">MANZIL</bdi></h1></div>
     <div class="masthead-actions">
       <span id="connection" class="connection" role="status" hidden></span>
       <button id="openNotifications" class="icon-button notification-bell" type="button" aria-label="الإشعارات" aria-haspopup="dialog" hidden>
@@ -79,6 +79,7 @@
         <h2 id="authHeading">مشتريات البيت<br>في مكانٍ واحد</h2>
         <p>قائمة مشتركة لأهل البيت.</p>
       </div>
+      <label class="language-setting" for="guestLanguage"><span>لغة التطبيق</span><select id="guestLanguage"><option value="ar" lang="ar">العربية</option><option value="en" lang="en">English</option></select></label>
       <form id="login" class="form-panel">
         <h2>تسجيل الدخول</h2>
         <label for="email">البريد الإلكتروني</label>
@@ -147,6 +148,7 @@
       <section id="account" hidden>
         <div class="section-head"><div><h2 tabindex="-1">الحساب</h2><p>عضويتك في قائمة البيت</p></div></div>
         <div class="account-card"><span id="profileAvatar" class="round-icon"><svg id="profileAvatarIcon" class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="profileInitial" aria-hidden="true" hidden></span></span><div><h3 id="accountProfileName" dir="auto">حسابك المعتمد</h3><p id="profileRole" class="muted"></p><bdi id="accountUsername" hidden></bdi></div></div>
+        <label class="language-setting" for="accountLanguage"><span>لغة التطبيق</span><select id="accountLanguage"><option value="ar" lang="ar">العربية</option><option value="en" lang="en">English</option></select></label>
         <form id="profileForm" class="profile-form">
           <label for="displayName">اسم العرض في البيت</label>
           <div class="profile-edit"><input id="displayName" name="displayName" maxlength="60" autocomplete="nickname" dir="auto" required></div>
@@ -171,7 +173,7 @@
       <form id="quantityForm">
         <div class="dialog-head"><h2 id="chosenName"></h2><button id="cancelQty" type="button" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <fieldset><legend>الكمية</legend><div class="stepper"><button type="button" id="minus" aria-label="تقليل الكمية"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="qty" aria-live="polite">١</output><button type="button" id="plus" aria-label="زيادة الكمية"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><div id="presets" class="presets"></div></fieldset>
-        <label for="unit">الوحدة</label><select id="unit" name="unit"><option>حبة</option><option>كغ</option><option>غرام</option><option>لتر</option><option>عبوة</option><option>علبة</option><option>كرتون</option><option>ربطة</option></select>
+        <label for="unit">الوحدة</label><select id="unit" name="unit"><option value="حبة">حبة</option><option value="كغ">كغ</option><option value="غرام">غرام</option><option value="لتر">لتر</option><option value="عبوة">عبوة</option><option value="علبة">علبة</option><option value="كرتون">كرتون</option><option value="ربطة">ربطة</option></select>
         <button type="submit" class="primary">إضافة للقائمة</button>
       </form>
     </dialog>

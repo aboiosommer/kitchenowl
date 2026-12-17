@@ -1,3 +1,4 @@
+import { english } from '../public/ui-copy.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -11,6 +12,9 @@ const report = process.env.MANZIL_VISUAL_OUTPUT;
 const baseline = process.env.MANZIL_BEFORE;
 const widths = [320, 375, 390, 393, 430, 440];
 const height = 852;
+const locale = process.env.MANZIL_VISUAL_LANGUAGE ?? 'ar';
+const writingDirection = locale === 'en' ? 'ltr' : 'rtl';
+const localized = (copy,alternate) => locale === 'en' ? (alternate ?? english[copy]) : copy;
 const mime = { html:'text/html', css:'text/css', js:'text/javascript', woff2:'font/woff2',
   svg:'image/svg+xml', png:'image/png', json:'application/json', webmanifest:'application/manifest+json' };
 
@@ -50,7 +54,7 @@ async function signIn(page, member) {
   await page.locator('#email').fill(member.email);
   await page.locator('#password').fill(member.password);
   await page.locator('#login button[type=submit]').click();
-  await expect(page.locator('#connection')).toContainText('متصل');
+  await expect(page.locator('#connection')).toHaveText(localized('متصل'));
 }
 
 async function screenshot(page, root, name) {
@@ -89,12 +93,16 @@ async function matrix(browser, engine, theme, app, member) {
   try {
     const guest = await context.newPage();
     const page = await context.newPage();
-    for (const tab of [guest, page]) await tab.goto(app);
+    for (const tab of [guest, page]) {
+      await tab.goto(app);
+      if (locale==='en') await tab.locator('#guestLanguage').selectOption('en');
+      await expect(tab.locator('html')).toHaveAttribute('dir',writingDirection);
+    }
     await signIn(page, member);
     await expect(page.locator('#pending article')).toHaveCount(4);
     await page.locator('[data-tab=catalog]').click();
     await page.locator('#search').fill('شاي');
-    await page.getByRole('button', {name:'المفضلة: شاي',exact:true}).click();
+    await page.getByRole('button', {name:localized('المفضلة: شاي','Favorite: Tea'),exact:true}).click();
     await page.locator('#search').fill('');
     await page.locator('#search').blur();
     for (const width of widths) {
@@ -120,20 +128,20 @@ async function matrix(browser, engine, theme, app, member) {
       await inspect(page, '03-dashboard');
       await page.locator('#pending article').last().scrollIntoViewIfNeeded();
       await inspect(page, '04-shopping');
-      const pendingMenu=page.getByRole('button',{name:'إجراءات حليب طازج'});
+      const pendingMenu=page.getByRole('button',{name:localized('إجراءات حليب طازج','Actions for حليب طازج')});
       await pendingMenu.click();
       await inspect(page,'15-item-actions');
-      await page.getByRole('button',{name:'تعديل الغرض',exact:true}).click();
+      await page.getByRole('button',{name:localized('تعديل الغرض'),exact:true}).click();
       await inspect(page,'16-edit-item');
       await page.locator('#backItemActions').click();
-      await page.getByRole('button',{name:'تأجيل',exact:true}).click();
+      await page.getByRole('button',{name:localized('تأجيل'),exact:true}).click();
       await page.locator('#postponeWhen').selectOption('custom');
       await inspect(page,'17-postponement');
       await page.locator('#backItemActions').click();
-      await page.getByRole('button',{name:'إلغاء الغرض',exact:true}).click();
+      await page.getByRole('button',{name:localized('إلغاء الغرض'),exact:true}).click();
       await inspect(page,'18-cancellation');
       await page.locator('#backItemActions').click();
-      await page.getByRole('button',{name:'تسجيل الشراء والتكلفة',exact:true}).click();
+      await page.getByRole('button',{name:localized('تسجيل الشراء والتكلفة'),exact:true}).click();
       await inspect(page,'19-spending');
       await page.locator('#closeItemActions').click();
       await page.locator('[data-list-view=postponed]').click();
@@ -154,16 +162,16 @@ async function matrix(browser, engine, theme, app, member) {
       await expect(page.locator('#cards .product')).toHaveCount(1);
       await inspect(page, '06-search-favorites');
       await screenshot(page, root, '06-search-favorites-' + width);
-      await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+      await page.evaluate(direction => { document.documentElement.dir = direction; }, writingDirection==='ltr'?'rtl':'ltr');
       try {
         const chip = page.locator('label.favorite-filter');
         await expect(chip.locator('svg')).toBeVisible();
         assert.ok((await chip.boundingBox()).height >= 44, 'Favorites chip touch target in LTR');
-        await check(page, width, 'left-to-right Favorites chip');
+        await check(page, width, 'alternate-direction Favorites chip');
       } finally {
-        await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+        await page.evaluate(direction => { document.documentElement.dir = direction; }, writingDirection);
       }
-      await page.locator('#cards').getByRole('button', {name:'شاي',exact:true}).click();
+      await page.locator('#cards').getByRole('button', {name:localized('شاي','Tea'),exact:true}).click();
       await inspect(page, '07-quantity');
       await page.locator('#cancelQty').click();
       await page.locator('label.favorite-filter').click();
@@ -207,7 +215,7 @@ async function matrix(browser, engine, theme, app, member) {
     await guest.locator('#email').fill(member.email);
     await guest.locator('#password').fill('invalid-test-password');
     await guest.locator('#login button[type=submit]').click();
-    await expect(guest.locator('#notice')).toContainText('تعذر تسجيل الدخول');
+    await expect(guest.locator('#notice')).toContainText(localized('تعذر تسجيل الدخول','Couldn’t sign in'));
     await screenshot(guest, 'after-' + engine + '-' + theme, '14-sign-in-error');
     const safeArea = await page.evaluate(async () => {
       const root = document.documentElement;
@@ -227,21 +235,21 @@ async function matrix(browser, engine, theme, app, member) {
     await page.locator('[data-tab=catalog]').click();
     await page.locator('#search').fill('عبارة لا تطابق أي غرض');
     await page.locator('#search').blur();
-    await expect(page.locator('#cards')).toContainText('لم نعثر على أغراض مطابقة');
+    await expect(page.locator('#cards')).toContainText(localized('لم نعثر على أغراض مطابقة'));
     await screenshot(page, 'after-' + engine + '-' + theme, '15-empty-results');
     await page.locator('#search').fill('');
     await page.locator('#search').blur();
-    await page.locator('#categories').getByRole('button',{name:'الخضار والأعشاب',exact:true}).click();
+    await page.locator('#categories').getByRole('button',{name:localized('الخضار والأعشاب'),exact:true}).click();
     await page.locator('#subcategory').selectOption('vegetables/fruiting');
     await page.locator('#search').fill('بندورة');
     await page.locator('#search').blur();
-    await expect(page.locator('#cards')).toContainText('طماطم');
+    await expect(page.locator('#cards')).toContainText(localized('طماطم','Tomato'));
     await screenshot(page,'after-'+engine+'-'+theme,'16-dialect-and-subcategory');
-    await page.locator('#categories').getByRole('button',{name:'الكل',exact:true}).click();
+    await page.locator('#categories').getByRole('button',{name:localized('الكل'),exact:true}).click();
     await page.locator('#search').fill('');
     await page.locator('#search').blur();
     await page.locator('[data-catalog-view=frequent]').click();
-    await expect(page.locator('#cards')).toContainText('مرات الشراء: ٢');
+    await expect(page.locator('#cards')).toContainText(localized('مرات الشراء: ٢','Purchases: 2'));
     await screenshot(page,'after-'+engine+'-'+theme,'17-frequent-purchases');
     await page.locator('[data-catalog-view=recent]').click();
     await expect(page.locator('#cards')).toContainText('أرز بسمتي');
@@ -273,13 +281,13 @@ async function matrix(browser, engine, theme, app, member) {
     await page.locator('#cancelCustom').click();
     await page.setViewportSize({width:393,height});
     await page.locator('[data-tab=shopping]').click();
-    await expect(page.locator('#connection')).toContainText('متصل');
+    await expect(page.locator('#connection')).toHaveText(localized('متصل'));
     await context.setOffline(true);
-    await expect(page.locator('#connection')).toContainText('انقطع الاتصال');
+    await expect(page.locator('#connection')).toContainText(localized('انقطع الاتصال'));
     await expect(page.locator('#pending button').first()).toBeDisabled();
     await screenshot(page, 'after-' + engine + '-' + theme, '13-offline');
     await context.setOffline(false);
-    await expect(page.locator('#connection')).toContainText('متصل');
+    await expect(page.locator('#connection')).toHaveText(localized('متصل'));
   } finally {
     await context.close();
   }
