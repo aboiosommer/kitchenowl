@@ -202,7 +202,12 @@ async function matrix(browser, engine, theme, app, member) {
       await page.locator('#openFamily').click();
       await expect(page.locator('#familyCreateInvite')).toBeVisible();
       await expect(page.locator('#familyStatus')).toBeEmpty();
+      await expect(page.locator('#familyList .family-row')).toHaveCount(2);
+      const readableNames=await page.locator('#familyList .family-row').evaluateAll(rows=>
+        rows.every(row=>row.querySelector('.item-details').getBoundingClientRect().width>=row.getBoundingClientRect().width*.85));
+      assert.ok(readableNames,'Household names and roles keep a full line');
       await inspect(page,'24-member-management');
+      await screenshot(page,root,'24-member-management-'+width);
       await page.locator('#closeFamily').click();
       await expect(page.locator('#familyDialog')).toBeHidden();
       await page.locator('#openLogout').click();

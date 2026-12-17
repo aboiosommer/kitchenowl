@@ -311,6 +311,7 @@ body.keyboard-open .add-status {position:relative;inset:auto;margin:10px auto}
 .family-controls > a {display:grid;place-items:center;padding:8px;border:1px solid var(--line);text-decoration:none}
 .family-controls > a[aria-current] {font-weight:700;border-color:currentColor}
 .family-row {flex-wrap:wrap}
+.family-row .item-details {flex:1 0 100%}
 .family-row button {min-block-size:44px;font-size:.8rem}
 .language-setting {display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,44%);align-items:center;gap:10px;margin-block:14px 5px;padding-inline:2px}
 .language-setting select {font-weight:700}
