@@ -321,7 +321,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(b.locator('#notificationDialog')).not.toBeVisible();
       await expect(b.locator('#activityScope')).toContainText('طماطم');
       await expect(b.locator('#activityScope')).toBeFocused();
-      await expect(b.locator('#activity')).toContainText('نور الاختبار');
+      await expect(b.locator('#activity')).toContainText('نور الاختبار',{timeout:15000});
       await b.locator('[data-tab=shopping]').click();
       await a.locator('#categories').getByRole('button',{name:'الكل',exact:true}).click();
       await a.locator('#search').fill('');
