@@ -63,12 +63,14 @@ def inventory(catalog_path, variant_path, photos):
 def discover(terms, work):
     """Look up commercial packs locally without transmitting household queries."""
     sources = read(Path(__file__).with_name('kuwait-photos.json'))
+    for path in sorted(Path(__file__).with_name('retail').glob('kw-*.json')):
+        sources.extend(read(path))
     packages = {p['gtin']: p for p in read(Path(__file__).with_name('verified-packages.json'))}
     results = []
     for source in sources:
         code = source['gtin14']
         package = packages.get(code, {})
-        fields = [source['nameAr'], source['nameEn'], source['store'], code or '',
+        fields = [source.get('nameAr', ''), source.get('categoryAr', ''), source['nameEn'], source['store'], code or '',
                   package.get('genericId', '')]
         if not any(term == '*' or any(term.casefold() in field.casefold() for field in fields)
                    for term in terms):
