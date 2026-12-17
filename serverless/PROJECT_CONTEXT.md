@@ -52,3 +52,7 @@ The current event feed includes adds, repeats, quantity or unit changes, edits, 
 ## Responsibilities
 
 Research owns source and provider evidence. Architecture owns schema and migration decisions. Development owns scoped implementation. Security reviews tenant and recipient checks. Performance records synthetic before-and-after timings. Mobile QA verifies browser and eventual physical-device evidence. The release manager verifies the GitHub tree, cloud state, rollback target and post-deployment checks.
+
+## Kuwait photo increment
+
+Hosting release `1797500320362000`, version `17a9a2065537ebb9`, serves [ae4be92](https://github.com/aboiosommer/kitchenowl/commit/ae4be92fb7a7bb051825b89be07318b441a67879). The catalog has 28 photographs, 86 variants and all 1,855 original generic product records. English and Arabic labels are present for all 79 subcategories. Restore Hosting release `1797488031089000`, version `6fbbfb6c52742d73`, for rollback. Barcode activation, manual finance, Arabic OCR and background push remain independent. [Rollout evidence](catalog/KUWAIT_VISUAL_ROLLOUT.md)

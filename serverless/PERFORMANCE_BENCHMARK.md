@@ -68,3 +68,11 @@ The same synthetic fixture compared the photo-only and optional-variety builds a
 | Chromium varieties | 8 | 1.1 / 2.5 / 2.5 | 187 / 252 / 252 | 203–236 | 14.3 |
 
 The two WebKit sessions transferred 112,348 image bytes for each build. The two Chromium sessions transferred 124,533 image bytes for each build. Chromium scroll frame p95 was 16.7 ms then 16.8 ms; its JS heap snapshot was 15.11 MB then 11.35 MB. WebKit frame-gap p95 was 863 ms then 467 ms, well above the earlier runs for the same photo build. These runs show substantial host variability and slower variety catalog entry and search in WebKit. Physical-device performance remains unmeasured.
+
+## Kuwait photo increment
+
+The WebKit repeat alternated candidate and baseline build order, using 24 product additions per build and the same two-session, 160-row loopback fixture. Quick-add feedback p50/p95 was 5/43 ms before and 2/18 ms after. Authoritative Firestore confirmation p50/p95 was 449/1,763 ms before and 464/1,468 ms after. The two-session image transfer was 112,348 bytes before and 121,568 after. Search p95 ranged from 38 to 104 ms before and 38 to 71 ms after. The repeat showed slower catalog entry in the candidate, with 232–841 ms before and 390–1,142 ms after. WebKit scrolling p95 frame gaps varied across runs, at 119–182 ms before and 147–173 ms after.
+
+The separate targeted WebKit viewport test measured the first catalog entry and a same-session return. English first/warm was 292/137 ms before and 208/149 ms after. Arabic was 196/166 ms before and 154/69 ms after. The mandarin thumbnail had already decoded when requested by the probe, so decode wait rounded to 0 ms. These are small synthetic samples, with the repeat benchmark providing the broader quick-add comparison. The full photo library is 209,878 source bytes across 56 derivative files.
+
+Read-only Cloud Monitoring returned two monthly transfer series of 33,165,314 and 32,791,707 bytes against a reported 10,737,418,240-byte limit. The values are existing sampled series rather than a measured effect of this rollout. The tested page transfer figures come from the local fixture. [Firebase Hosting metric definitions](https://docs.cloud.google.com/monitoring/api/metrics_gcp_d_h#firebasehosting)
