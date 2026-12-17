@@ -1,6 +1,6 @@
 # Localization matrix
 
-Arabic remains the default. A bilingual release needs a shared dictionary for static HTML and runtime strings. UI language is per authenticated user, separate from household authority and shared purchase data. The signed-out choice applies before sign-in. A signed-in preference must rehydrate on account switching without exposing another account's preference.
+Arabic remains the default. The deployed interface uses a shared English dictionary with Arabic source copy. The sign-in selector stores the guest preference. Account preferences are stored locally under the authenticated UID on that device. Switching accounts resolves the correct preference and selecting a language from Account redraws the active view with no Firestore write or listener restart. Authentication action emails use the current UI locale.
 
 | Surface | Static text | Runtime and formatting | Evidence needed |
 | --- | --- | --- | --- |
@@ -12,3 +12,5 @@ Arabic remains the default. A bilingual release needs a shared dictionary for st
 | Barcode and finance candidates | Scanner, receipts, budget and reports | Permission failures, validation, currency, totals | Independently gated localized releases |
 
 Translate unit and status labels at render time while preserving their stored values. Resolve app-generated text by explicit keys. Treat user-entered text, item snapshots and actor labels as data. Test key parity and accessibility, directional icons and mixed-language rendering in Chromium and WebKit.
+
+The current sign-in, lists, catalog, item actions, purchase history, activity, notifications and family screens passed both layout directions. Stored item names, profile names, usernames, purchase snapshots and notes stay in their original form. Search continues to use both Arabic and English catalog labels and aliases. Barcode and manual finance candidates require this localization coverage when separately integrated. [QA report](V25_QA_REPORT.md)

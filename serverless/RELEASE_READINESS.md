@@ -9,3 +9,7 @@ The bilingual, taxonomy, photography, barcode, finance and push increments each 
 ## Verified production increment
 
 Hosting-only release `1797439776099000`, version `23f859fc3f5aac49`, deploys [8370ce4](https://github.com/aboiosommer/kitchenowl/commit/8370ce47ffda31c1d929f1ba87c17fd3a05beaed). The release passed CI and live HTTPS, worker, access, billing and record checks. Continued release work starts from the independently gated V2.5 sequence. The preceding version `e7652b6e23845ff0` remains the Hosting rollback anchor.
+
+## Verified bilingual increment
+
+Hosting release `1797468634313000`, version `b8fa1b3505ed6344`, deploys [1d85f00](https://github.com/aboiosommer/kitchenowl/commit/1d85f00f0dd17a01217add03342d118ea93d7951). Restore Hosting release `1797439776099000`, version `23f859fc3f5aac49`, if the language shell needs rollback. Retain roster-required authority and the existing Rules, Auth, indexes, and billing state. The English shell, Arabic fallback, and offline preference were verified on the production HTTPS address.
