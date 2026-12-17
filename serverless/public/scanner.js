@@ -53,7 +53,19 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
     current=result;
     registration.hidden=true;
     match.hidden=false;
-    element('barcodeDescription').textContent=describe(result.mapping);
+    const description=element('barcodeDescription');
+    description.textContent=describe(result.mapping);
+    const photo=result.source === 'verified' && result.mapping.retailerPhoto;
+    if (photo && /^https:\/\/(bf1af2\.akinoncloudcdn\.com|ebaqala\.com)\//.test(photo.image)) {
+      const link=document.createElement('a');
+      link.href=photo.image;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.textContent=document.documentElement.lang === 'en'
+        ? 'View package photo at ' + photo.store + ' ↗'
+        : 'عرض صورة العبوة لدى ' + photo.store + ' ↗';
+      description.append(document.createElement('br'),link);
+    }
     element('barcodeAdd').disabled=!product(result.mapping.genericId);
     say(result.source === 'verified' ? 'عبوة موثقة في دليل الكويت.' : 'عبوة من سجل الأسرة الخاص.');
   }
