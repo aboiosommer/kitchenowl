@@ -28,3 +28,9 @@ Email/password continues through the existing Firebase provider and hosted actio
 Passkeys require a separate trusted WebAuthn relying party or a vetted identity provider. Mapping any new credential to an existing UID needs enrollment controls, recovery, revocation and assurance testing. Face ID is an authenticator interaction exposed by iOS for compatible passkeys. Browser support alone is insufficient to offer a working MANZIL Face ID sign-in. [Firebase custom auth](https://firebase.google.com/docs/auth/web/custom-auth) [Apple passkeys](https://support.apple.com/en-mide/guide/iphone/iph37306ae67/ios)
 
 The rollback anchor for the authentication candidate is Hosting release 1797525032447000. Restore that release from the primary site's release history. The earlier interface uses session-only initialization, so remembered users may need to sign in again on the restored build. Keep the current Rules and household roster during rollback.
+
+## Candidate verification
+
+The loopback suite passed 42 automated and Rules checks and 12 Chromium and WebKit workflows. Synthetic persistence checks cover session restoration on reload, a new tab staying signed out in session mode, remembered access after tab closure, and explicit sign-out clearing both storage modes. The existing suite also verifies tenant revocation, invitation-gated household routes and recovery link request feedback.
+
+The initial visual matrix passed 96 assertions across 320 px, 393 px, 768 px and 1280 px in both languages, themes and engines for sign-in, first-time setup and password recovery. Native iPhone Home Screen relaunch behavior and actual mailbox delivery remain device and provider checks.
