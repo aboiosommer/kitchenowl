@@ -1,5 +1,6 @@
 // Arabic source copy and English UI equivalents.
 export const english = Object.freeze({
+  "مصادر صور الدليل": "Catalog photo credits",
   "منزل | MANZIL": "MANZIL",
   "انتقل إلى المحتوى": "Skip to content",
   "مَنزل": "MANZIL",

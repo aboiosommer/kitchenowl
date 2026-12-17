@@ -15,3 +15,11 @@ Wikimedia Commons lists distinct red, white, and yellow onion photographs and th
 - Red onion, attributed to the source author with CC BY-SA 4.0 conditions. [Three whole red onions](https://commons.wikimedia.org/wiki/File:Three_whole_red_onions.jpg)
 - White onion, attributed to the source author under CC BY 2.0. [White onions](https://commons.wikimedia.org/wiki/File:White_onions.jpg)
 - Yellow onion, identified in the source description and designated CC0 for non-US reuse. [YellowOnions](https://commons.wikimedia.org/wiki/File:YellowOnions.jpg)
+
+## Independently scoped photograph batch
+
+The first batch was selected after visual inspection of all 111 Commons candidates and two original USDA Agricultural Research Service files. Eighteen generic or legacy-variety product IDs have approved photographs. Sixteen were sourced through Commons and two directly through USDA ARS. The approved set represents grocery products and contains zero branded package matches.
+
+The manifest records titles, credits, source pages, licenses, source revisions where available, the downloaded input digest, and both responsive derivative hashes. The app has a bilingual entry point to published credits. Each derivative retains the rights terms of its source. Image cropping, framing and encoding are disclosed there.
+
+[Candidate dispositions](catalog/PHOTO_REVIEW_V25.md) · [Approved provenance manifest](public/catalog-media/product-photos.json) · [USDA ARS usage policy](https://www.ars.usda.gov/oc/images/copyright/) · [Wikimedia Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia)

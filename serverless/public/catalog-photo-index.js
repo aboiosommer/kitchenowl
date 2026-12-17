@@ -1,0 +1,74 @@
+export const productPhotoPaths = Object.freeze({
+  "onion": [
+    "catalog-media/photo-onion-120-ab55628a628514ff.webp",
+    "catalog-media/photo-onion-240-f83a695d4390b973.webp"
+  ],
+  "m3_spring_onions": [
+    "catalog-media/photo-m3_spring_onions-120-3cf5cc7a0f0b1638.webp",
+    "catalog-media/photo-m3_spring_onions-240-d0af6dcf35ea1497.webp"
+  ],
+  "m3_shallots": [
+    "catalog-media/photo-m3_shallots-120-16d743bd1beafe12.webp",
+    "catalog-media/photo-m3_shallots-240-123e363d46a3ad95.webp"
+  ],
+  "tomatoes": [
+    "catalog-media/photo-tomatoes-120-ba4a2ad736866b36.webp",
+    "catalog-media/photo-tomatoes-240-fbcd0f77b4ab688c.webp"
+  ],
+  "cucumber": [
+    "catalog-media/photo-cucumber-120-860bf51dfeaa0ff5.webp",
+    "catalog-media/photo-cucumber-240-269a6ac90b7c9cfa.webp"
+  ],
+  "potatoes": [
+    "catalog-media/photo-potatoes-120-797cbdb4bcf04454.webp",
+    "catalog-media/photo-potatoes-240-cdf51df0340496bc.webp"
+  ],
+  "carrots": [
+    "catalog-media/photo-carrots-120-913499bffa80c6b4.webp",
+    "catalog-media/photo-carrots-240-a51c624c2b2b7fea.webp"
+  ],
+  "m3_romaine_lettuce": [
+    "catalog-media/photo-m3_romaine_lettuce-120-45ebd6f229ed5887.webp",
+    "catalog-media/photo-m3_romaine_lettuce-240-3bb513bd2af55e8c.webp"
+  ],
+  "garlic": [
+    "catalog-media/photo-garlic-120-3ea6034c23c7a448.webp",
+    "catalog-media/photo-garlic-240-4b533f5f10a3ebd7.webp"
+  ],
+  "bananas": [
+    "catalog-media/photo-bananas-120-ee482ba4a1038891.webp",
+    "catalog-media/photo-bananas-240-96db70cca99a49e3.webp"
+  ],
+  "orange": [
+    "catalog-media/photo-orange-120-9bac41a502fd1cfb.webp",
+    "catalog-media/photo-orange-240-10a7952aa1237e04.webp"
+  ],
+  "lemon": [
+    "catalog-media/photo-lemon-120-cfb9fd5ad3189721.webp",
+    "catalog-media/photo-lemon-240-501cf5cd8fe1ea5b.webp"
+  ],
+  "eggs": [
+    "catalog-media/photo-eggs-120-e50d01bd504e3b11.webp",
+    "catalog-media/photo-eggs-240-0ecf1028ea286af1.webp"
+  ],
+  "milk": [
+    "catalog-media/photo-milk-120-79a680b6b50abbda.webp",
+    "catalog-media/photo-milk-240-4e08fae07d3541a8.webp"
+  ],
+  "pita_bread": [
+    "catalog-media/photo-pita_bread-120-6815a469988531d8.webp",
+    "catalog-media/photo-pita_bread-240-0f0a06006ea61da6.webp"
+  ],
+  "shrimp": [
+    "catalog-media/photo-shrimp-120-bf080a7231247441.webp",
+    "catalog-media/photo-shrimp-240-dd021b5a9dd60b35.webp"
+  ],
+  "apple": [
+    "catalog-media/photo-apple-120-9bddabdd655af88e.webp",
+    "catalog-media/photo-apple-240-cadf7bfe45f8191b.webp"
+  ],
+  "strawberries": [
+    "catalog-media/photo-strawberries-120-f993d60d1752f833.webp",
+    "catalog-media/photo-strawberries-240-cba0754a559f1a9e.webp"
+  ]
+});

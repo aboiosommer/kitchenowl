@@ -37,7 +37,7 @@ before(async () => {
     if (!/^(?:catalog-media\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) return response.writeHead(404).end();
     const extension = file.split('.').at(-1);
     const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
-      webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
+      webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp' };
     try {
       const asset = await readFile('.test-dist/' + file);
       response.writeHead(200, { 'Content-Type': mime[extension] ?? 'application/octet-stream' }).end(asset);

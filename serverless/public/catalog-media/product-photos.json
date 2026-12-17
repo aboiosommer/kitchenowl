@@ -1,0 +1,524 @@
+{
+  "onion": {
+    "kind": "generic-photo",
+    "title": "Yellow onion with x-section.jpg",
+    "author": "Andrew c at English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yellow_onion_with_x-section.jpg",
+    "sourceRevision": "2009-03-26T17:59:16Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Yellow_onion_with_x-section.jpg/330px-Yellow_onion_with_x-section.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole and cut yellow onions as a representative generic onion.",
+    "inputSha256": "4a48c551e8f9f776e211fe8bcaa3e61f8ef4d70a4a15b8f69aac9b878142cd02",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-onion-120-ab55628a628514ff.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1502,
+        "sha256": "ab55628a628514ff3ce6fa23e48ec023963f3c7a29c8fdfdd0c8bc58e5075855"
+      },
+      {
+        "path": "catalog-media/photo-onion-240-f83a695d4390b973.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 4234,
+        "sha256": "f83a695d4390b973635099e5db67a9b1469d5fe923622cfc4054a2257f1f53f7"
+      }
+    ]
+  },
+  "m3_spring_onions": {
+    "kind": "generic-photo",
+    "title": "CSA-Red-Spring-Onions.jpg",
+    "author": "Evan-Amos",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:CSA-Red-Spring-Onions.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CSA-Red-Spring-Onions.jpg",
+    "sourceRevision": "2014-07-04T04:29:56Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/CSA-Red-Spring-Onions.jpg/330px-CSA-Red-Spring-Onions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole red spring onions with roots and long green leaves.",
+    "inputSha256": "7e24cd5c18604cab36b243484abd48519b3f007ff89a8e56193622b771da5b15",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_spring_onions-120-3cf5cc7a0f0b1638.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2056,
+        "sha256": "3cf5cc7a0f0b1638cb3d96bbeaabdf7853bbe36ef08ac30f5551cd12733db0d6"
+      },
+      {
+        "path": "catalog-media/photo-m3_spring_onions-240-d0af6dcf35ea1497.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 6482,
+        "sha256": "d0af6dcf35ea14975cde0a58a76812912bfb9ae499538faa59c27325441588f5"
+      }
+    ]
+  },
+  "m3_shallots": {
+    "kind": "generic-photo",
+    "title": "Shallots - sliced and whole.jpg",
+    "author": "Charles P.",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Shallots_-_sliced_and_whole.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shallots_-_sliced_and_whole.jpg",
+    "sourceRevision": "2005-04-16T23:06:03Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Shallots_-_sliced_and_whole.jpg/330px-Shallots_-_sliced_and_whole.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole and cut shallots with visible bulb form.",
+    "inputSha256": "bb7057fae77a799649c268b44cba2dfcd4b59ec11643762baf9986fc3cf03929",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_shallots-120-16d743bd1beafe12.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 810,
+        "sha256": "16d743bd1beafe12584cbd7a5bae3c95a01669dca042c037a90fc9d2e724721a"
+      },
+      {
+        "path": "catalog-media/photo-m3_shallots-240-123e363d46a3ad95.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 3660,
+        "sha256": "123e363d46a3ad95a9e0b608eea9fcae96b425c02c28110fe21ceedd7fa84d83"
+      }
+    ]
+  },
+  "tomatoes": {
+    "kind": "generic-photo",
+    "title": "Tomatoes at a market in Maracaibo.jpg",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tomatoes_at_a_market_in_Maracaibo.jpg",
+    "sourceRevision": "2013-03-24T16:29:11Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Tomatoes_at_a_market_in_Maracaibo.jpg/330px-Tomatoes_at_a_market_in_Maracaibo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole ripe red tomatoes.",
+    "inputSha256": "172094e4ff7ed4f2169477f16dd6aa790ac8061b53dcac90a0ec7cc68a83b7a7",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-tomatoes-120-ba4a2ad736866b36.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1904,
+        "sha256": "ba4a2ad736866b36e2095abc898aadd83ab0f50ad2b3d661b2c4cbf3e4867cac"
+      },
+      {
+        "path": "catalog-media/photo-tomatoes-240-fbcd0f77b4ab688c.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 4578,
+        "sha256": "fbcd0f77b4ab688cf1592fcde2d07c3568c66c54ad21c8e249aa709dadcc1aac"
+      }
+    ]
+  },
+  "cucumber": {
+    "kind": "generic-photo",
+    "title": "Cucumber in jaffna.JPG",
+    "author": "Maathavan",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cucumber_in_jaffna.JPG",
+    "sourceRevision": "2014-05-19T14:11:16Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Cucumber_in_jaffna.JPG/330px-Cucumber_in_jaffna.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole cucumber on vine.",
+    "inputSha256": "691184849928da127c4c2f13d6ce930539a6c0de64c4b04248c59c8e19fe2ffc",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-cucumber-120-860bf51dfeaa0ff5.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 890,
+        "sha256": "860bf51dfeaa0ff5322dc4351bd8abf27eb7bf6f0f73a31eacfa5f68d807daa8"
+      },
+      {
+        "path": "catalog-media/photo-cucumber-240-269a6ac90b7c9cfa.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 2242,
+        "sha256": "269a6ac90b7c9cfa76b6236ff702ba9d67309ce1b649c5f21103687f17ae6447"
+      }
+    ]
+  },
+  "potatoes": {
+    "kind": "generic-photo",
+    "title": "Peeled Irish potatoes 02.jpg",
+    "author": "Ssemmanda will",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Peeled_Irish_potatoes_02.jpg",
+    "sourceRevision": "2025-03-26T16:09:54Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Peeled_Irish_potatoes_02.jpg/330px-Peeled_Irish_potatoes_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Raw peeled potatoes, a representative generic potato.",
+    "inputSha256": "911a732861b0973ea2ec27e48a42defd0c8891029e69a1e58fa937ddf8d56043",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-potatoes-120-797cbdb4bcf04454.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 3518,
+        "sha256": "797cbdb4bcf04454d277579a36010c39dc3404552dba4224e75e2f6872d7590e"
+      },
+      {
+        "path": "catalog-media/photo-potatoes-240-cdf51df0340496bc.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 11926,
+        "sha256": "cdf51df0340496bc4d55cc098538b79bb9f5778ea12baa78914d6a04a63041be"
+      }
+    ]
+  },
+  "carrots": {
+    "kind": "generic-photo",
+    "title": "Carrots at a market in Maracaibo.jpg",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carrots_at_a_market_in_Maracaibo.jpg",
+    "sourceRevision": "2013-03-24T16:29:09Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Carrots_at_a_market_in_Maracaibo.jpg/330px-Carrots_at_a_market_in_Maracaibo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole orange carrots.",
+    "inputSha256": "60043db0cb5977297f50257188896914088f1bc030da0432cea3a0ca7ef21228",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-carrots-120-913499bffa80c6b4.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2264,
+        "sha256": "913499bffa80c6b46fc749305b3886f234159bd5d146f1406f70d0189cd04adb"
+      },
+      {
+        "path": "catalog-media/photo-carrots-240-a51c624c2b2b7fea.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 7710,
+        "sha256": "a51c624c2b2b7fea635d6747cec191fcbd8045788b8cc5c2b3fa4854c1f50d55"
+      }
+    ]
+  },
+  "m3_romaine_lettuce": {
+    "kind": "generic-photo",
+    "title": "Romaine lettuce.jpg",
+    "author": "Rainer Zenz",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Romaine_lettuce.jpg",
+    "sourceRevision": "2014-05-03T17:45:08Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Romaine_lettuce.jpg/330px-Romaine_lettuce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Romaine lettuce identified by the photographer and visible form.",
+    "inputSha256": "3b941b4a325cf010c5d93d40da203382cd5abbf480dc18f24147bd4f8f513db6",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_romaine_lettuce-120-45ebd6f229ed5887.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1158,
+        "sha256": "45ebd6f229ed5887e279fd5282a992f7c518908e6848fc9a3aefca2074936736"
+      },
+      {
+        "path": "catalog-media/photo-m3_romaine_lettuce-240-3bb513bd2af55e8c.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 3190,
+        "sha256": "3bb513bd2af55e8c626e67228aea1d8b55a018356c42c1559c5094395445d65e"
+      }
+    ]
+  },
+  "garlic": {
+    "kind": "generic-photo",
+    "title": "Garlic bulbs and cloves.jpg",
+    "author": "Ivar Leidus",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garlic_bulbs_and_cloves.jpg",
+    "sourceRevision": "2023-06-07T12:10:18Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/330px-Garlic_bulbs_and_cloves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Garlic bulbs and cloves.",
+    "inputSha256": "0b8efe365d24754cbe0b6854ea16986d8965f4d83627bbdb39b92b16c244467f",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-garlic-120-3ea6034c23c7a448.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1608,
+        "sha256": "3ea6034c23c7a4480fb49308f6eb9fa842cec18a7de20622a7906bc33f968487"
+      },
+      {
+        "path": "catalog-media/photo-garlic-240-4b533f5f10a3ebd7.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 4764,
+        "sha256": "4b533f5f10a3ebd77bdaad8bafb360b9cbe42c4b44f6fe72acb0aa2a06cadd25"
+      }
+    ]
+  },
+  "bananas": {
+    "kind": "generic-photo",
+    "title": "Bananas on black background 02.jpg",
+    "author": "Krzysztof Golik",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bananas_on_black_background_02.jpg",
+    "sourceRevision": "2022-01-04T06:05:11Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Bananas_on_black_background_02.jpg/330px-Bananas_on_black_background_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole ripe yellow bananas.",
+    "inputSha256": "bee2a1742291e8904225fec978b89fbb591f6790fd3375be1b6d44a0a29d942b",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-bananas-120-ee482ba4a1038891.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1384,
+        "sha256": "ee482ba4a10388918ffbbc1c4a5f15a15a50bf0219442d857d617b5b9ea177f6"
+      },
+      {
+        "path": "catalog-media/photo-bananas-240-96db70cca99a49e3.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 3460,
+        "sha256": "96db70cca99a49e34787159e227926efaf09482b9e3e3b697281772928a517be"
+      }
+    ]
+  },
+  "orange": {
+    "kind": "generic-photo",
+    "title": "Oranges - whole-halved-segment.jpg",
+    "author": "Ivar Leidus",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg",
+    "sourceRevision": "2023-03-02T18:09:50Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Oranges_-_whole-halved-segment.jpg/330px-Oranges_-_whole-halved-segment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole orange, cross section and peeled segment.",
+    "inputSha256": "df38ce5f3b01f76ea0433fce28070a9850d198c9a38bd85038030d9e5bd119b2",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-orange-120-9bac41a502fd1cfb.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1300,
+        "sha256": "9bac41a502fd1cfb636fa72ba82a3b822c673dc76a377af1abfbd9d6bc5727db"
+      },
+      {
+        "path": "catalog-media/photo-orange-240-10a7952aa1237e04.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 4154,
+        "sha256": "10a7952aa1237e04c333226130298733eece34a603c8f09cb55fc5eac117255c"
+      }
+    ]
+  },
+  "lemon": {
+    "kind": "generic-photo",
+    "title": "Five Lemons on lemon tree, Burj Bhalaike.jpg",
+    "author": "Kuldeepburjbhalaike",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Five_Lemons_on_lemon_tree,_Burj_Bhalaike.jpg",
+    "sourceRevision": "2026-01-20T06:07:08Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Five_Lemons_on_lemon_tree%2C_Burj_Bhalaike.jpg/330px-Five_Lemons_on_lemon_tree%2C_Burj_Bhalaike.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole yellow lemons on a tree.",
+    "inputSha256": "7f7cb34d190bca7de62c7a47df930fd10f36e0226964ad72b1c195fcc0a45d2c",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-lemon-120-cfb9fd5ad3189721.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1392,
+        "sha256": "cfb9fd5ad3189721ff72942355a64fb4d0ec9c156e0a30eb3c9cea9bccd81a2b"
+      },
+      {
+        "path": "catalog-media/photo-lemon-240-501cf5cd8fe1ea5b.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 3426,
+        "sha256": "501cf5cd8fe1ea5b4d98906f771fcbcb60655671b81b7eb5100337c993fab994"
+      }
+    ]
+  },
+  "eggs": {
+    "kind": "generic-photo",
+    "title": "6-Pack-Chicken-Eggs.jpg",
+    "author": "Evan-Amos",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg",
+    "sourceRevision": "2014-11-12T06:39:24Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/6-Pack-Chicken-Eggs.jpg/330px-6-Pack-Chicken-Eggs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Unbranded chicken eggs in a plain carton. No package quantity inferred.",
+    "inputSha256": "668a5b51334d3b10d8c1d3af018265d2729d53913fbdcda253cde8a5983aa0e1",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-eggs-120-e50d01bd504e3b11.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1376,
+        "sha256": "e50d01bd504e3b11efc83609e49b819a932d32671ea42df205e9c1cb11e51575"
+      },
+      {
+        "path": "catalog-media/photo-eggs-240-0ecf1028ea286af1.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 3816,
+        "sha256": "0ecf1028ea286af12c7e94aff90b788ba4716f734f8a9f0dde9d3b4edd89f44f"
+      }
+    ]
+  },
+  "milk": {
+    "kind": "generic-photo",
+    "title": "Glass of milk.jpg",
+    "author": "Santeri Viinamäki",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Glass_of_milk.jpg",
+    "sourceRevision": "2016-12-16T11:51:45Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Glass_of_milk.jpg/330px-Glass_of_milk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "A glass of milk. No fat content, packaging, or brand inferred.",
+    "inputSha256": "d845fda4ec18058ee8b5b39d6652f572775b21017e0677ce4a47da90441070b2",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-milk-120-79a680b6b50abbda.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1392,
+        "sha256": "79a680b6b50abbda254b41689c6f057135dd52b41ae99abce995125bc3ffa5b7"
+      },
+      {
+        "path": "catalog-media/photo-milk-240-4e08fae07d3541a8.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 4380,
+        "sha256": "4e08fae07d3541a8f14247456650bf10d33bf0e8566f68900b4a1af6b7d1475d"
+      }
+    ]
+  },
+  "pita_bread": {
+    "kind": "generic-photo",
+    "title": "Pita (bread).JPG",
+    "author": "Calvin Neonardi",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pita_(bread).JPG",
+    "sourceRevision": "2012-02-04T21:25:52Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Pita_%28bread%29.JPG/330px-Pita_%28bread%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Plain pita bread.",
+    "inputSha256": "19c3542918839d8dca8a27d58c5f8ab94612271b2aea966394400289203612e1",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-pita_bread-120-6815a469988531d8.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1990,
+        "sha256": "6815a469988531d8954618dce4e1d5902bcccab5eed05078761cbd27bc8f086d"
+      },
+      {
+        "path": "catalog-media/photo-pita_bread-240-0f0a06006ea61da6.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 6802,
+        "sha256": "0f0a06006ea61da60c196a5dfa5906cad3317519aefb1c313c4c2d91046ae676"
+      }
+    ]
+  },
+  "shrimp": {
+    "kind": "generic-photo",
+    "title": "Detail of raw shrimp.JPG",
+    "author": "BrokenSphere",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Detail_of_raw_shrimp.JPG",
+    "sourceRevision": "2008-07-10T15:08:14Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Detail_of_raw_shrimp.JPG/330px-Detail_of_raw_shrimp.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Raw shrimp close-up.",
+    "inputSha256": "8a57a8b819805934474c670ca729af2f58aa0932aac641433cdb2adfb05eff0e",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-shrimp-120-bf080a7231247441.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1984,
+        "sha256": "bf080a7231247441dfc864312f181546f9b3b0fd6f8a60ed6e790db2810e8d9d"
+      },
+      {
+        "path": "catalog-media/photo-shrimp-240-dd021b5a9dd60b35.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 6348,
+        "sha256": "dd021b5a9dd60b35212dadeaec35ba795a36b69a568d1ba2a43960d6f4e8d066"
+      }
+    ]
+  },
+  "apple": {
+    "kind": "generic-photo",
+    "title": "K7252-65 Apples",
+    "author": "Scott Bauer, USDA Agricultural Research Service",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/k7252-65",
+    "sourceRevision": null,
+    "inputUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/k7252-65.jpg",
+    "subject": "Multiple colors of whole apples. No cultivar inferred.",
+    "inputSha256": "9e4e9bda2e864f98249a02e898ef833894431a5f6bb28c7fcfa479e27c3a49c1",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-apple-120-9bddabdd655af88e.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1796,
+        "sha256": "9bddabdd655af88ee2ca55ee7110d098bdc7ecb0432fb087794414e7a08eca27"
+      },
+      {
+        "path": "catalog-media/photo-apple-240-cadf7bfe45f8191b.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 4242,
+        "sha256": "cadf7bfe45f8191b2721746640c0610c75a47f6addebfb50d47c17755db37a57"
+      }
+    ]
+  },
+  "strawberries": {
+    "kind": "generic-photo",
+    "title": "D3073-1: Strawberries",
+    "author": "Peggy Greb, USDA Agricultural Research Service",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/featuredphoto/aug23/freshstrawberries/",
+    "sourceRevision": null,
+    "inputUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/images/photos/featuredphoto/aug23/D3073-1w.jpg",
+    "subject": "Fresh whole strawberries on the plant.",
+    "inputSha256": "b228ff161a88c10c63fff0b92e42b938b71d29379f7dbd59c3a9eac1e8d39f7c",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-strawberries-120-f993d60d1752f833.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2392,
+        "sha256": "f993d60d1752f8337e7dd7df052d643eb38c41103a03c2fe0e52e258dea4f9cc"
+      },
+      {
+        "path": "catalog-media/photo-strawberries-240-cba0754a559f1a9e.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 6356,
+        "sha256": "cba0754a559f1a9e32a163c7e10f351bea1ce5df28c62531c5307654f0f68c9a"
+      }
+    ]
+  }
+}

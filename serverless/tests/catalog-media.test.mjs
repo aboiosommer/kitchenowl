@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { validateProductPhotos } from '../catalog/photos.mjs';
+import { productPhotoPaths } from '../public/catalog-photo-index.js';
 import { getIllustrationFiles } from '../catalog/media.mjs';
 import { buildCatalog } from '../catalog/generate.mjs';
 import { catalogImagePath, createCatalogThumbnail } from '../public/catalog-media.js';
@@ -66,6 +68,18 @@ test('images wait for a native lazy load and a failed image keeps its icon', () 
     assert.equal(image.style.visibility, 'visible');
     assert.ok(icon.attributes.has('hidden'));
 
+    const actualIcon = new TestNode('svg');
+    const actualBox = createCatalogThumbnail({ key:'milk', categoryId:'dairy' }, actualIcon);
+    const actualImage = actualBox.children[1];
+    assert.match(actualImage.src, /photo-milk-120-/);
+    assert.match(actualImage.srcset, /photo-milk-240-/);
+    actualImage.events.get('error')();
+    const illustration = actualBox.children[1];
+    assert.equal(illustration.src, catalogImagePath('dairy'));
+    assert.ok(!actualIcon.attributes.has('hidden'));
+    illustration.events.get('error')();
+    assert.deepEqual(actualBox.children, [actualIcon]);
+
     const otherIcon = new TestNode('svg');
     const otherBox = createCatalogThumbnail({ categoryId: 'fruit' }, otherIcon);
     otherBox.children[1].events.get('error')();
@@ -76,5 +90,21 @@ test('images wait for a native lazy load and a failed image keeps its icon', () 
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
+  }
+});
+
+test('responsive photographs have verified rights, matching paths and real pixel sizes', async () => {
+  const {photos} = await validateProductPhotos(await buildCatalog());
+  assert.equal(Object.keys(photos).length, 18);
+  assert.deepEqual(productPhotoPaths, Object.fromEntries(Object.entries(photos).map(
+    ([key, asset]) => [key, asset.sizes.map(size => size.path)]
+  )));
+  for (const asset of Object.values(photos)) {
+    for (const item of asset.sizes) {
+      const payload = await readFile(new URL(item.path,publicFolder));
+      assert.equal(payload.toString('ascii',12,16),'VP8 ');
+      assert.equal(payload.readUInt16LE(26)&0x3fff,item.width);
+      assert.equal(payload.readUInt16LE(28)&0x3fff,item.height);
+    }
   }
 });

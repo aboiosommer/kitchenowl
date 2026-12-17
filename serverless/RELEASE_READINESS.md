@@ -13,3 +13,9 @@ Hosting-only release `1797439776099000`, version `23f859fc3f5aac49`, deploys [83
 ## Verified bilingual increment
 
 Hosting release `1797468634313000`, version `b8fa1b3505ed6344`, deploys [1d85f00](https://github.com/aboiosommer/kitchenowl/commit/1d85f00f0dd17a01217add03342d118ea93d7951). Restore Hosting release `1797439776099000`, version `23f859fc3f5aac49`, if the language shell needs rollback. Retain roster-required authority and the existing Rules, Auth, indexes, and billing state. The English shell, Arabic fallback, and offline preference were verified on the production HTTPS address.
+
+## Product photography release gate
+
+The first photograph batch is Hosting-only. The catalog ID file must match the bilingual release byte-for-byte. Verify the exact live assets and credit page, anonymous Firestore denial, the approved roster revision, both account identities, household record revisions, and unlinked billing. Rehearse changing the worker between the photo shell and its predecessor.
+
+If the photo shell needs rollback, restore primary Hosting release `1797468634313000`, version `b8fa1b3505ed6344`. Retain the existing Firestore Rules and roster-required authority. Photograph asset paths include their derivative content hashes. Future brand and package mapping requires its own verified commercial data.

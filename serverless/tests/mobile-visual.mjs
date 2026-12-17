@@ -15,7 +15,7 @@ const height = 852;
 const locale = process.env.MANZIL_VISUAL_LANGUAGE ?? 'ar';
 const writingDirection = locale === 'en' ? 'ltr' : 'rtl';
 const localized = (copy,alternate) => locale === 'en' ? (alternate ?? english[copy]) : copy;
-const mime = { html:'text/html', css:'text/css', js:'text/javascript', woff2:'font/woff2',
+const mime = { html:'text/html', css:'text/css', js:'text/javascript', woff2:'font/woff2', webp:'image/webp',
   svg:'image/svg+xml', png:'image/png', json:'application/json', webmanifest:'application/manifest+json' };
 
 async function serve(initial) {
@@ -91,6 +91,7 @@ async function check(page, width, name) {
 async function matrix(browser, engine, theme, app, member) {
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor:1, colorScheme:theme, reducedMotion:'reduce' });
   try {
+    await context.route('**/catalog-media/photo-m3_romaine_lettuce-*.webp', route=>route.abort());
     const guest = await context.newPage();
     const page = await context.newPage();
     for (const tab of [guest, page]) {
@@ -250,7 +251,18 @@ async function matrix(browser, engine, theme, app, member) {
     await page.locator('#search').fill('بندورة');
     await page.locator('#search').blur();
     await expect(page.locator('#cards')).toContainText(localized('طماطم','Tomato'));
+    const photoCard=page.locator('#cards .product').filter({has:page.locator('[data-favorite=tomatoes]')});
+    const tomatoPhoto=photoCard.locator('img.catalog-product-photo');
+    await expect(tomatoPhoto).toBeVisible();
+    assert.match(await tomatoPhoto.evaluate(img=>img.currentSrc),/photo-tomatoes-(120|240)-/);
     await screenshot(page,'after-'+engine+'-'+theme,'16-dialect-and-subcategory');
+    await page.locator('#categories').getByRole('button',{name:localized('الكل'),exact:true}).click();
+    await page.locator('#search').fill('Romaine lettuce');
+    await page.locator('#search').blur();
+    const fallbackCard=page.locator('#cards .product').filter({has:page.locator('[data-favorite=m3_romaine_lettuce]')});
+    await expect(fallbackCard.locator('img[src*="vegetables-"]')).toBeVisible();
+    await expect(fallbackCard.locator('.catalog-product-photo')).toHaveCount(0);
+
     await page.locator('#categories').getByRole('button',{name:localized('الكل'),exact:true}).click();
     await page.locator('#search').fill('');
     await page.locator('#search').blur();

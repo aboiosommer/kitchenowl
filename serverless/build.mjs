@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, cp, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { buildCatalog } from './catalog/generate.mjs';
+import { buildPhotoCredits } from './catalog/photos.mjs';
 
 const emulator = process.argv.includes('--emulator');
 const output = emulator ? '.test-dist' : 'dist';
@@ -23,9 +24,11 @@ const config = Object.fromEntries(keys.map(key => {
 }));
 if (!emulator && config.projectId !== 'manzil-bdcbf') throw new Error('Unexpected production project');
 
+const catalog=await buildCatalog();
 await mkdir(output, { recursive: true });
+await buildPhotoCredits(output,catalog);
 await Promise.all(staticFiles.map(file => file === 'catalog-v3.json'
-  ? buildCatalog().then(catalog => writeFile(output + '/' + file, JSON.stringify(catalog)))
+  ? writeFile(output + '/' + file, JSON.stringify(catalog))
   : cp('public/' + file, output + '/' + file)));
 await cp('public/OFL-tajawal.txt', output + '/OFL-tajawal.txt');
 await cp('public/catalog-media', output + '/catalog-media', {
@@ -44,7 +47,7 @@ await build({
 });
 
 const worker = await readFile('public/service-worker.js', 'utf8');
-const cached = [...staticFiles, 'app.js'];
+const cached = [...staticFiles, 'app.js', 'photo-credits.html'];
 const hash = createHash('sha256').update(worker);
 for (const file of cached) hash.update(await readFile(output + '/' + file));
 await writeFile(output + '/service-worker.js', worker
