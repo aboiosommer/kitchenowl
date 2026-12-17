@@ -203,6 +203,12 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(a.locator('#barcodeStatus')).toHaveText('Camera unavailable. Enter the barcode manually.');
       await lookup(a,'2000000000009');
       await expect(a.locator('#barcodeStatus')).toHaveText('Check the barcode format and check digit.');
+      await lookup(a,'6271002107989');
+      await expect(a.locator('#barcodeStatus')).toHaveText('Verified Kuwait catalogue package.');
+      await expect(a.locator('#barcodeDescription')).toContainText('6 × 200 g');
+      await expect(a.locator('#barcodeRegistration')).toBeHidden();
+      const householdDb=env.authenticatedContext(owner.uid).firestore();
+      assert.equal((await getDocFromServer(doc(householdDb,'households/home/barcodes/06271002107989'))).exists(),false);
       await lookup(a,'٢٠٠٠٠٠٠٠٠٠٠٠٨');
       await expect(a.locator('#barcodeRegistration')).toBeVisible({timeout:12000});
       await expect(a.locator('#barcodeCanonical')).toHaveText('02000000000008');
