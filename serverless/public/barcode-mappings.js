@@ -4,11 +4,16 @@ import { barcodeKey } from './barcode.js';
 const units = new Set(['غرام','كغ','مل','لتر','حبة']);
 
 function details(product, fields) {
-  const { key, nameAr, nameEn = '' } = product;
+  const { key } = product;
+  const {nameAr: suppliedAr, nameEn: suppliedEn} = fields;
+  const nameAr = suppliedAr === undefined ? product.nameAr : String(suppliedAr ?? '').trim();
+  const nameEn = suppliedEn === undefined ? product.nameEn ?? '' : String(suppliedEn ?? '').trim();
   const { brand, variant = '', netQuantity, netUnit, packCount } = fields;
   if (typeof key !== 'string' || !/^[\p{L}\p{N}_-]{1,128}$/u.test(key) ||
       typeof nameAr !== 'string' || !nameAr.trim() || nameAr.length > 128 ||
+      (suppliedAr !== undefined && !/\p{Script=Arabic}/u.test(nameAr)) ||
       typeof nameEn !== 'string' || nameEn.length > 128 ||
+      (suppliedEn !== undefined && !/\p{Script=Latin}/u.test(nameEn)) ||
       typeof brand !== 'string' || !brand.trim() || brand.length > 80 ||
       typeof variant !== 'string' || variant.length > 80 ||
       !Number.isFinite(netQuantity) || netQuantity < 0.001 || netQuantity > 100000 ||

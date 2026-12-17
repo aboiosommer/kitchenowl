@@ -189,12 +189,15 @@
         <input id="barcodeProductSearch" type="search" autocomplete="off">
         <label for="barcodeProduct">الغرض المرتبط</label>
         <select id="barcodeProduct" required></select>
+        <label for="barcodeNameAr">اسم العبوة بالعربية</label><input id="barcodeNameAr" dir="rtl" maxlength="128" required>
+        <label for="barcodeNameEn">اسم العبوة بالإنجليزية</label><input id="barcodeNameEn" dir="ltr" maxlength="128" required>
         <label for="barcodeBrand">العلامة التجارية</label><input id="barcodeBrand" maxlength="80" required>
         <label for="barcodeVariety">وصف العبوة</label><input id="barcodeVariety" maxlength="80">
         <label for="barcodeSize">حجم العبوة</label><input id="barcodeSize" type="number" min="0.001" max="100000" step="0.001" required>
         <label for="barcodeUnit">وحدة العبوة</label>
         <select id="barcodeUnit"><option value="غرام">غرام</option><option value="كغ">كغ</option><option value="مل">مل</option><option value="لتر">لتر</option><option value="حبة">حبة</option></select>
         <label for="barcodePack">عدد العبوات</label><input id="barcodePack" type="number" min="1" max="100" value="1" required>
+        <label class="barcode-confirm"><input id="barcodeConfirm" type="checkbox" required> <span>طابقت الباركود والبيانات مع العبوة.</span></label>
         <button id="saveBarcode" type="submit" class="primary">احفظ الربط</button>
       </form>
     </dialog>

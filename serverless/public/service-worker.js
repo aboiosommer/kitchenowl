@@ -2,7 +2,7 @@ const prefix = 'manzil-static-';
 const cacheName = prefix + 'MANZIL_CACHE_VERSION';
 const assetPaths = new Set(MANZIL_ASSETS.map(file => new URL(file, self.registration.scope).href));
 const indexPage = new URL('index.html', self.registration.scope).href;
-const lazyCatalogs = new Set(['catalog-v3.json','catalog-variants-v1.json'].map(path=>new URL(path,self.registration.scope).href));
+const lazyCatalogs = new Set(['catalog-v3.json','catalog-variants-v1.json','verified-packages-v1.json'].map(path=>new URL(path,self.registration.scope).href));
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
