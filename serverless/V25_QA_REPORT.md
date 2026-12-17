@@ -44,3 +44,11 @@ The independent source commit [07682bc](https://github.com/aboiosommer/kitchenow
 The 1,056-check mobile matrix passed in Arabic and English, in both themes and engines across six widths. The dedicated variety picker fit at 320 and 393 px in both themes and engines. [WebKit dark 320 px picker](docs/v25/variety-picker-webkit-dark-320.png). The exact photo-only and variety shells rolled back and upgraded successfully while preserving offline startup in both engines.
 
 Hosting release `1797488031089000` matched all 78 HTTPS assets. It serves all 1,855 original generic IDs, 86 variant descriptors and 22 photographs. The active worker, guest gate and offline language setting passed. Both existing Auth identities, Owner and Administrator roles, Firestore Rules and the fingerprints of 152 protected records matched before and after. Billing remained disabled and unlinked.
+
+## Staged barcode acceptance
+
+Source [1e513aa](https://github.com/aboiosommer/kitchenowl/commit/1e513aa9fb7d7d4979c792c00fff6eabb3e9bc3c) passed the focused browser checks in Chromium and WebKit. The prior full candidate run passed ten end-to-end workflows. The decoder read a synthetic EAN-13 frame and the package-integrity values matched the prior tested lock. The runtime npm audit reported zero vulnerabilities.
+
+The 48-view synthetic scan sheet matrix covered two engines, two languages, two themes and six widths. Manual entry rejected an invalid check digit, normalized Arabic-Indic digits, displayed the canonical code before mapping, and shared one private package mapping across two authorized sessions. The camera permission failure fell back to manual entry. [Arabic WebKit screenshot](docs/v25/barcode-ar-webkit-dark-320.png) · [Physical iPhone procedure](https://github.com/aboiosommer/kitchenowl/blob/1e513aa9fb7d7d4979c792c00fff6eabb3e9bc3c/serverless/BARCODE_ACCEPTANCE.md)
+
+The temporary camera-only preview matched all 12 served assets to the local build and passed the no-external-request check. It contains no household data or authentication flow. Firebase still serves the same primary Hosting version, Rules, two accounts, approved roles and record fingerprints. Spark billing remains disabled and unlinked. Browser testing and the synthetic frame do not satisfy the physical iPhone gate.
