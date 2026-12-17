@@ -14,3 +14,5 @@
 [Release gates](RELEASE_READINESS.md) · [QA](V25_QA_REPORT.md) · [Performance](PERFORMANCE_BENCHMARK.md)
 
 The Kuwait visual increment brought live photo coverage to 28 and corrected English subcategory labels. The exact photo provenance, before-and-after screenshots and market evidence are in the [Kuwait rollout report](catalog/KUWAIT_VISUAL_ROLLOUT.md). Manual finance candidate `d0bad85` passed a targeted Firestore check that an approved receipt supersedes a manual purchase across month boundaries while voiding restores the manual expense.
+
+The second Kuwait photo increment is live with 30 photos. Barcode remains gated on physical iPhone acceptance. The separate push candidate `c50de04` rechecks notice expiry after asynchronous membership verification and passed nine synthetic tests. The local OCR challenge reconciled one of two English cases and zero of two Arabic or bilingual cases on skew and uneven lighting. Arabic OCR remains experimental.

@@ -56,3 +56,5 @@ Research owns source and provider evidence. Architecture owns schema and migrati
 ## Kuwait photo increment
 
 Hosting release `1797500320362000`, version `17a9a2065537ebb9`, serves [ae4be92](https://github.com/aboiosommer/kitchenowl/commit/ae4be92fb7a7bb051825b89be07318b441a67879). The catalog has 28 photographs, 86 variants and all 1,855 original generic product records. English and Arabic labels are present for all 79 subcategories. Restore Hosting release `1797488031089000`, version `6fbbfb6c52742d73`, for rollback. Barcode activation, manual finance, Arabic OCR and background push remain independent. [Rollout evidence](catalog/KUWAIT_VISUAL_ROLLOUT.md)
+
+The second Kuwait photography release `1797501193473000`, version `cea46b25439d5176`, adds pecans and button mushrooms and serves [7c794e0](https://github.com/aboiosommer/kitchenowl/commit/7c794e01961fb79e7b91f6639942ba0d64338346). Production totals 30 photographs. The existing 86 varieties and the bilingual taxonomy are unchanged. Its Hosting rollback anchor is the first Kuwait photo release `1797500320362000`.
