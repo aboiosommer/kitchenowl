@@ -220,12 +220,13 @@ async function matrix(browser, engine, theme, app, member) {
     const safeArea = await page.evaluate(async () => {
       const root = document.documentElement;
       const font = await document.fonts.load('700 16px Tajawal', 'منزل 123');
+      window.scrollTo({top:0,left:0,behavior:'instant'});
       root.style.setProperty('--safe-top','54px');
       root.style.setProperty('--safe-bottom','34px');
       const brand = document.querySelector('.brand').getBoundingClientRect();
       const dockButton = document.querySelector('.dock button').getBoundingClientRect();
       const result = { fontLoaded:font.length === 2 && font.every(face=>face.status==='loaded'),
-        theme:getComputedStyle(root).colorScheme, topProtected:brand.top>=54,
+        theme:getComputedStyle(root).colorScheme, topProtected:brand.top+window.scrollY>=54,
         bottomProtected:dockButton.bottom<=innerHeight-34 };
       root.style.removeProperty('--safe-top');
       root.style.removeProperty('--safe-bottom');
