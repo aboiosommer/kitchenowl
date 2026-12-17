@@ -118,5 +118,25 @@ export const productPhotoPaths = Object.freeze({
   "m3_button_mushrooms": [
     "catalog-media/photo-m3_button_mushrooms-120-40a3b16aa633bc8b.webp",
     "catalog-media/photo-m3_button_mushrooms-240-c207f73559d15067.webp"
+  ],
+  "m3_asian_pear": [
+    "catalog-media/photo-m3_asian_pear-120-51e527610239b9ca.webp",
+    "catalog-media/photo-m3_asian_pear-240-c620f5dc51b28559.webp"
+  ],
+  "m3_red_bell_pepper": [
+    "catalog-media/photo-m3_red_bell_pepper-120-8309f5834909da01.webp",
+    "catalog-media/photo-m3_red_bell_pepper-240-6a3754f3e15d7a97.webp"
+  ],
+  "grapes": [
+    "catalog-media/photo-grapes-120-3ed586120e0db02b.webp",
+    "catalog-media/photo-grapes-240-288b0958df6a3d80.webp"
+  ],
+  "m3_walnuts": [
+    "catalog-media/photo-m3_walnuts-120-a8bb3480b449cdae.webp",
+    "catalog-media/photo-m3_walnuts-240-cb03e6e89039056b.webp"
+  ],
+  "m3_blackberry": [
+    "catalog-media/photo-m3_blackberry-120-c9ab9ada66fc8e1c.webp",
+    "catalog-media/photo-m3_blackberry-240-7d09ce6b0e63ab2a.webp"
   ]
 });

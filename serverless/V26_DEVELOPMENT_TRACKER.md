@@ -9,3 +9,11 @@
 | Manual finance and OCR | Manual receipt reconciliation remains isolated. Arabic OCR remains experimental after the skew-and-shadow results. [Prior release evidence](RELEASE_READINESS.md) |
 | Background push | The prototype remains isolated pending the provider authorization and real closed-app delivery gate. In-app notifications remain available. [Feasibility](PUSH_FEASIBILITY.md) |
 | Performance | [Benchmarks](PERFORMANCE_BENCHMARK.md) distinguish local timings, payload size and published assets. |
+
+## Kuwait photo batch 3
+
+The production baseline has 30 photographs. The independent candidate integrates five credited USDA ARS photographs for mixed grapes, Asian pears, red bell peppers, walnuts and blackberries. Each has two immutable WebP derivatives and source provenance. The review held a wild black raspberry image because its color and on-plant presentation could misidentify the generic raspberry. The approved count in this candidate is 35. Production publication is pending release checks. The next milestone requires 40 more distinct visuals.
+
+The earlier pipeline reference resolves to [05b99cb](https://github.com/aboiosommer/kitchenowl/commit/05b99cbfc2a67b2c587ef1deed772ec8ec2f1). The batch ran against 1,880 selectable records with the pipeline from that commit.
+
+For a Hosting rollback, restore release 1797521766069000 or the verified Hosting release immediately preceding the batch. Retain existing Rules, account and roster state.

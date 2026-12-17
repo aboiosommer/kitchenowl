@@ -884,5 +884,160 @@
         "sha256": "c207f73559d15067bd61be772cb79eaadccc9a50267b704b5d0e3ef8a5efb403"
       }
     ]
+  },
+  "m3_asian_pear": {
+    "title": "Asian pears",
+    "author": "Peggy Greb",
+    "subject": "Asian pear",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/featuredphoto/oct19/asianpears/",
+    "sourceRevision": "d4210-1L.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "kind": "generic-photo",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_asian_pear-120-51e527610239b9ca.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2692,
+        "sha256": "51e527610239b9ca75eee253ba4c1eec7f3e69eaf4fe308427fefa6e42e8626e"
+      },
+      {
+        "path": "catalog-media/photo-m3_asian_pear-240-c620f5dc51b28559.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 13120,
+        "sha256": "c620f5dc51b28559a94cf7e8e5a1a81c2fc4851d108c2899c624e9e15fd39516"
+      }
+    ],
+    "inputSha256": "014c1066bda7a66aad13a1d91f73c6c46cb2f2e2e04001c283e958478363ff90",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/images/photos/featuredphoto/oct19/d4210-1L.jpg",
+    "reviewedAt": "2026-12-17",
+    "identityEvidence": "The official caption and identifiable skin and shape support this exact generic item. USDA ARS publication credits the agency photographer.",
+    "changes": "Cropped, resized and re-encoded as WebP"
+  },
+  "m3_red_bell_pepper": {
+    "title": "Red bell peppers",
+    "author": "Steve Ausmus",
+    "subject": "Red bell pepper",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/featuredphoto/mar23/bell-peppers/",
+    "sourceRevision": "D255-19L.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "kind": "generic-photo",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_red_bell_pepper-120-8309f5834909da01.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 3970,
+        "sha256": "8309f5834909da0108937f8fed34388f743b95b4e1dd0fe69c1a096346a5838f"
+      },
+      {
+        "path": "catalog-media/photo-m3_red_bell_pepper-240-6a3754f3e15d7a97.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 12080,
+        "sha256": "6a3754f3e15d7a97098fdc216d56a48c3d610ae1e401f85264ad62536080b4f8"
+      }
+    ],
+    "inputSha256": "cc9965dc50bc50efc79c9931cbc9bfdfdd235c442edb3b71887e99ce39a8f681",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/images/photos/featuredphoto/Mar23/D255-19L.jpg",
+    "reviewedAt": "2026-12-17",
+    "identityEvidence": "A full-size ripe red bell pepper is centered and identifiable at mobile size. USDA ARS publication credits the agency photographer.",
+    "changes": "Cropped, resized and re-encoded as WebP"
+  },
+  "grapes": {
+    "title": "Mixed fresh grapes",
+    "author": "Peggy Greb",
+    "subject": "Grapes",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/featuredphoto/dec18/grapes/",
+    "sourceRevision": "D460-1L.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "kind": "generic-photo",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-grapes-120-3ed586120e0db02b.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 3764,
+        "sha256": "3ed586120e0db02b01335d5d080792959a567fad92b18cdc53619f1f2a948ec8"
+      },
+      {
+        "path": "catalog-media/photo-grapes-240-288b0958df6a3d80.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 11828,
+        "sha256": "288b0958df6a3d80f9d783cdd4dec84687b92c33b1a8bb36dbdba1f7623fc478"
+      }
+    ],
+    "inputSha256": "c92fad9361d4e86af48c82060d6026234d3c7d3ea1a2dc782b39cb4f2033c7b2",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/images/photos/featuredphoto/dec18/D460-1L.jpg",
+    "reviewedAt": "2026-12-17",
+    "identityEvidence": "The official caption and multiple bunches identify this broad product without implying a specific grape variety. USDA ARS publication credits the agency photographer.",
+    "changes": "Cropped, resized and re-encoded as WebP"
+  },
+  "m3_walnuts": {
+    "title": "Shelled and unshelled walnuts",
+    "author": "Peggy Greb",
+    "subject": "Walnuts",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/aug05/d165-5/",
+    "sourceRevision": "d165-5-300dpi",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "kind": "generic-photo",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_walnuts-120-a8bb3480b449cdae.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 3102,
+        "sha256": "a8bb3480b449cdaeaa2a348b2a68f21b791a100b90ade3636358204bf7adaee3"
+      },
+      {
+        "path": "catalog-media/photo-m3_walnuts-240-cb03e6e89039056b.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 9698,
+        "sha256": "cb03e6e89039056b2192ec7d98908bffced4690120409cfaf3247e16c10c24bd"
+      }
+    ],
+    "inputSha256": "7ffe222b617f403c81d27cb1d3e710e303b7f343003327833424d4aab511d990",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/300dpi/kesa/d165-5.jpg",
+    "reviewedAt": "2026-12-17",
+    "identityEvidence": "The photograph shows whole walnuts and the recognisable cut cross section. USDA ARS publication credits the agency photographer.",
+    "changes": "Cropped, resized and re-encoded as WebP"
+  },
+  "m3_blackberry": {
+    "title": "Black Butte blackberries",
+    "author": "Scott Bauer",
+    "subject": "Blackberry",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/k7774-1",
+    "sourceRevision": "k7774-1-300dpi",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "kind": "generic-photo",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_blackberry-120-c9ab9ada66fc8e1c.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2826,
+        "sha256": "c9ab9ada66fc8e1cd6bf9af4e1af089924aa6e9a9459a70d972e13a62f442cef"
+      },
+      {
+        "path": "catalog-media/photo-m3_blackberry-240-7d09ce6b0e63ab2a.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 6292,
+        "sha256": "7d09ce6b0e63ab2a996fc4fddf0f7431b9fb1c1fc71fb35254bdfd7349ddd450"
+      }
+    ],
+    "inputSha256": "32131b08fa9a233d06c92e94400abf0db566e4c7f62d7542370e47879af4b843",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/300dpi/kesa/k7774-1.jpg",
+    "reviewedAt": "2026-12-17",
+    "identityEvidence": "The USDA caption establishes the variety and the crop shows ripe fruit clearly. USDA ARS publication credits the agency photographer.",
+    "changes": "Cropped, resized and re-encoded as WebP"
   }
 }
