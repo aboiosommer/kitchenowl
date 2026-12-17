@@ -5,7 +5,7 @@ import { english } from '../public/ui-copy.js';
 import { readLanguage, saveLanguage, unreadLabel } from '../public/localization.js';
 
 test('all explicit app translation keys have an English equivalent', async () => {
-  const files=['app.js','family.js','profiles.js','notifications.js','household-directory.js'];
+  const files=['app.js','family.js','profiles.js','notifications.js','household-directory.js','scanner.js'];
   for (const file of files) {
     const content=await readFile(new URL('../public/'+file,import.meta.url),'utf8');
     for (const match of content.matchAll(/\btr\(['"]([^'"\n]+)['"]\)/g)) {

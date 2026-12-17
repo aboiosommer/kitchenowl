@@ -40,7 +40,8 @@ await cp('public/catalog-media', output + '/catalog-media', {
 });
 await build({
   entryPoints: ['public/app.js'], bundle: true, format: 'esm', minify: !emulator,
-  outfile: output + '/app.js', define: { MANZIL_EMULATOR: String(emulator) },
+  outfile: output + '/app.js', external: ['./zxing-reader.js'],
+  define: { MANZIL_EMULATOR: String(emulator) },
   plugins: [{
     name: 'firebase-config',
     setup(builder) {
@@ -49,6 +50,19 @@ await build({
     },
   }],
 });
+
+{
+  await build({entryPoints:['public/zxing-reader.js'],bundle:true,format:'esm',minify:!emulator,
+    outfile:output+'/zxing-reader.js'});
+  const licenses={
+    'zxing-browser':'@zxing/browser/LICENSE',
+    'zxing-library':'@zxing/library/LICENSE',
+    'zxing-text-encoding':'@zxing/text-encoding/LICENSE.md',
+    'ts-custom-error':'ts-custom-error/LICENSE',
+  };
+  await Promise.all(Object.entries(licenses).map(([name,source])=>
+    cp('node_modules/'+source,output+'/LICENSE-'+name+'.txt')));
+}
 
 const worker = await readFile('public/service-worker.js', 'utf8');
 const cached = [...staticFiles, 'app.js', 'photo-credits.html', 'catalog-variants-v1.json'];

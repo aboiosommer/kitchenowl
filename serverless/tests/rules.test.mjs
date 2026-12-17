@@ -1,3 +1,4 @@
+import {createBarcodeMappings} from '../public/barcode-mappings.js';
 import {before,after,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -244,4 +245,43 @@ test('replaying a quick-add operation after purchase completion does not create 
  assert.equal((await getDocs(collection(target,'purchases'))).size,0);
  const earlier=(await getDoc(doc(a,'households/home/activity',firstCommand.operationId))).data();
  assert.equal(earlier.actorUid,'alpha');
+});
+
+test('canonical barcodes give household members an immutable exact lookup',async()=>{
+ const admin=env.authenticatedContext('alpha').firestore();
+ const member=env.authenticatedContext('bravo').firestore();
+ const outsider=env.authenticatedContext('charlie').firestore();
+ const guest=env.unauthenticatedContext().firestore();
+ const id='02000000000008';
+ const path='households/home/barcodes/';
+ const data={schema:1,genericId:'börek_cheese',format:'GTIN',value:id,nameAr:'صنف تجريبي',nameEn:'Test item',
+  brand:'Test label',variant:'',netQuantity:300,netUnit:'غرام',packCount:1,source:'household-manual',
+  createdBy:'alpha',createdAt:serverTimestamp()};
+ await assertSucceeds(setDoc(doc(admin,path+id),data));
+ await assertSucceeds(getDoc(doc(member,path+id)));
+ await assertFails(getDoc(doc(guest,path+id)));
+ await assertFails(getDoc(doc(outsider,path+id)));
+ await assertFails(getDocs(collection(member,'households/home/barcodes')));
+ await assertFails(updateDoc(doc(member,path+id),{brand:'Second label'}));
+ await assertFails(deleteDoc(doc(admin,path+id)));
+ const privateCode=doc(member,path+'c128-546573742041');
+ await assertSucceeds(setDoc(privateCode,{...data,format:'CODE_128',value:'Test A',createdBy:'bravo'}));
+});
+
+test('two members registering the same package retain one original mapping',async()=>{
+ const a=createBarcodeMappings(env.authenticatedContext('alpha').firestore(),'home');
+ const b=createBarcodeMappings(env.authenticatedContext('bravo').firestore(),'home');
+ const product={key:'milk',nameAr:'حليب',nameEn:'Milk'};
+ const fields={brand:'Fixture A',netQuantity:1,netUnit:'لتر',packCount:1};
+ const results=await Promise.all([
+  a.register('2100000000005','EAN_13',product,fields,'alpha'),
+  b.register('02100000000005','auto',product,{...fields,brand:'Fixture B'},'bravo'),
+ ]);
+ assert.deepEqual(results.map(r=>r.state).sort(),['created','known']);
+ const winner=results[0].state==='created'?'alpha':'bravo';
+ const reading=await a.lookup('٢١٠٠٠٠٠٠٠٠٠٠٥','EAN_13');
+ assert.equal(reading.state,'known');
+ assert.equal(reading.mapping.createdBy,winner);
+ assert.equal(reading.mapping.brand,winner==='alpha'?'Fixture A':'Fixture B');
+ assert.equal((await b.lookup('02100000000005','auto')).mapping.createdBy,winner);
 });

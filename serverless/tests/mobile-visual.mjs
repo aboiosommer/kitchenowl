@@ -152,6 +152,13 @@ async function matrix(browser, engine, theme, app, member) {
       await page.locator('[data-list-view=pending]').click();
       await page.locator('[data-tab=catalog]').click();
       await inspect(page, '05-catalog');
+      const scanner=page.getByRole('button',{name:writingDirection==='rtl'?'قراءة الباركود':'Scan barcode',exact:true});
+      await expect(scanner).toBeVisible();
+      const camera=await scanner.boundingBox();
+      const input=await page.locator('#search').boundingBox();
+      assert.ok(camera.width>=44 && camera.height>=44);
+      assert.ok(writingDirection==='rtl' ? camera.x+camera.width<=input.x : input.x+input.width<=camera.x);
+
       await page.locator('#search').fill('شاي');
       await page.locator('#search').blur();
       const favoriteFilter = page.locator('#favoritesOnly');

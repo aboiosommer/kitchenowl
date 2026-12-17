@@ -169,6 +169,61 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
     }
   });
 
+  test(name + ' registers a barcode for a catalog variant and shares the private mapping', {timeout:90000}, async()=>{
+    await env.clearFirestore();
+    const [owner,partner]=members;
+    await env.withSecurityRulesDisabled(context=>setDoc(doc(context.firestore(),'households/home'),{memberUids:[owner.uid,partner.uid]}));
+    const browser=await engine.launch(name==='Chromium'&&process.env.MANZIL_CHROME?{executablePath:process.env.MANZIL_CHROME}:{});
+    try {
+      const first=await browser.newContext(devices['iPhone 13']);
+      const second=await browser.newContext(devices['iPhone 13']);
+      await first.addInitScript(()=>{
+        Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{
+          throw new DOMException('Fixture denies camera permission','NotAllowedError');
+        }});
+      });
+      const a=await first.newPage(), b=await second.newPage();
+      for(const [page,member] of [[a,owner],[b,partner]]){
+        await page.goto(base);
+        await page.locator('#guestLanguage').selectOption('en');
+        await signIn(page,member);
+        await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
+        await page.locator('[data-tab=catalog]').click();
+        const scan=page.getByRole('button',{name:'Scan barcode',exact:true});
+        await expect(scan).toHaveAttribute('aria-controls','barcodeDialog');
+        assert.ok(await scan.evaluate(el=>el.parentElement.querySelector('#search')));
+        await scan.click();
+        await expect(page.locator('#barcodeDialog')).toBeVisible();
+      }
+      const lookup=async(page,value)=>{
+        await page.locator('#barcodeValue').fill(value);
+        await page.locator('#barcodeManual button[type=submit]').click();
+      };
+      await a.locator('#barcodeCamera').click();
+      await expect(a.locator('#barcodeStatus')).toHaveText('Camera unavailable. Enter the barcode manually.');
+      await lookup(a,'2000000000009');
+      await expect(a.locator('#barcodeStatus')).toHaveText('Check the barcode format and check digit.');
+      await lookup(a,'٢٠٠٠٠٠٠٠٠٠٠٠٨');
+      await expect(a.locator('#barcodeRegistration')).toBeVisible({timeout:12000});
+      await expect(a.locator('#barcodeCanonical')).toHaveText('02000000000008');
+      await a.locator('#barcodeProductSearch').fill('Red onion');
+      await a.locator('#barcodeProduct').selectOption('variant_onion_red',{timeout:15000});
+      await a.locator('#barcodeBrand').fill('Private fixture label');
+      await a.locator('#barcodeSize').fill('250');
+      await a.locator('#saveBarcode').click();
+      await expect(a.locator('#barcodeDescription')).toContainText('Private fixture label',{timeout:20000});
+      await lookup(b,'02000000000008');
+      await expect(b.locator('#barcodeDescription')).toContainText('Red onion',{timeout:15000});
+      await b.locator('#barcodeAdd').click();
+      await expect(b.locator('#chosenName')).toHaveText('Red onion');
+      const stored=await getDocFromServer(doc(env.authenticatedContext(partner.uid).firestore(),'households/home/barcodes/02000000000008'));
+      assert.equal(stored.data().createdBy,owner.uid);
+      assert.equal(stored.data().genericId,'variant_onion_red');
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(name + ' opens only authorized tenant routes and resets the visible household on navigation', { timeout: 45000 }, async () => {
     await env.clearFirestore();
     const [owner,other,outsider]=members;

@@ -263,6 +263,37 @@ service cloud.firestore {
         hasEvent(household, itemId,resource.data,request.resource.data);
       allow delete: if false;
     }
+    match /households/{household}/barcodes/{codeId} {
+      function validGtin(code) {
+        return code is string && code.matches('[0-9]{14}') && code != '00000000000000' &&
+          (3 * (int(code[0]) + int(code[2]) + int(code[4]) + int(code[6]) +
+                int(code[8]) + int(code[10]) + int(code[12])) +
+               int(code[1]) + int(code[3]) + int(code[5]) + int(code[7]) +
+               int(code[9]) + int(code[11]) + int(code[13])) % 10 == 0;
+      }
+      function canonicalKey(d) {
+        return (d.format == 'GTIN' && d.value == codeId && validGtin(d.value)) ||
+          (d.format == 'CODE_128' && d.value is string &&
+           d.value.matches('[A-Za-z0-9_-][A-Za-z0-9._ -]{0,47}') &&
+           d.value == d.value.trim() &&
+           codeId == 'c128-' + d.value.toUtf8().toHexString().lower());
+      }
+      function validBarcode(d) {
+        return fields(d,['schema','genericId','format','value','nameAr','nameEn','brand','variant',
+          'netQuantity','netUnit','packCount','source','createdBy','createdAt']) &&
+          d.schema == 1 && text(d.genericId,128) && d.genericId.matches('[\\p{L}\\p{N}_-]+') &&
+          canonicalKey(d) &&
+          text(d.nameAr,128) && d.nameAr.trim().size() > 0 && text(d.nameEn,128) &&
+          text(d.brand,80) && d.brand.trim().size() > 0 && text(d.variant,80) &&
+          d.netQuantity is number && d.netQuantity >= 0.001 && d.netQuantity <= 100000 &&
+          d.netUnit in ['غرام','كغ','مل','لتر','حبة'] && d.packCount is int &&
+          d.packCount >= 1 && d.packCount <= 100 && d.source == 'household-manual' &&
+          d.createdBy == request.auth.uid && d.createdAt == request.time;
+      }
+      allow get: if memberOf(household);
+      allow create: if memberOf(household) && validBarcode(request.resource.data);
+    }
+
     match /households/{household}/notificationState/{uid} {
       function validNotificationState(d) {
         return fields(d,['through','readIds','preferences']) &&
