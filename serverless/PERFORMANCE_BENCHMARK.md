@@ -105,3 +105,15 @@ Matched WebKit profile at 393 × 852 with 160 synthetic seed rows. Forty-eight o
 | Initiating device catalogue badge | 1,005 / 2,532 / 3,437 | 279 / 570 / 1,330 |
 
 The earlier 360 → 791 ms listener p95 increase did not reproduce in this larger loopback sample. Listener receipt can precede the client's transaction acknowledgement under the instrumented clocks. These timings include localhost browser and emulator behavior. They do not establish the cause of the earlier result or the production-network transaction distribution. The production read-only probe took 12 HTTPS measurements per asset. Shell TTFB p50/p95 was 429/2,645 ms and catalogue TTFB was 437/650 ms. Production Firestore write latency was not measured because the live household was kept free of benchmark writes.
+
+## V2.7 authentication increment
+
+An A–B–B–A loopback comparison used 24 matched WebKit operations per build, split into four 12-operation blocks with 160 seed records. A was the live V2.6 recognition build. B was the V2.7 authentication release. The test fixture instrumented the existing transaction acknowledgement and measured a separate Firestore listener.
+
+| Milliseconds | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- |
+| Optimistic feedback | 2 / 15 / 22 | 7 / 16 / 17 |
+| Transaction acknowledgement | 291 / 1379 / 1562 | 261 / 380 / 475 |
+| Independent listener after tap | 302 / 1376 / 1528 | 261 / 371 / 498 |
+
+The one-millisecond change in feedback p95 is descriptive. The transaction spread includes emulator and workstation behavior. Real production write timers remain unavailable from this rollout.

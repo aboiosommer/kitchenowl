@@ -72,3 +72,11 @@ On 17 December 2026, [d53877e](https://github.com/aboiosommer/kitchenowl/commit/
 Before and after both Hosting deployments, the same 152 protected records, two identities, Owner and Administrator roles, roster, active Rules and index state matched. Anonymous household reads returned HTTP 403. Public registration stayed disabled. Firebase remained on Spark with Cloud Billing disabled and unlinked. No synthetic records were written to production.
 
 The [V2.7 product tracker](V27_PRODUCT_TRACKER.md) and [design system](DESIGN_SYSTEM.md) record the independent authentication, photography, package intelligence, finance and push increments.
+
+## V2.7 authentication release
+
+On 17 December 2026, [274755f](https://github.com/aboiosommer/kitchenowl/commit/274755f7e3a7e5c814e6cb70aec173f9283b9ad7) went live on [MANZIL](https://manzil-bdcbf.web.app) as Hosting release `1797527097140000`, version `3f6277f18f199e38`. The official bilingual slogan, compact form, visible password toggle, separate password actions and opt-in remembered authentication are live. The release changed Hosting assets only.
+
+All 110 live HTTPS assets matched the tested build. The protected record fingerprint covered the same 152 records before and after. Two accounts, the approved Owner and Administrator roles, the same active Rules, anonymous household HTTP 403, and disabled, unlinked billing were verified. Roll back to `1797525032447000`, the verified V2.6 recognition release, and retain the production Rules and roster. The previous interface initializes session persistence only, so remembered users may need to sign in again.
+
+The [product tracker](V27_PRODUCT_TRACKER.md), [design system](DESIGN_SYSTEM.md) and [benchmark](PERFORMANCE_BENCHMARK.md) describe the release evidence and independent workstreams.
