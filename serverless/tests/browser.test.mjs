@@ -132,6 +132,43 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
     }
   });
 
+  test(name + ' adds a variety and the generic product as separate purchases', {timeout:90000}, async()=>{
+    await env.clearFirestore();
+    const [owner,partner]=members;
+    await env.withSecurityRulesDisabled(context=>setDoc(doc(context.firestore(),'households/home'),{memberUids:[owner.uid,partner.uid]}));
+    const browser=await engine.launch(name==='Chromium'&&process.env.MANZIL_CHROME?{executablePath:process.env.MANZIL_CHROME}:{});
+    try {
+      const context=await browser.newContext(devices['iPhone 13']);
+      const page=await context.newPage();
+      await page.goto(base);
+      await page.locator('#guestLanguage').selectOption('en');
+      await signIn(page,owner);
+      await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
+      await page.locator('[data-tab=catalog]').click();
+      await page.locator('#search').fill('Onion');
+      await page.locator('#search').blur();
+      await page.getByRole('button',{name:'Onion',exact:true}).click();
+      await page.locator('#browseVariants').click();
+      await expect(page.locator('#variantChoices')).toContainText('White onion');
+      await page.locator('#variantChoices').getByRole('button',{name:'Red onion',exact:true}).click();
+      await expect(page.locator('#chosenName')).toHaveText('Red onion');
+      await page.locator('#quantityForm button[type=submit]').click();
+      await expect(page.getByRole('button',{name:'Quick add: Onion',exact:true})).toBeEnabled();
+      await page.getByRole('button',{name:'Quick add: Onion',exact:true}).click();
+      await page.locator('[data-tab=shopping]').click();
+      await expect(page.locator('#pending article')).toHaveCount(2,{timeout:15000});
+      const db=env.authenticatedContext(partner.uid).firestore();
+      const [variant,generic]=await Promise.all([
+        getDocFromServer(doc(db,'households/home/items/variant_onion_red')),
+        getDocFromServer(doc(db,'households/home/items/onion')),
+      ]);
+      assert.equal(variant.data().name,'بصل أحمر');
+      assert.equal(generic.exists(),true);
+    } finally {
+      await browser.close();
+    }
+  });
+
   test(name + ' opens only authorized tenant routes and resets the visible household on navigation', { timeout: 45000 }, async () => {
     await env.clearFirestore();
     const [owner,other,outsider]=members;
@@ -258,8 +295,10 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(a.locator('#subcategory')).toBeVisible();
       await a.locator('#subcategory').selectOption('vegetables/fruiting');
       await a.locator('#search').fill('بندورة');
-      await expect(a.locator('#cards .product')).toHaveCount(1);
-      const thumbnail = a.locator('#cards .catalog-thumbnail-image');
+      await expect(a.locator('#cards .product-name')).toHaveText(['طماطم', 'طماطم روما']);
+      const thumbnail = a.locator('#cards .product').filter({
+        has:a.locator('[data-favorite=tomatoes]'),
+      }).locator('.catalog-thumbnail-image');
       await expect(thumbnail).toHaveAttribute('loading','lazy');
       await expect(thumbnail).toBeVisible();
       await a.getByRole('button',{name:'إضافة سريعة: طماطم',exact:true}).click();

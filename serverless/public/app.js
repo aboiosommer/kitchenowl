@@ -1,4 +1,5 @@
 import { englishUi,localFormatter,mountLocalization,readLanguage,saveLanguage,tr,unitLabel } from './localization.js';
+import { mergeCatalogVariants } from './catalog-variants.js';
 import { createCatalogThumbnail } from './catalog-media.js';
 import { readHouseholdRoute, favoriteStorageKey } from './tenant-context.js';
 import { discoverHouseholds } from './household-directory.js';
@@ -321,6 +322,7 @@ const browsePageSize = 28;
 const searchPageSize = 10;
 let activeCategory = '', catalogView = 'browse', catalogPage = 0;
 let catalogIndex = [], categoryById = new Map(), productByKey = new Map();
+let variantsByParent=new Map(), additiveVariantKeys=new Set();
 let archiveCache = null, archiveTask = null;
 let displayedCatalogRevision='';
 const displayedCatalogCards=new Map();
@@ -518,7 +520,7 @@ function renderCatalog() {
   let products, stats;
   if (catalogView==='browse') {
     products = searchCatalog([...createCatalogIndex(custom),...catalogIndex],query,item =>
-      baseFilter(item) && (!activeCategory || item.categoryId===activeCategory) && (!subgroup || item.subcategoryId===subgroup));
+      baseFilter(item) && (query || starred || !additiveVariantKeys.has(item.key)) && (!activeCategory || item.categoryId===activeCategory) && (!subgroup || item.subcategoryId===subgroup));
   } else {
     const ranked = historyRank(catalogView);
     stats = new Map(ranked.map(stat=>[stat.key,stat]));
@@ -549,6 +551,22 @@ function renderCatalog() {
   $('catalogPrevious').hidden = catalogPage===0;
 }
 
+async function loadOptionalVariants(items) {
+  try {
+    const response=await fetch('./catalog-variants-v1.json');
+    if (!response.ok) return;
+    const variantCatalog=mergeCatalogVariants(items,await response.json());
+    productByKey=variantCatalog.products;
+    variantsByParent=variantCatalog.families;
+    additiveVariantKeys=variantCatalog.variantKeys;
+    catalogIndex=createCatalogIndex([...productByKey.values()]);
+    if (chosen && $('quantityDialog').open) $('browseVariants').hidden=!variantsByParent.has(chosen.item.key);
+    renderCatalog();
+  } catch {
+    // The original catalog remains available if optional variants cannot load.
+  }
+}
+
 async function loadCatalog() {
   if (catalogState==='loading' || catalogState==='ready') return;
   catalogState='loading';
@@ -562,6 +580,7 @@ async function loadCatalog() {
     catalogIndex=createCatalogIndex(catalog.items);
     catalogState='ready';
     renderCategories();
+    void loadOptionalVariants(catalog.items);
   } catch {
     catalogState='error';
   }
@@ -638,6 +657,24 @@ $('quantityForm').onsubmit = event => {
   $('quantityDialog').close();
   if (selected && unit) queueShoppingItem(selected.item,{quantity,unit},selected.expected);
 };
+$('browseVariants').onclick=()=>{
+  if (!chosen || !allowed || !online) return;
+  const variantKeys=variantsByParent.get(chosen.item.key);
+  if (!variantKeys?.length) return;
+  const choices=variantKeys.map(key=>{
+    const item=productByKey.get(key);
+    return button(displayName(item),()=>{
+      $('variantDialog').close();
+      choose(item);
+    },'secondary');
+  });
+  $('variantChoices').replaceChildren(...choices);
+  $('quantityDialog').close();
+  openDialog($('variantDialog'));
+};
+$('closeVariants').onclick=()=>$('variantDialog').close();
+$('variantDialog').addEventListener('close',()=>$('variantChoices').replaceChildren());
+
 function choose(item) {
   if (!allowed || !online) return;
   const previous = rows.find(row => row.id === item.key);
@@ -651,6 +688,7 @@ function choose(item) {
   }
   chosen = { item, expected: previous };
   $('chosenName').textContent = displayName(item);
+  $('browseVariants').hidden=!variantsByParent.has(item.key);
   setQuantity(previous?.quantity ?? 1);
   const subgroup = categoryById.get(item.categoryId)?.subcategories.find(row=>row.id===item.subcategoryId);
   const legacyUnits = ['حبة','كغ','غرام','لتر','عبوة','علبة','كرتون','ربطة'];
@@ -1225,7 +1263,7 @@ window.addEventListener('offline', () => {
   if (!allowed) return;
   setConnection(false);
   addQueue.connectionChanged();
-  for (const dialog of [$('quantityDialog'), $('customDialog'), $('itemActions')]) if (dialog.open) dialog.close();
+  for (const dialog of [$('quantityDialog'), $('customDialog'), $('itemActions'), $('variantDialog')]) if (dialog.open) dialog.close();
   render();
 });
 window.addEventListener('online', async () => {

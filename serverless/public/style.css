@@ -306,6 +306,8 @@ body.keyboard-open .add-status {position:relative;inset:auto;margin:10px auto}
 .notification-settings input[type=checkbox] { inline-size:1.15rem; block-size:1.15rem; }
 .catalog-thumbnail {position:relative;display:grid;place-items:center;inline-size:88px;block-size:59px;margin-block-end:4px}
 .catalog-thumbnail-image.catalog-product-photo {object-fit:cover;border-radius:7px}
+#browseVariants {inline-size:100%;margin-block-start:9px}
+#variantChoices .secondary {justify-content:flex-start;text-align:start}
 .photo-credit-link a,.photo-credits a {display:inline-flex;align-items:center;min-block-size:44px;color:var(--action)}
 .photo-credits {overflow-wrap:anywhere}
 .photo-credits li {margin-block-end:12px}

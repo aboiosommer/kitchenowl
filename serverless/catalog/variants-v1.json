@@ -1,0 +1,833 @@
+[
+  {
+    "id": "variant_onion_red",
+    "parent": "onion",
+    "facets": {
+      "color": "red"
+    },
+    "nameAr": "بصل أحمر",
+    "nameEn": "Red onion",
+    "aliases": {
+      "ar": [
+        "بصل بنفسجي"
+      ],
+      "en": [
+        "Purple onion"
+      ]
+    }
+  },
+  {
+    "id": "variant_onion_white",
+    "parent": "onion",
+    "facets": {
+      "color": "white"
+    },
+    "nameAr": "بصل أبيض",
+    "nameEn": "White onion"
+  },
+  {
+    "id": "variant_onion_yellow",
+    "parent": "onion",
+    "facets": {
+      "color": "yellow"
+    },
+    "nameAr": "بصل أصفر",
+    "nameEn": "Yellow onion"
+  },
+  {
+    "id": "variant_onion_pearl",
+    "parent": "onion",
+    "facets": {
+      "form": "pearl"
+    },
+    "nameAr": "بصل لؤلؤي",
+    "nameEn": "Pearl onions"
+  },
+  {
+    "id": "variant_onion_spring",
+    "parent": "onion",
+    "facets": {
+      "form": "spring"
+    },
+    "existingId": "m3_spring_onions",
+    "aliases": {
+      "ar": [
+        "بصل ربيعي"
+      ],
+      "en": [
+        "Scallion",
+        "Green onion"
+      ]
+    }
+  },
+  {
+    "id": "variant_onion_shallot",
+    "parent": "onion",
+    "facets": {
+      "form": "shallot"
+    },
+    "existingId": "m3_shallots"
+  },
+  {
+    "id": "variant_milk_full_fat",
+    "parent": "milk",
+    "facets": {
+      "fat": "full-fat"
+    },
+    "nameAr": "حليب كامل الدسم",
+    "nameEn": "Full-fat milk",
+    "aliases": {
+      "ar": [
+        "حليب كامل"
+      ],
+      "en": [
+        "Whole milk",
+        "Full cream milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_milk_low_fat",
+    "parent": "milk",
+    "facets": {
+      "fat": "low-fat"
+    },
+    "nameAr": "حليب قليل الدسم",
+    "nameEn": "Low-fat milk",
+    "aliases": {
+      "ar": [
+        "حليب منخفض الدسم"
+      ],
+      "en": [
+        "Reduced fat milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_milk_skimmed",
+    "parent": "milk",
+    "facets": {
+      "fat": "skimmed"
+    },
+    "nameAr": "حليب خالي الدسم",
+    "nameEn": "Skimmed milk",
+    "aliases": {
+      "ar": [
+        "حليب منزوع الدسم"
+      ],
+      "en": [
+        "Skim milk",
+        "Fat free milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_milk_fresh",
+    "parent": "milk",
+    "facets": {
+      "processing": "fresh"
+    },
+    "nameAr": "حليب طازج",
+    "nameEn": "Fresh milk"
+  },
+  {
+    "id": "variant_milk_lactose_free",
+    "parent": "milk",
+    "facets": {
+      "dietary": "lactose-free"
+    },
+    "existingId": "m3_lactose_free_milk"
+  },
+  {
+    "id": "variant_milk_long_life",
+    "parent": "milk",
+    "facets": {
+      "processing": "uht"
+    },
+    "existingId": "m3_uht_milk",
+    "aliases": {
+      "ar": [
+        "حليب طويل الأمد"
+      ],
+      "en": [
+        "Long life milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_apple_green",
+    "parent": "apple",
+    "facets": {
+      "color": "green"
+    },
+    "nameAr": "تفاح أخضر",
+    "nameEn": "Green apple"
+  },
+  {
+    "id": "variant_apple_red",
+    "parent": "apple",
+    "facets": {
+      "color": "red"
+    },
+    "nameAr": "تفاح أحمر",
+    "nameEn": "Red apple"
+  },
+  {
+    "id": "variant_chicken_breast",
+    "parent": "chicken",
+    "facets": {
+      "cut": "breast"
+    },
+    "existingId": "chicken_breast"
+  },
+  {
+    "id": "variant_chicken_thigh",
+    "parent": "chicken",
+    "facets": {
+      "cut": "thigh"
+    },
+    "existingId": "chicken_thighs"
+  },
+  {
+    "id": "variant_chicken_wing",
+    "parent": "chicken",
+    "facets": {
+      "cut": "wing"
+    },
+    "existingId": "chicken_wings"
+  },
+  {
+    "id": "variant_chicken_drumstick",
+    "parent": "chicken",
+    "facets": {
+      "cut": "drumstick"
+    },
+    "existingId": "m3_chicken_drumsticks"
+  },
+  {
+    "id": "variant_beef_sirloin",
+    "parent": "beef",
+    "facets": {
+      "cut": "sirloin"
+    },
+    "existingId": "m3_beef_sirloin"
+  },
+  {
+    "id": "variant_beef_ribeye",
+    "parent": "beef",
+    "facets": {
+      "cut": "ribeye"
+    },
+    "existingId": "m3_beef_ribeye"
+  },
+  {
+    "id": "variant_beef_brisket",
+    "parent": "beef",
+    "facets": {
+      "cut": "brisket"
+    },
+    "existingId": "m3_beef_brisket"
+  },
+  {
+    "id": "variant_manzil_salmon_smoked",
+    "parent": "manzil_salmon",
+    "facets": {
+      "processing": "smoked"
+    },
+    "existingId": "m3_smoked_salmon"
+  },
+  {
+    "id": "variant_cheese_cheddar",
+    "parent": "cheese",
+    "facets": {
+      "variety": "cheddar"
+    },
+    "existingId": "cheddar"
+  },
+  {
+    "id": "variant_cheese_halloumi",
+    "parent": "cheese",
+    "facets": {
+      "variety": "halloumi"
+    },
+    "existingId": "manzil_halloumi"
+  },
+  {
+    "id": "variant_cheese_spread",
+    "parent": "cheese",
+    "facets": {
+      "form": "spread"
+    },
+    "existingId": "m3_cheese_spread"
+  },
+  {
+    "id": "variant_rice_basmati",
+    "parent": "rice",
+    "facets": {
+      "variety": "basmati"
+    },
+    "existingId": "basmati_rice"
+  },
+  {
+    "id": "variant_rice_jasmine",
+    "parent": "rice",
+    "facets": {
+      "variety": "jasmine"
+    },
+    "existingId": "m3_jasmine_rice"
+  },
+  {
+    "id": "variant_rice_brown",
+    "parent": "rice",
+    "facets": {
+      "processing": "brown"
+    },
+    "existingId": "m3_brown_rice"
+  },
+  {
+    "id": "variant_rice_arborio",
+    "parent": "rice",
+    "facets": {
+      "variety": "arborio"
+    },
+    "existingId": "m3_arborio_rice"
+  },
+  {
+    "id": "variant_bread_white",
+    "parent": "bread",
+    "facets": {
+      "form": "white"
+    },
+    "existingId": "white_bread",
+    "aliases": {
+      "ar": [
+        "توست أبيض"
+      ],
+      "en": [
+        "White toast bread"
+      ]
+    }
+  },
+  {
+    "id": "variant_bread_pita",
+    "parent": "bread",
+    "facets": {
+      "form": "pita"
+    },
+    "existingId": "pita_bread",
+    "aliases": {
+      "ar": [
+        "خبز عربي"
+      ],
+      "en": [
+        "Arabic flatbread",
+        "Khubz"
+      ]
+    }
+  },
+  {
+    "id": "variant_bread_milk",
+    "parent": "bread",
+    "facets": {
+      "form": "milk-bread"
+    },
+    "existingId": "m3_milk_bread"
+  },
+  {
+    "id": "variant_manzil_tea_green",
+    "parent": "manzil_tea",
+    "facets": {
+      "variety": "green"
+    },
+    "existingId": "m3_green_tea"
+  },
+  {
+    "id": "variant_manzil_tea_black_bags",
+    "parent": "manzil_tea",
+    "facets": {
+      "variety": "black",
+      "form": "bags"
+    },
+    "existingId": "m3_black_tea_bags"
+  },
+  {
+    "id": "variant_detergent_liquid",
+    "parent": "detergent",
+    "facets": {
+      "form": "liquid"
+    },
+    "existingId": "m3_liquid_laundry_detergent"
+  },
+  {
+    "id": "variant_detergent_powder",
+    "parent": "detergent",
+    "facets": {
+      "form": "powder"
+    },
+    "existingId": "m3_powder_laundry_detergent"
+  },
+  {
+    "id": "variant_detergent_pods",
+    "parent": "detergent",
+    "facets": {
+      "form": "pods"
+    },
+    "existingId": "m3_laundry_detergent_pods"
+  },
+  {
+    "id": "variant_manzil_toothpaste_fluoride",
+    "parent": "manzil_toothpaste",
+    "facets": {
+      "formula": "fluoride"
+    },
+    "existingId": "m3_fluoride_toothpaste"
+  },
+  {
+    "id": "variant_manzil_toothpaste_sensitivity",
+    "parent": "manzil_toothpaste",
+    "facets": {
+      "formula": "sensitivity"
+    },
+    "existingId": "m3_sensitive_toothpaste"
+  },
+  {
+    "id": "variant_manzil_toothpaste_children",
+    "parent": "manzil_toothpaste",
+    "facets": {
+      "use": "children"
+    },
+    "existingId": "m3_children_toothpaste"
+  },
+  {
+    "id": "variant_generic_bell_pepper_red",
+    "parent": "generic_bell_pepper",
+    "facets": {
+      "color": "red"
+    },
+    "existingId": "m3_red_bell_pepper"
+  },
+  {
+    "id": "variant_generic_bell_pepper_green",
+    "parent": "generic_bell_pepper",
+    "facets": {
+      "color": "green"
+    },
+    "existingId": "m3_green_bell_pepper"
+  },
+  {
+    "id": "variant_generic_bell_pepper_yellow",
+    "parent": "generic_bell_pepper",
+    "facets": {
+      "color": "yellow"
+    },
+    "nameAr": "فلفل رومي أصفر",
+    "nameEn": "Yellow bell pepper",
+    "aliases": {
+      "ar": [
+        "فليفلة صفراء"
+      ],
+      "en": [
+        "Yellow capsicum"
+      ]
+    }
+  },
+  {
+    "id": "variant_generic_bell_pepper_orange",
+    "parent": "generic_bell_pepper",
+    "facets": {
+      "color": "orange"
+    },
+    "nameAr": "فلفل رومي برتقالي",
+    "nameEn": "Orange bell pepper",
+    "aliases": {
+      "ar": [
+        "فليفلة برتقالية"
+      ],
+      "en": [
+        "Orange capsicum"
+      ]
+    }
+  },
+  {
+    "id": "variant_apple_yellow",
+    "parent": "apple",
+    "facets": {
+      "color": "yellow"
+    },
+    "nameAr": "تفاح أصفر",
+    "nameEn": "Yellow apple",
+    "aliases": {
+      "en": [
+        "Golden apple"
+      ],
+      "ar": [
+        "تفاح ذهبي"
+      ]
+    }
+  },
+  {
+    "id": "variant_potatoes_white",
+    "parent": "potatoes",
+    "facets": {
+      "color": "white"
+    },
+    "nameAr": "بطاطا بيضاء",
+    "nameEn": "White potatoes"
+  },
+  {
+    "id": "variant_potatoes_red",
+    "parent": "potatoes",
+    "facets": {
+      "color": "red"
+    },
+    "nameAr": "بطاطا حمراء",
+    "nameEn": "Red potatoes"
+  },
+  {
+    "id": "variant_potatoes_baby",
+    "parent": "potatoes",
+    "facets": {
+      "size": "baby"
+    },
+    "existingId": "baby_potatoes"
+  },
+  {
+    "id": "variant_potatoes_sweet",
+    "parent": "potatoes",
+    "facets": {
+      "type": "sweet-potato"
+    },
+    "existingId": "m3_sweet_potato"
+  },
+  {
+    "id": "variant_tomatoes_cherry",
+    "parent": "tomatoes",
+    "facets": {
+      "variety": "cherry"
+    },
+    "existingId": "m3_cherry_tomato"
+  },
+  {
+    "id": "variant_tomatoes_roma",
+    "parent": "tomatoes",
+    "facets": {
+      "variety": "roma"
+    },
+    "nameAr": "طماطم روما",
+    "nameEn": "Roma tomatoes",
+    "aliases": {
+      "ar": [
+        "بندورة روما"
+      ],
+      "en": [
+        "Roma tomato"
+      ]
+    }
+  },
+  {
+    "id": "variant_tomatoes_vine",
+    "parent": "tomatoes",
+    "facets": {
+      "form": "on-the-vine"
+    },
+    "nameAr": "طماطم على العناقيد",
+    "nameEn": "Vine tomatoes",
+    "aliases": {
+      "ar": [
+        "طماطم عنقودية"
+      ],
+      "en": [
+        "Tomatoes on the vine"
+      ]
+    }
+  },
+  {
+    "id": "variant_tomatoes_beefsteak",
+    "parent": "tomatoes",
+    "facets": {
+      "variety": "beefsteak"
+    },
+    "nameAr": "طماطم بيف ستيك",
+    "nameEn": "Beefsteak tomatoes"
+  },
+  {
+    "id": "variant_grapes_green",
+    "parent": "grapes",
+    "facets": {
+      "color": "green"
+    },
+    "nameAr": "عنب أخضر",
+    "nameEn": "Green grapes",
+    "aliases": {
+      "ar": [
+        "عنب أبيض"
+      ]
+    }
+  },
+  {
+    "id": "variant_grapes_red",
+    "parent": "grapes",
+    "facets": {
+      "color": "red"
+    },
+    "nameAr": "عنب أحمر",
+    "nameEn": "Red grapes"
+  },
+  {
+    "id": "variant_grapes_black",
+    "parent": "grapes",
+    "facets": {
+      "color": "black"
+    },
+    "nameAr": "عنب أسود",
+    "nameEn": "Black grapes"
+  },
+  {
+    "id": "variant_rice_egyptian_short_grain",
+    "parent": "rice",
+    "facets": {
+      "variety": "egyptian-short-grain"
+    },
+    "existingId": "m3_egyptian_short_grain_rice"
+  },
+  {
+    "id": "variant_rice_calrose",
+    "parent": "rice",
+    "facets": {
+      "variety": "calrose"
+    },
+    "existingId": "m3_calrose_rice"
+  },
+  {
+    "id": "variant_rice_sella",
+    "parent": "rice",
+    "facets": {
+      "processing": "parboiled"
+    },
+    "existingId": "m3_sella_parboiled_rice"
+  },
+  {
+    "id": "variant_rice_black",
+    "parent": "rice",
+    "facets": {
+      "color": "black"
+    },
+    "existingId": "m3_black_rice"
+  },
+  {
+    "id": "variant_cheese_feta",
+    "parent": "cheese",
+    "facets": {
+      "variety": "feta"
+    },
+    "existingId": "m3_feta"
+  },
+  {
+    "id": "variant_cheese_akkawi",
+    "parent": "cheese",
+    "facets": {
+      "variety": "akkawi"
+    },
+    "existingId": "m3_akkawi_cheese"
+  },
+  {
+    "id": "variant_cheese_mozzarella_cow",
+    "parent": "cheese",
+    "facets": {
+      "variety": "mozzarella",
+      "milk": "cow"
+    },
+    "existingId": "m3_cow_milk_mozzarella"
+  },
+  {
+    "id": "variant_cheese_mozzarella_buffalo",
+    "parent": "cheese",
+    "facets": {
+      "variety": "mozzarella",
+      "milk": "buffalo"
+    },
+    "existingId": "buffalo_mozzarella"
+  },
+  {
+    "id": "variant_cheese_cream_cheese",
+    "parent": "cheese",
+    "facets": {
+      "variety": "cream-cheese"
+    },
+    "existingId": "m3_cream_cheese"
+  },
+  {
+    "id": "variant_eggs_quail",
+    "parent": "eggs",
+    "facets": {
+      "type": "quail"
+    },
+    "existingId": "m3_quail_eggs"
+  },
+  {
+    "id": "variant_eggs_duck",
+    "parent": "eggs",
+    "facets": {
+      "type": "duck"
+    },
+    "existingId": "m3_duck_eggs"
+  },
+  {
+    "id": "variant_eggs_chicken_large",
+    "parent": "eggs",
+    "facets": {
+      "type": "chicken",
+      "size": "large"
+    },
+    "nameAr": "بيض دجاج كبير",
+    "nameEn": "Large chicken eggs"
+  },
+  {
+    "id": "variant_eggs_chicken_medium",
+    "parent": "eggs",
+    "facets": {
+      "type": "chicken",
+      "size": "medium"
+    },
+    "nameAr": "بيض دجاج متوسط",
+    "nameEn": "Medium chicken eggs"
+  },
+  {
+    "id": "variant_eggs_chicken_brown",
+    "parent": "eggs",
+    "facets": {
+      "type": "chicken",
+      "color": "brown"
+    },
+    "nameAr": "بيض دجاج بني",
+    "nameEn": "Brown chicken eggs"
+  },
+  {
+    "id": "variant_bread_whole_wheat",
+    "parent": "bread",
+    "facets": {
+      "variety": "whole-wheat"
+    },
+    "existingId": "m3_whole_wheat_sandwich_bread"
+  },
+  {
+    "id": "variant_dates_khalas",
+    "parent": "dates",
+    "facets": {
+      "variety": "khalas"
+    },
+    "existingId": "m3_khalas_dates"
+  },
+  {
+    "id": "variant_dates_sukkari",
+    "parent": "dates",
+    "facets": {
+      "variety": "sukkari"
+    },
+    "existingId": "m3_sukkari_dates"
+  },
+  {
+    "id": "variant_dates_ajwa",
+    "parent": "dates",
+    "facets": {
+      "variety": "ajwa"
+    },
+    "existingId": "m3_ajwa_dates"
+  },
+  {
+    "id": "variant_dates_medjool",
+    "parent": "dates",
+    "facets": {
+      "variety": "medjool"
+    },
+    "existingId": "m3_medjool_dates"
+  },
+  {
+    "id": "variant_dates_rutab",
+    "parent": "dates",
+    "facets": {
+      "form": "rutab"
+    },
+    "existingId": "m3_fresh_dates_at_rutab_stage"
+  },
+  {
+    "id": "variant_lettuce_romaine",
+    "parent": "lettuce",
+    "facets": {
+      "variety": "romaine"
+    },
+    "existingId": "m3_romaine_lettuce"
+  },
+  {
+    "id": "variant_detergent_delicate",
+    "parent": "detergent",
+    "facets": {
+      "use": "delicate-fabric"
+    },
+    "existingId": "m3_delicate_fabric_detergent"
+  },
+  {
+    "id": "variant_detergent_dark",
+    "parent": "detergent",
+    "facets": {
+      "use": "dark-fabric"
+    },
+    "existingId": "m3_dark_laundry_detergent"
+  },
+  {
+    "id": "variant_detergent_baby",
+    "parent": "detergent",
+    "facets": {
+      "use": "babies"
+    },
+    "existingId": "m3_baby_laundry_detergent"
+  },
+  {
+    "id": "variant_manzil_shampoo_clarifying",
+    "parent": "manzil_shampoo",
+    "facets": {
+      "formula": "clarifying"
+    },
+    "existingId": "m3_clarifying_shampoo"
+  },
+  {
+    "id": "variant_manzil_shampoo_dry",
+    "parent": "manzil_shampoo",
+    "facets": {
+      "form": "dry"
+    },
+    "existingId": "m3_dry_shampoo"
+  },
+  {
+    "id": "variant_manzil_shampoo_anti_dandruff",
+    "parent": "manzil_shampoo",
+    "facets": {
+      "use": "anti-dandruff"
+    },
+    "existingId": "m3_anti_dandruff_shampoo"
+  },
+  {
+    "id": "variant_batteries_button",
+    "parent": "batteries",
+    "facets": {
+      "form": "button"
+    },
+    "existingId": "button_cells"
+  },
+  {
+    "id": "variant_batteries_rechargeable",
+    "parent": "batteries",
+    "facets": {
+      "type": "rechargeable"
+    },
+    "existingId": "m3_rechargeable_batteries"
+  },
+  {
+    "id": "variant_manzil_tissues_pocket",
+    "parent": "manzil_tissues",
+    "facets": {
+      "form": "pocket"
+    },
+    "existingId": "m3_pocket_tissues"
+  }
+]

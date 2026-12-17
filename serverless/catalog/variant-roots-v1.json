@@ -1,0 +1,25 @@
+[
+  {
+    "key": "generic_bell_pepper",
+    "categoryId": "vegetables",
+    "subcategoryId": "vegetables/fruiting",
+    "nameAr": "فلفل رومي",
+    "nameEn": "Bell pepper",
+    "aliases": {
+      "ar": [
+        "فليفلة",
+        "فلفل حلو"
+      ],
+      "en": [
+        "Capsicum",
+        "Sweet pepper"
+      ]
+    },
+    "defaultUnit": "حبة",
+    "units": [
+      "حبة",
+      "كغ",
+      "عبوة"
+    ]
+  }
+]

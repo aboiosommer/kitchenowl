@@ -520,5 +520,121 @@
         "sha256": "cba0754a559f1a9e32a163c7e10f351bea1ce5df28c62531c5307654f0f68c9a"
       }
     ]
+  },
+  "variant_onion_red": {
+    "kind": "generic-photo",
+    "title": "Red Onion on White.JPG",
+    "author": "Colin",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_Onion_on_White.JPG",
+    "sourceRevision": "2012-04-22T21:43:43Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Red_Onion_on_White.JPG/330px-Red_Onion_on_White.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole red onion with red-purple skin.",
+    "inputSha256": "bd2932665270988bfaef313478c882f5424af9e89f94d840e401ac4bca0dc354",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-variant_onion_red-120-05f79257938be2f3.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 756,
+        "sha256": "05f79257938be2f3ececd1a3516fdd3945d516b2ab161b32b853e13531c9498c"
+      },
+      {
+        "path": "catalog-media/photo-variant_onion_red-240-2d7a3adf9f512298.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 1956,
+        "sha256": "2d7a3adf9f512298cd3fb992410c8d885c7bc97717f5f53d549f7b95b3bdd722"
+      }
+    ]
+  },
+  "variant_onion_white": {
+    "kind": "generic-photo",
+    "title": "(White onion).JPG",
+    "author": "David Adam Kess",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:(White_onion).JPG",
+    "sourceRevision": "2015-10-24T01:28:44Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/%28White_onion%29.JPG/330px-%28White_onion%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole white onions.",
+    "inputSha256": "0dc38e94deffff3212dfe122c5675ba60b01d874e1ad12643572e9b756c3d708",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-variant_onion_white-120-fbe5777316c192d3.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1636,
+        "sha256": "fbe5777316c192d3485a033f38ba7ab7e8477614b1547ddaf10e54006a493fb1"
+      },
+      {
+        "path": "catalog-media/photo-variant_onion_white-240-6d96cda30526a591.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 3784,
+        "sha256": "6d96cda30526a5919beb781e0f8c53f4bd8100a93addfa07a9c89dddb02cdc9a"
+      }
+    ]
+  },
+  "variant_onion_yellow": {
+    "kind": "generic-photo",
+    "title": "Regular yellow onion.jpg",
+    "author": "Donny325",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Regular_yellow_onion.jpg",
+    "sourceRevision": "2021-11-28T19:39:09Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Regular_yellow_onion.jpg/330px-Regular_yellow_onion.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Whole yellow onion.",
+    "inputSha256": "d67c30176380e45121eff2716c077828676bb1da8ade77e9ba94e2df571d8449",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-variant_onion_yellow-120-69ab770c1b66f92f.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1142,
+        "sha256": "69ab770c1b66f92fdb8d4ef0f846640c4491091cb8123dce9a96fce5500aaf5e"
+      },
+      {
+        "path": "catalog-media/photo-variant_onion_yellow-240-c9559fd2dc1c5b6a.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 3432,
+        "sha256": "c9559fd2dc1c5b6ae23557276acef78b1ffc69fc82e51a89d0db904a3de4df42"
+      }
+    ]
+  },
+  "variant_onion_pearl": {
+    "kind": "generic-photo",
+    "title": "Pearl onions (5313561388).jpg",
+    "author": "Jules Morgan from Montreal, Canada",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pearl_onions_(5313561388).jpg",
+    "sourceRevision": "2012-12-08T19:55:25Z",
+    "inputUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Pearl_onions_%285313561388%29.jpg/330px-Pearl_onions_%285313561388%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "subject": "Small whole pearl onions.",
+    "inputSha256": "4dc85ed02d501bd979afff65b9f1622dbb97e2aaebd71013da9f9b720ea3cba9",
+    "changes": "Orientation corrected where needed, cropped or letterboxed, resized and encoded as WebP. Source metadata removed.",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-variant_onion_pearl-120-0bb2e6a56fe6f108.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2188,
+        "sha256": "0bb2e6a56fe6f108529f2b3273ad8040976494419019da37eef72efcb1a3747f"
+      },
+      {
+        "path": "catalog-media/photo-variant_onion_pearl-240-8af26b2d8f3a2f22.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 5866,
+        "sha256": "8af26b2d8f3a2f22a1dfba5d8aaaa948188f964aaa8e596758dec0de7bfb0dcd"
+      }
+    ]
   }
 }

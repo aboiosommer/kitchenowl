@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, cp, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { buildCatalog } from './catalog/generate.mjs';
+import { readVariants } from './catalog/variants.mjs';
 import { buildPhotoCredits } from './catalog/photos.mjs';
 
 const emulator = process.argv.includes('--emulator');
@@ -26,7 +27,10 @@ if (!emulator && config.projectId !== 'manzil-bdcbf') throw new Error('Unexpecte
 
 const catalog=await buildCatalog();
 await mkdir(output, { recursive: true });
-await buildPhotoCredits(output,catalog);
+const {schema,roots,variants}=await readVariants(catalog);
+const variantProducts=variants.filter(item=>item.shoppingKey===item.id).map(item=>({...item,key:item.shoppingKey}));
+await buildPhotoCredits(output,{...catalog,items:[...catalog.items,...roots,...variantProducts]});
+await writeFile(output+'/catalog-variants-v1.json',JSON.stringify({schema,roots,variants}));
 await Promise.all(staticFiles.map(file => file === 'catalog-v3.json'
   ? writeFile(output + '/' + file, JSON.stringify(catalog))
   : cp('public/' + file, output + '/' + file)));
@@ -47,7 +51,7 @@ await build({
 });
 
 const worker = await readFile('public/service-worker.js', 'utf8');
-const cached = [...staticFiles, 'app.js', 'photo-credits.html'];
+const cached = [...staticFiles, 'app.js', 'photo-credits.html', 'catalog-variants-v1.json'];
 const hash = createHash('sha256').update(worker);
 for (const file of cached) hash.update(await readFile(output + '/' + file));
 await writeFile(output + '/service-worker.js', worker

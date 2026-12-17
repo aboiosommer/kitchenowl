@@ -175,8 +175,13 @@
         <div class="dialog-head"><h2 id="chosenName"></h2><button id="cancelQty" type="button" class="icon-button" aria-label="إلغاء"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <fieldset><legend>الكمية</legend><div class="stepper"><button type="button" id="minus" aria-label="تقليل الكمية"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output id="qty" aria-live="polite">١</output><button type="button" id="plus" aria-label="زيادة الكمية"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><div id="presets" class="presets"></div></fieldset>
         <label for="unit">الوحدة</label><select id="unit" name="unit"><option value="حبة">حبة</option><option value="كغ">كغ</option><option value="غرام">غرام</option><option value="لتر">لتر</option><option value="عبوة">عبوة</option><option value="علبة">علبة</option><option value="كرتون">كرتون</option><option value="ربطة">ربطة</option></select>
+        <button id="browseVariants" type="button" class="secondary" hidden>اختيار النوع</button>
         <button type="submit" class="primary">إضافة للقائمة</button>
       </form>
+    </dialog>
+    <dialog id="variantDialog" aria-labelledby="variantHeading">
+      <div class="dialog-head"><h2 id="variantHeading">اختيار النوع</h2><button id="closeVariants" type="button" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div id="variantChoices" class="rows"></div>
     </dialog>
     <dialog id="itemActions" aria-labelledby="itemActionTitle">
       <div class="dialog-head"><h2 id="itemActionTitle"></h2><button type="button" id="closeItemActions" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>

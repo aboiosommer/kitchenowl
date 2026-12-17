@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { validateProductPhotos } from '../catalog/photos.mjs';
 import { productPhotoPaths } from '../public/catalog-photo-index.js';
+import { readVariants } from '../catalog/variants.mjs';
 import { getIllustrationFiles } from '../catalog/media.mjs';
 import { buildCatalog } from '../catalog/generate.mjs';
 import { catalogImagePath, createCatalogThumbnail } from '../public/catalog-media.js';
@@ -94,8 +95,12 @@ test('images wait for a native lazy load and a failed image keeps its icon', () 
 });
 
 test('responsive photographs have verified rights, matching paths and real pixel sizes', async () => {
-  const {photos} = await validateProductPhotos(await buildCatalog());
-  assert.equal(Object.keys(photos).length, 18);
+  const catalog=await buildCatalog();
+  const {roots,variants}=await readVariants(catalog);
+  const variantProducts=variants.filter(item=>item.shoppingKey===item.id).map(item=>({...item,key:item.shoppingKey}));
+  const {photos}=await validateProductPhotos({...catalog,items:[...catalog.items,...roots,...variantProducts]});
+  assert.equal(Object.keys(photos).length,22);
+  assert.ok(photos.variant_onion_red && photos.variant_onion_white && photos.variant_onion_yellow && photos.variant_onion_pearl);
   assert.deepEqual(productPhotoPaths, Object.fromEntries(Object.entries(photos).map(
     ([key, asset]) => [key, asset.sizes.map(size => size.path)]
   )));

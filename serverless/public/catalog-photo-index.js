@@ -70,5 +70,21 @@ export const productPhotoPaths = Object.freeze({
   "strawberries": [
     "catalog-media/photo-strawberries-120-f993d60d1752f833.webp",
     "catalog-media/photo-strawberries-240-cba0754a559f1a9e.webp"
+  ],
+  "variant_onion_red": [
+    "catalog-media/photo-variant_onion_red-120-05f79257938be2f3.webp",
+    "catalog-media/photo-variant_onion_red-240-2d7a3adf9f512298.webp"
+  ],
+  "variant_onion_white": [
+    "catalog-media/photo-variant_onion_white-120-fbe5777316c192d3.webp",
+    "catalog-media/photo-variant_onion_white-240-6d96cda30526a591.webp"
+  ],
+  "variant_onion_yellow": [
+    "catalog-media/photo-variant_onion_yellow-120-69ab770c1b66f92f.webp",
+    "catalog-media/photo-variant_onion_yellow-240-c9559fd2dc1c5b6a.webp"
+  ],
+  "variant_onion_pearl": [
+    "catalog-media/photo-variant_onion_pearl-120-0bb2e6a56fe6f108.webp",
+    "catalog-media/photo-variant_onion_pearl-240-8af26b2d8f3a2f22.webp"
   ]
 });

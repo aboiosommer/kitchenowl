@@ -11,3 +11,7 @@ Check the current catalog for an equivalent generic product before adding new va
 ## Expanded foundation
 
 The independent [foundation commit](https://github.com/aboiosommer/kitchenowl/commit/edd69e9d9f715ce2c9e1f24dc8bdffe31a5ef6ee) contains 86 descriptors across 22 families. It reuses 62 existing shopping IDs and includes 24 additive variant keys. The production generic catalog retains its 1,855 original IDs. The separately tested picker places variety selection alongside quantity and unit. Generic quick-add stays available through the existing card action.
+
+## Optional catalog selection candidate
+
+The selector keeps generic quick-add independent. An exact added variety uses its own shopping key. Varieties tied to an existing catalog product reuse that product's key. The four additional onion photographs are red, white, yellow and pearl. Their responsive assets and source credit use the same verified photo manifest format as the first production batch.
