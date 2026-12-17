@@ -99,7 +99,7 @@ test('responsive photographs have verified rights, matching paths and real pixel
   const {roots,variants}=await readVariants(catalog);
   const variantProducts=variants.filter(item=>item.shoppingKey===item.id).map(item=>({...item,key:item.shoppingKey}));
   const {photos}=await validateProductPhotos({...catalog,items:[...catalog.items,...roots,...variantProducts]});
-  assert.equal(Object.keys(photos).length,22);
+  assert.equal(Object.keys(photos).length,28);
   assert.ok(photos.variant_onion_red && photos.variant_onion_white && photos.variant_onion_yellow && photos.variant_onion_pearl);
   assert.deepEqual(productPhotoPaths, Object.fromEntries(Object.entries(photos).map(
     ([key, asset]) => [key, asset.sizes.map(size => size.path)]

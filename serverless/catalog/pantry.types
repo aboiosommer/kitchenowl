@@ -1,4 +1,4 @@
-@grains|rice|أنواع الأرز|weight
+@grains|rice|أنواع الأرز|Rice varieties|weight
 m3_calrose_rice~Calrose rice~أرز كالروز
 m3_jasmine_rice~Jasmine rice~أرز ياسمين
 m3_sella_parboiled_rice~Sella parboiled rice~أرز سيلا مبخر
@@ -17,7 +17,7 @@ m3_puffed_rice~Puffed rice~أرز منفوش
 m3_rice_vermicelli~Rice vermicelli~شعيرية أرز
 m3_rice_noodles~Rice noodles~نودلز الأرز
 
-@grains|grains|الحبوب الكاملة والمجروشة|weight
+@grains|grains|الحبوب الكاملة والمجروشة|Whole and cracked grains|weight
 m3_freekeh~Freekeh~فريكة
 m3_pearl_barley~Pearl barley~شعير لؤلؤي
 m3_whole_barley~Whole barley~شعير كامل
@@ -43,7 +43,7 @@ m3_wheat_jareesh~Wheat jareesh~جريش قمح
 m3_harees_wheat~Harees wheat~قمح الهريس
 m3_pearl_millet~Pearl millet~دخن لؤلؤي
 
-@grains|legumes|البقول المجففة|weight
+@grains|legumes|البقول المجففة|Dried legumes|weight
 m3_green_lentils~Green lentils~عدس أخضر
 m3_brown_lentils~Brown lentils~عدس بني
 m3_yellow_split_peas~Yellow split peas~بازلاء صفراء مجروشة
@@ -66,7 +66,7 @@ m3_soybeans~Soybeans~فول صويا جاف
 m3_lupin_beans~Lupin beans~ترمس مجفف
 m3_bambara_beans~Bambara beans~فاصولياء بامبارا
 
-@grains|pasta|المعكرونة والنودلز|pack
+@grains|pasta|المعكرونة والنودلز|Pasta and noodles|pack
 m3_spaghetti~Spaghetti~سباغيتي
 m3_penne~Penne~معكرونة بيني
 m3_fusilli~Fusilli~معكرونة لولبية
@@ -92,7 +92,7 @@ m3_lentil_pasta~Lentil pasta~معكرونة العدس
 m3_chickpea_pasta~Chickpea pasta~معكرونة الحمص
 m3_vermicelli_pasta~Vermicelli pasta~شعيرية قمح
 
-@spices|seeds|البذور والبهارات الكاملة|small
+@spices|seeds|البذور والبهارات الكاملة|Seeds and whole spices|small
 m3_cumin_seeds~Cumin seeds~حب كمون
 m3_coriander_seeds~Coriander seeds~بذور الكزبرة
 m3_fennel_seeds~Fennel seeds~بذور الشمر
@@ -118,7 +118,7 @@ m3_dried_black_lime~Dried black lime~لومي أسود
 m3_mastic_resin~Mastic resin~مستكة
 m3_dried_rosebuds~Dried rosebuds~براعم ورد مجففة
 
-@spices|ground|البهارات المطحونة والأعشاب المجففة|small
+@spices|ground|البهارات المطحونة والأعشاب المجففة|Ground spices and dried herbs|small
 m3_ground_cumin~Ground cumin~كمون مطحون
 m3_ground_coriander~Ground coriander~كزبرة مطحونة
 m3_ground_turmeric~Ground turmeric~كركم مطحون
@@ -148,7 +148,7 @@ m3_celery_salt~Celery salt~ملح الكرفس
 m3_dried_chili_flakes~Dried chili flakes~رقائق فلفل حار
 m3_dried_kaffir_lime_peel~Dried kaffir lime peel~قشر ليمون كفيري مجفف
 
-@spices|blends|خلطات التتبيل|small
+@spices|blends|خلطات التتبيل|Seasoning blends|small
 m3_biryani_spice_blend~Biryani spice blend~بهارات برياني
 m3_kabsa_spice_blend~Kabsa spice blend~بهارات كبسة
 m3_mandi_spice_blend~Mandi spice blend~بهارات مندي
@@ -174,7 +174,7 @@ m3_poultry_seasoning~Poultry seasoning~خلطة تتبيل الدواجن
 m3_barbecue_rub~Barbecue rub~بهار شواء جاف
 m3_lemon_pepper_seasoning~Lemon pepper seasoning~خلطة ليمون وفلفل
 
-@preserves|vegetables|الخضار والبقول المحفوظة|tin
+@preserves|vegetables|الخضار والبقول المحفوظة|Preserved vegetables and legumes|tin
 m3_canned_corn~Canned corn~ذرة معلبة
 m3_canned_baby_corn~Canned baby corn~ذرة صغيرة معلبة
 m3_canned_green_beans~Canned green beans~فاصولياء خضراء معلبة
@@ -195,7 +195,7 @@ m3_canned_hearts_of_palm~Canned hearts of palm~قلوب نخيل معلبة
 m3_canned_okra~Canned okra~بامية معلبة
 m3_canned_mixed_vegetables~Canned mixed vegetables~خضار مشكلة معلبة
 
-@preserves|pickles|المخللات والزيتون|jar
+@preserves|pickles|المخللات والزيتون|Pickles and olives|jar
 m3_green_olives~Green olives~زيتون أخضر
 m3_black_olives~Black olives~زيتون أسود
 m3_kalamata_olives~Kalamata olives~زيتون كالاماتا
@@ -217,7 +217,7 @@ m3_mango_pickle~Mango pickle~مخلل مانجو
 m3_pickled_garlic~Pickled garlic~ثوم مخلل
 m3_olive_tapenade~Olive tapenade~معجون زيتون
 
-@preserves|fish-meals|الأسماك والوجبات المعلبة|tin
+@preserves|fish-meals|الأسماك والوجبات المعلبة|Canned fish and meals|tin
 m3_canned_sardines~Canned sardines~سردين معلب
 m3_canned_salmon~Canned salmon~سلمون معلب
 m3_canned_mackerel~Canned mackerel~إسقمري معلب
@@ -238,7 +238,7 @@ m3_mushroom_stock~Mushroom stock~مرق فطر
 m3_bouillon_cubes~Bouillon cubes~مكعبات مرق
 m3_canned_chickpea_stew~Canned chickpea stew~يخنة حمص معلبة
 
-@preserves|sweet|الفاكهة المحفوظة والمربى|jar
+@preserves|sweet|الفاكهة المحفوظة والمربى|Preserved fruit and jams|jar
 m3_canned_peaches~Canned peaches~خوخ معلب
 m3_canned_pears~Canned pears~كمثرى معلبة
 m3_canned_fruit_cocktail~Canned fruit cocktail~كوكتيل فواكه معلب
@@ -260,7 +260,7 @@ m3_preserved_quince_paste~Preserved quince paste~معجون سفرجل
 m3_carob_molasses~Carob molasses~دبس خروب
 m3_grape_molasses~Grape molasses~دبس عنب
 
-@condiments|oils|الزيوت ودهون الطهي|liquid
+@condiments|oils|الزيوت ودهون الطهي|Oils and cooking fats|liquid
 m3_corn_oil~Corn oil~زيت ذرة
 m3_sunflower_oil~Sunflower oil~زيت دوار الشمس
 m3_soybean_oil~Soybean oil~زيت صويا
@@ -279,7 +279,7 @@ m3_vegetable_ghee~Vegetable ghee~سمن نباتي
 m3_vegetable_shortening~Vegetable shortening~دهن نباتي للخبز
 m3_chili_oil~Chili oil~زيت فلفل حار
 
-@condiments|vinegar|الخل والتتبيلات|liquid
+@condiments|vinegar|الخل والتتبيلات|Vinegar and dressings|liquid
 m3_white_vinegar~White vinegar~خل أبيض
 m3_apple_cider_vinegar~Apple cider vinegar~خل تفاح
 m3_rice_vinegar~Rice vinegar~خل أرز
@@ -299,7 +299,7 @@ m3_honey_mustard_dressing~Honey mustard dressing~تتبيلة عسل وخردل
 m3_sesame_salad_dressing~Sesame salad dressing~تتبيلة سلطة بالسمسم
 m3_vinaigrette~Vinaigrette~خلطة فينيغريت
 
-@condiments|sauces|الصلصات والمعاجين|jar
+@condiments|sauces|الصلصات والمعاجين|Sauces and pastes|jar
 m3_ketchup~Ketchup~كاتشب
 m3_mayonnaise~Mayonnaise~مايونيز
 m3_yellow_mustard~Yellow mustard~خردل أصفر
@@ -339,7 +339,7 @@ m3_wasabi_paste~Wasabi paste~معجون واسابي
 m3_pomegranate_dressing~Pomegranate dressing~تتبيلة سلطة بالرمان
 m3_enchilada_sauce~Enchilada sauce~صلصة إنشيلادا
 
-@baking|flours|الدقيق والنشويات|weight
+@baking|flours|الدقيق والنشويات|Flours and starches|weight
 m3_whole_wheat_flour~Whole wheat flour~دقيق قمح كامل
 m3_bread_flour~Bread flour~دقيق خبز
 m3_cake_flour~Cake flour~دقيق كيك
@@ -364,7 +364,7 @@ m3_sorghum_flour~Sorghum flour~دقيق ذرة رفيعة
 m3_arrowroot_powder~Arrowroot powder~نشا الأروروت
 m3_gluten_free_flour_blend~Gluten-free flour blend~خليط دقيق خالٍ من الغلوتين
 
-@baking|leavening|الروافع ومحسنات الخَبز|small
+@baking|leavening|الروافع ومحسنات الخَبز|Leaveners and baking improvers|small
 m3_fresh_yeast~Fresh yeast~خميرة طازجة
 m3_sourdough_starter~Sourdough starter~بادئ العجين المخمر
 m3_cream_of_tartar~Cream of tartar~كريم التارتار
@@ -382,7 +382,7 @@ m3_custard_powder~Custard powder~بودرة كاسترد
 m3_cake_emulsifier~Cake emulsifier~مستحلب كيك
 m3_dough_improver~Dough improver~محسن عجين
 
-@baking|sweeteners-flavor|المحليات والمنكهات والزينة|small
+@baking|sweeteners-flavor|المحليات والمنكهات والزينة|Sweeteners, flavorings and decorations|small
 m3_powdered_sugar~Powdered sugar~سكر بودرة
 m3_caster_sugar~Caster sugar~سكر ناعم للحلويات
 m3_demerara_sugar~Demerara sugar~سكر ديميرارا
@@ -409,7 +409,7 @@ m3_marzipan~Marzipan~عجينة لوز
 m3_edible_wafer_paper~Edible wafer paper~ورق ويفر صالح للأكل
 m3_unsweetened_shredded_coconut~Unsweetened shredded coconut~جوز هند مبشور غير محلى
 
-@baking|mixes|خلطات الطبخ والحلويات|pack
+@baking|mixes|خلطات الطبخ والحلويات|Cooking and dessert mixes|pack
 m3_pancake_mix~Pancake mix~خليط بان كيك
 m3_waffle_mix~Waffle mix~خليط وافل
 m3_brownie_mix~Brownie mix~خليط براونيز

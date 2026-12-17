@@ -1,4 +1,4 @@
-@kitchen|cookware|أواني الطهي|piece
+@kitchen|cookware|أواني الطهي|Cookware|piece
 m3_frying_pan~Frying pan~مقلاة
 m3_saucepan~Saucepan~قدر صلصة
 m3_stockpot~Stockpot~قدر مرق
@@ -25,7 +25,7 @@ m3_roasting_tray~Roasting tray~صينية تحمير
 m3_baking_sheet~Baking sheet~صينية خبز مسطحة
 m3_pizza_stone~Pizza stone~حجر خبز البيتزا
 
-@kitchen|tools|أدوات التحضير|piece
+@kitchen|tools|أدوات التحضير|Food preparation tools|piece
 m3_chef_knife~Chef knife~سكين طاهٍ
 m3_paring_knife~Paring knife~سكين تقشير
 m3_bread_knife~Bread knife~سكين خبز مسننة
@@ -63,7 +63,7 @@ m3_mixing_bowl~Mixing bowl~وعاء خلط
 m3_immersion_blender~Immersion blender~خلاط يدوي غاطس
 m3_rolling_pin~Rolling pin~نشابة عجين
 
-@kitchen|bakeware|قوالب ومستلزمات الخَبز|piece
+@kitchen|bakeware|قوالب ومستلزمات الخَبز|Bakeware and baking tools|piece
 m3_loaf_pan~Loaf pan~قالب خبز مستطيل
 m3_round_cake_pan~Round cake pan~قالب كيك دائري
 m3_springform_pan~Springform pan~قالب كيك قابل للفك
@@ -88,7 +88,7 @@ m3_bread_proofing_basket~Bread proofing basket~سلة تخمير الخبز
 m3_oven_mitts~Oven mitts~قفازات فرن
 m3_heatproof_trivet~Heatproof trivet~قاعدة للأواني الساخنة
 
-@kitchen|storage|الحفظ والتقديم|piece
+@kitchen|storage|الحفظ والتقديم|Storage and serving|piece
 m3_glass_food_container~Glass food container~حافظة طعام زجاجية
 m3_plastic_food_container~Plastic food container~حافظة طعام بلاستيكية
 m3_freezer_food_container~Freezer food container~حافظة طعام للفريزر
@@ -116,7 +116,7 @@ m3_bread_bin~Bread bin~صندوق حفظ خبز
 m3_paper_towel_holder~Paper towel holder~حامل مناديل مطبخ
 m3_food_jar_labels~Food jar labels~ملصقات مرطبانات
 
-@kitchen|home|مستلزمات المنزل والتنظيم|piece
+@kitchen|home|مستلزمات المنزل والتنظيم|Home supplies and organization|piece
 m3_drawer_dividers~Drawer dividers~فواصل أدراج
 m3_plastic_storage_bin~Plastic storage bin~صندوق تنظيم بلاستيكي
 m3_vacuum_storage_bags~Vacuum storage bags~أكياس تخزين مفرغة
@@ -149,7 +149,7 @@ m3_doormat~Doormat~دعاسة باب
 m3_water_filter_cartridge~Water filter cartridge~خرطوشة فلتر مياه
 m3_water_filter_jug~Water filter jug~إبريق فلترة مياه
 
-@disposables|paper|المنتجات الورقية|pack
+@disposables|paper|المنتجات الورقية|Paper products|pack
 m3_kitchen_paper_towels~Kitchen paper towels~مناديل مطبخ ورقية
 m3_pocket_tissues~Pocket tissues~مناديل جيب
 m3_paper_napkins~Paper napkins~مناديل مائدة ورقية
@@ -167,7 +167,7 @@ m3_baking_cupcake_liners~Baking cupcake liners~أكواب ورقية للكب ك
 m3_sandwich_paper_sleeves~Sandwich paper sleeves~أغلفة ساندويتش ورقية
 m3_greaseproof_food_wrap~Greaseproof food wrap~ورق تغليف مقاوم للدهون
 
-@disposables|wraps|أغلفة وأدوات الاستخدام الواحد|pack
+@disposables|wraps|أغلفة وأدوات الاستخدام الواحد|Food wraps and disposables|pack
 m3_aluminium_foil~Aluminium foil~ورق ألمنيوم
 m3_cling_film~Cling film~نايلون تغليف الطعام
 m3_freezer_bags~Freezer bags~أكياس تفريز
@@ -187,7 +187,7 @@ m3_food_handling_gloves~Food handling gloves~قفازات تحضير الطعا�
 m3_disposable_aprons~Disposable aprons~مراييل أحادية الاستخدام
 m3_disposable_shoe_covers~Disposable shoe covers~أغطية أحذية أحادية الاستخدام
 
-@pets|cat|احتياجات القطط|pack
+@pets|cat|احتياجات القطط|Cat supplies|pack
 m3_dry_cat_food~Dry cat food~طعام قطط جاف
 m3_wet_cat_food~Wet cat food~طعام قطط رطب
 m3_kitten_food~Kitten food~طعام قطط صغيرة
@@ -210,7 +210,7 @@ m3_cat_shampoo~Cat shampoo~شامبو قطط
 m3_pet_food_bowl~Pet food bowl~وعاء طعام للحيوانات
 m3_pet_water_fountain_filter~Pet water fountain filter~فلتر نافورة شرب للحيوانات
 
-@pets|dog|احتياجات الكلاب|pack
+@pets|dog|احتياجات الكلاب|Dog supplies|pack
 m3_dry_dog_food~Dry dog food~طعام كلاب جاف
 m3_wet_dog_food~Wet dog food~طعام كلاب رطب
 m3_puppy_food~Puppy food~طعام جراء
@@ -229,7 +229,7 @@ m3_pet_bed~Pet bed~سرير حيوان أليف
 m3_pet_grooming_wipes~Pet grooming wipes~مناديل تنظيف للحيوانات
 m3_tick_removal_tool~Tick removal tool~أداة إزالة القراد
 
-@pets|small|الطيور والأسماك والحيوانات الصغيرة|pack
+@pets|small|الطيور والأسماك والحيوانات الصغيرة|Bird, fish and small-pet supplies|pack
 m3_budgie_seed_mix~Budgie seed mix~خلطة حبوب بادجي
 m3_canary_seed_mix~Canary seed mix~خلطة حبوب كناري
 m3_parrot_pellets~Parrot pellets~حبيبات طعام ببغاء
@@ -249,7 +249,7 @@ m3_hamster_food~Hamster food~طعام هامستر
 m3_small_animal_water_bottle~Small animal water bottle~زجاجة شرب للحيوانات الصغيرة
 m3_turtle_food~Turtle food~طعام سلاحف
 
-@stationery|paper|الورق والدفاتر|pack
+@stationery|paper|الورق والدفاتر|Paper and notebooks|pack
 m3_ruled_notebook~Ruled notebook~دفتر مسطر
 m3_graph_paper_notebook~Graph paper notebook~دفتر مربعات
 m3_plain_sketchbook~Plain sketchbook~دفتر رسم سادة
@@ -274,7 +274,7 @@ m3_book_cover_rolls~Book cover rolls~لفائف تجليد كتب
 m3_notebook_labels~Notebook labels~ملصقات دفاتر
 m3_whiteboard_eraser~Whiteboard eraser~ممحاة سبورة بيضاء
 
-@stationery|writing|الكتابة والأعمال المدرسية|pack
+@stationery|writing|الكتابة والأعمال المدرسية|Writing and school supplies|pack
 m3_graphite_pencils~Graphite pencils~أقلام رصاص
 m3_mechanical_pencil~Mechanical pencil~قلم رصاص ميكانيكي
 m3_mechanical_pencil_leads~Mechanical pencil leads~سنون قلم رصاص ميكانيكي
@@ -311,7 +311,7 @@ m3_paper_clips~Paper clips~مشابك ورق
 m3_binder_clips~Binder clips~مشابك ملفات
 m3_hole_punch~Hole punch~خرامة ورق
 
-@firstaid|wound|مستلزمات الجروح البسيطة|pack
+@firstaid|wound|مستلزمات الجروح البسيطة|Minor wound supplies|pack
 m3_assorted_adhesive_bandages~Assorted adhesive bandages~لصقات جروح مشكلة
 m3_waterproof_bandages~Waterproof bandages~لصقات جروح مقاومة للماء
 m3_sterile_gauze_pads~Sterile gauze pads~كمادات شاش معقمة
@@ -332,7 +332,7 @@ m3_first_aid_box~First aid box~علبة إسعافات أولية
 m3_wound_closure_strips~Wound closure strips~شرائط إغلاق الجروح
 m3_eye_wash_saline~Eye wash saline~محلول ملحي لغسل العين
 
-@firstaid|home|المراقبة والإسعافات المنزلية|piece
+@firstaid|home|المراقبة والإسعافات المنزلية|Home monitoring and first aid|piece
 m3_digital_thermometer~Digital thermometer~ميزان حرارة رقمي
 m3_infrared_thermometer~Infrared thermometer~ميزان حرارة بالأشعة تحت الحمراء
 m3_cold_pack~Cold pack~كمادة باردة
@@ -352,7 +352,7 @@ m3_arm_sling~Arm sling~حمالة ذراع
 m3_earplugs~Earplugs~سدادات أذن
 m3_reusable_eye_mask~Reusable eye mask~قناع عين قابل لإعادة الاستخدام
 
-@seasonal|ramadan|رمضان والعيد|piece
+@seasonal|ramadan|رمضان والعيد|Ramadan and Eid|piece
 m3_ramadan_lantern~Ramadan lantern~فانوس رمضان
 m3_iftar_serving_set~Iftar serving set~طقم تقديم الإفطار
 m3_date_serving_tray~Date serving tray~صينية تقديم تمر
@@ -372,7 +372,7 @@ m3_gift_ribbon~Gift ribbon~شريط هدايا
 m3_party_balloons~Party balloons~بالونات حفلات
 m3_birthday_candles~Birthday candles~شموع عيد ميلاد
 
-@seasonal|outdoor|الصيف والرحلات والبر|piece
+@seasonal|outdoor|الصيف والرحلات والبر|Summer, outings and camping|piece
 m3_insulated_cooler_box~Insulated cooler box~صندوق تبريد للرحلات
 m3_reusable_ice_packs~Reusable ice packs~عبوات تبريد قابلة لإعادة الاستخدام
 m3_picnic_blanket~Picnic blanket~بطانية نزهة

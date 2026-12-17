@@ -86,5 +86,29 @@ export const productPhotoPaths = Object.freeze({
   "variant_onion_pearl": [
     "catalog-media/photo-variant_onion_pearl-120-0bb2e6a56fe6f108.webp",
     "catalog-media/photo-variant_onion_pearl-240-8af26b2d8f3a2f22.webp"
+  ],
+  "eggplant": [
+    "catalog-media/photo-eggplant-120-8c0eccfa0102b42d.webp",
+    "catalog-media/photo-eggplant-240-a4a537b3cf11b934.webp"
+  ],
+  "m3_mandarin": [
+    "catalog-media/photo-m3_mandarin-120-219002144670233e.webp",
+    "catalog-media/photo-m3_mandarin-240-361bba3e5e27619d.webp"
+  ],
+  "m3_blueberry": [
+    "catalog-media/photo-m3_blueberry-120-39b7d77d2e3559da.webp",
+    "catalog-media/photo-m3_blueberry-240-93affd5b8652d656.webp"
+  ],
+  "m3_almonds": [
+    "catalog-media/photo-m3_almonds-120-3de4de90cfe9a450.webp",
+    "catalog-media/photo-m3_almonds-240-7c82a1f9df734686.webp"
+  ],
+  "variant_apple_red": [
+    "catalog-media/photo-variant_apple_red-120-e3381d15aa311d06.webp",
+    "catalog-media/photo-variant_apple_red-240-61183e0df78f7ba5.webp"
+  ],
+  "watermelon": [
+    "catalog-media/photo-watermelon-120-854f0b2b4c647ae0.webp",
+    "catalog-media/photo-watermelon-240-96ac35c702a8de81.webp"
   ]
 });

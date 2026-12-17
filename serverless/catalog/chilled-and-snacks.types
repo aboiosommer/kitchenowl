@@ -1,4 +1,4 @@
-@frozen|produce|الخضار والفاكهة المجمدة|pack
+@frozen|produce|الخضار والفاكهة المجمدة|Frozen fruit and vegetables|pack
 m3_frozen_peas~Frozen peas~بازلاء مجمدة
 m3_frozen_sweetcorn~Frozen sweetcorn~ذرة مجمدة
 m3_frozen_okra~Frozen okra~بامية مجمدة
@@ -23,7 +23,7 @@ m3_frozen_mango~Frozen mango~مانجو مجمدة
 m3_frozen_acai_puree~Frozen açaí purée~هريس آساي مجمد
 m3_frozen_pineapple~Frozen pineapple~أناناس مجمد
 
-@frozen|ready|المعجنات والوجبات المجمدة|pack
+@frozen|ready|المعجنات والوجبات المجمدة|Frozen pastries and meals|pack
 m3_frozen_beef_burgers~Frozen beef burgers~برغر بقري مجمد
 m3_frozen_falafel~Frozen falafel~فلافل مجمدة
 m3_frozen_kibbeh~Frozen kibbeh~كبة مجمدة
@@ -50,7 +50,7 @@ m3_frozen_chicken_strips~Frozen chicken strips~شرائح دجاج مجمدة
 m3_frozen_vegetable_burgers~Frozen vegetable burgers~برغر خضار مجمد
 m3_frozen_sausage_rolls~Frozen sausage rolls~لفائف سجق مجمدة
 
-@frozen|desserts|المثلجات والحلويات المجمدة|pack
+@frozen|desserts|المثلجات والحلويات المجمدة|Ice cream and frozen desserts|pack
 m3_dairy_ice_cream~Dairy ice cream~آيس كريم بالحليب
 m3_gelato~Gelato~جيلاتو
 m3_fruit_sorbet~Fruit sorbet~سوربيه فواكه
@@ -66,7 +66,7 @@ m3_kulfi~Kulfi~كولفي
 m3_granita~Granita~غرانيتا
 m3_ice_cubes~Ice cubes~مكعبات ثلج
 
-@beverages|coffee|القهوة وملحقاتها|small
+@beverages|coffee|القهوة وملحقاتها|Coffee and accessories|small
 m3_whole_coffee_beans~Whole coffee beans~بن حب
 m3_ground_coffee~Ground coffee~بن مطحون
 m3_turkish_coffee~Turkish coffee~قهوة تركية
@@ -84,7 +84,7 @@ m3_spiced_qishr_coffee~Spiced qishr coffee~قهوة قشر بالبهارات
 m3_green_coffee_beans~Green coffee beans~بن أخضر
 m3_cocoa_drink_powder~Cocoa drink powder~بودرة شراب الكاكاو
 
-@beverages|tea|الشاي والمنقوع|small
+@beverages|tea|الشاي والمنقوع|Tea and infusions|small
 m3_loose_black_tea~Loose black tea~شاي أسود أوراق
 m3_black_tea_bags~Black tea bags~أكياس شاي أسود
 m3_green_tea~Green tea~شاي أخضر
@@ -108,7 +108,7 @@ m3_yerba_mate~Yerba mate~متة
 m3_jasmine_tea~Jasmine tea~شاي ياسمين
 m3_iced_tea~Iced tea~شاي مثلج
 
-@beverages|juice|العصائر والمياه والمشروبات|liquid
+@beverages|juice|العصائر والمياه والمشروبات|Juice, water and drinks|liquid
 m3_mineral_water~Mineral water~ماء معدني
 m3_coconut_water~Coconut water~ماء جوز الهند
 m3_tonic_water~Tonic water~ماء تونيك
@@ -143,7 +143,7 @@ m3_protein_shake~Protein shake~مشروب بروتين
 m3_milkshake~Milkshake~ميلك شيك
 m3_drinking_chocolate_milk~Drinking chocolate milk~حليب بالشوكولاتة
 
-@snacks|nuts|المكسرات والبذور والفواكه المجففة|weight
+@snacks|nuts|المكسرات والبذور والفواكه المجففة|Nuts, seeds and dried fruit|weight
 m3_almonds~Almonds~لوز
 m3_walnuts~Walnuts~جوز عين الجمل
 m3_pistachios~Pistachios~فستق حلبي
@@ -173,7 +173,7 @@ m3_trail_mix~Trail mix~خليط مكسرات وفواكه مجففة
 m3_roasted_chickpeas~Roasted chickpeas~حمص محمص
 m3_puffed_lotus_seeds~Puffed lotus seeds~بذور لوتس منفوشة
 
-@snacks|savory|المقرمشات والوجبات المالحة|pack
+@snacks|savory|المقرمشات والوجبات المالحة|Crackers and savory snacks|pack
 m3_tortilla_chips~Tortilla chips~رقائق تورتيلا
 m3_pita_chips~Pita chips~رقائق خبز عربي
 m3_corn_puffs~Corn puffs~مقرمشات ذرة منفوشة
@@ -196,7 +196,7 @@ m3_snack_mix~Snack mix~مقرمشات مشكلة
 m3_roasted_broad_beans~Roasted broad beans~فول محمص
 m3_roasted_corn_nuts~Roasted corn nuts~ذرة محمصة مقرمشة
 
-@snacks|sweets|الحلوى والشوكولاتة|pack
+@snacks|sweets|الحلوى والشوكولاتة|Sweets and chocolate|pack
 m3_milk_chocolate_bar~Milk chocolate bar~لوح شوكولاتة بالحليب
 m3_dark_chocolate_bar~Dark chocolate bar~لوح شوكولاتة داكنة
 m3_white_chocolate_bar~White chocolate bar~لوح شوكولاتة بيضاء
@@ -232,7 +232,7 @@ m3_peanut_butter~Peanut butter~زبدة فول سوداني
 m3_almond_butter~Almond butter~زبدة لوز
 m3_pistachio_spread~Pistachio spread~كريمة فستق للدهن
 
-@snacks|breakfast|الفطور والحبوب الجاهزة|pack
+@snacks|breakfast|الفطور والحبوب الجاهزة|Breakfast and cereals|pack
 m3_cornflakes~Cornflakes~رقائق ذرة للفطور
 m3_wheat_flakes~Wheat flakes~رقائق قمح للفطور
 m3_bran_flakes~Bran flakes~رقائق نخالة

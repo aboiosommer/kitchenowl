@@ -636,5 +636,191 @@
         "sha256": "8af26b2d8f3a2f22a1dfba5d8aaaa948188f964aaa8e596758dec0de7bfb0dcd"
       }
     ]
+  },
+  "eggplant": {
+    "kind": "generic-photo",
+    "title": "Eggplant.jpg",
+    "author": "rdesai",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eggplant.jpg",
+    "sourceAssetUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Eggplant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "sourceRepresentation": "publisher original",
+    "sourceRevision": "2006-02-20T03:19:36Z",
+    "subject": "Purple eggplants growing on the plant",
+    "changes": "Cropped to 3:2, resized and encoded as WebP",
+    "inputSha256": "2be4afd357679775b4d425dd7f54b90cdf78c1e5093a9ad3185341e18c1eccd6",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-eggplant-120-8c0eccfa0102b42d.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 3264,
+        "sha256": "8c0eccfa0102b42dc64bd0eb53a142b7faf533972ab97b3f88284dc90ef03c31"
+      },
+      {
+        "path": "catalog-media/photo-eggplant-240-a4a537b3cf11b934.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 9000,
+        "sha256": "a4a537b3cf11b934e4b49544adf3ceff9d7f68778e905a5b53304b81098d1da3"
+      }
+    ]
+  },
+  "m3_mandarin": {
+    "kind": "generic-photo",
+    "title": "Mandarin Oranges (Citrus Reticulata).jpg",
+    "author": "Joe Ravi",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mandarin_Oranges_(Citrus_Reticulata).jpg",
+    "sourceAssetUrl": "https://upload.wikimedia.org/wikipedia/commons/4/49/Mandarin_Oranges_%28Citrus_Reticulata%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "sourceRepresentation": "publisher original",
+    "sourceRevision": "2017-06-09T00:35:21Z",
+    "subject": "Three orange mandarins, with leaves",
+    "changes": "Cropped to 3:2, resized and encoded as WebP",
+    "inputSha256": "7cf4d9fdf50e493ea08e3ed741c3ca4c9b333a819f960806c345216af40c2b6e",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_mandarin-120-219002144670233e.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 1832,
+        "sha256": "219002144670233e40697b2a6f0614b4ca14d8039adebb2e89229f1670de2d22"
+      },
+      {
+        "path": "catalog-media/photo-m3_mandarin-240-361bba3e5e27619d.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 4934,
+        "sha256": "361bba3e5e27619d4df56a48a8c87eace0dfcc4ec9749fa9dbbdda3188d766d7"
+      }
+    ]
+  },
+  "m3_blueberry": {
+    "kind": "generic-photo",
+    "title": "Blueberries.jpg",
+    "author": "Scott Bauer, USDA Agricultural Research Service",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blueberries.jpg",
+    "sourceAssetUrl": "https://upload.wikimedia.org/wikipedia/commons/1/15/Blueberries.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "sourceRepresentation": "publisher original",
+    "sourceRevision": "2005-05-09T12:27:08Z",
+    "subject": "Ripe blue blueberries on the bush",
+    "changes": "Cropped to 3:2, resized and encoded as WebP",
+    "inputSha256": "3400b37d708dc4f799108b67f6b58897cff706267d9c37099e8a834ae63918fc",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_blueberry-120-39b7d77d2e3559da.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2606,
+        "sha256": "39b7d77d2e3559dab232d98d9bcbd7639b85fe3a823bb337903b902739df42e1"
+      },
+      {
+        "path": "catalog-media/photo-m3_blueberry-240-93affd5b8652d656.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 5768,
+        "sha256": "93affd5b8652d656f7f493d21a26e81446e6b3ffd247e7e904681db1d0963576"
+      }
+    ]
+  },
+  "m3_almonds": {
+    "kind": "generic-photo",
+    "title": "Almonds.jpg",
+    "author": "Koyaanis Qatsi",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Almonds.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Almonds.jpg",
+    "sourceAssetUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Almonds.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "sourceRepresentation": "publisher original",
+    "sourceRevision": "2007-06-14T22:18:11Z",
+    "subject": "Whole shelled and unshelled almonds",
+    "changes": "Cropped to 3:2, resized and encoded as WebP",
+    "inputSha256": "05c0eeba0de098cc5813525688b4d05044ca6dabaaa7106d776292b7bda2c672",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_almonds-120-3de4de90cfe9a450.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 4670,
+        "sha256": "3de4de90cfe9a45078b8a48344266bdd432781f21fe6505906a7435cbad8357b"
+      },
+      {
+        "path": "catalog-media/photo-m3_almonds-240-7c82a1f9df734686.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 13884,
+        "sha256": "7c82a1f9df73468674a2a38a89bff387a5fa9432c2932e37878921a7fda7068c"
+      }
+    ]
+  },
+  "variant_apple_red": {
+    "kind": "generic-photo",
+    "title": "Two red apples.jpg",
+    "author": "Paolo Neo",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Two_red_apples.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Two_red_apples.jpg",
+    "sourceAssetUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Two_red_apples.jpg/330px-Two_red_apples.jpg",
+    "sourceRepresentation": "Wikimedia publisher thumbnail",
+    "sourceRevision": "2013-02-27T15:24:11Z",
+    "subject": "Whole red apples on the branch",
+    "changes": "Cropped to 3:2, resized and encoded as WebP",
+    "inputSha256": "9d37101c604a342401d43f446494b7196ba777e2c8f12045f8cae807cf0775ad",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-variant_apple_red-120-e3381d15aa311d06.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2984,
+        "sha256": "e3381d15aa311d060b362d56a60037e3ecf2ebd8815564ed8bf5b35e8a517cf6"
+      },
+      {
+        "path": "catalog-media/photo-variant_apple_red-240-61183e0df78f7ba5.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 9800,
+        "sha256": "61183e0df78f7ba51a6186d189c64f49004cc583dbf10c20bad4b8eb3c23d3e4"
+      }
+    ]
+  },
+  "watermelon": {
+    "kind": "generic-photo",
+    "title": "K7241-8 Watermelon slices",
+    "author": "Scott Bauer, USDA Agricultural Research Service",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/jun02/k7241-8/",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/jun02/k7241-8.jpg",
+    "sourceRepresentation": "publisher 640-pixel file",
+    "sourceRevision": "USDA ARS image K7241-8",
+    "subject": "Red watermelon slices",
+    "changes": "Cropped to 3:2, resized and encoded as WebP",
+    "inputSha256": "8c38352f5758e38b40d2bc5d58361fdbb5e5ad2b14b8c1aab101b27f7284cc44",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-watermelon-120-854f0b2b4c647ae0.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 2206,
+        "sha256": "854f0b2b4c647ae079e1df8d30cd988837e295cfdcbf52e4089575209d764a46"
+      },
+      {
+        "path": "catalog-media/photo-watermelon-240-96ac35c702a8de81.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 5684,
+        "sha256": "96ac35c702a8de81fe0fba851af2208b80ecd86bacd9f41357aa837477624a3b"
+      }
+    ]
   }
 }

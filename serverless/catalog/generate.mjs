@@ -226,10 +226,10 @@ export async function buildCatalog() {
     for (const line of (await readFile(new URL(file,catalogDir),'utf8')).split(/\r?\n/)) {
       if (!line.trim() || line.startsWith('#')) continue;
       if (line.startsWith('@')) {
-        const [category, subgroup, label, units] = line.slice(1).split('|');
+        const [category, subgroup, nameAr, nameEn, units] = line.slice(1).split('|');
         const id = category + '/' + subgroup;
-        if (groups.has(id) || !include[category] || !profiles[units] || !label) throw new Error('Invalid catalog group: '+id);
-        group = { id, category, label, units };
+        if (groups.has(id) || !include[category] || !profiles[units] || !nameAr || !/^[A-Z][A-Za-z, &-]+$/.test(nameEn)) throw new Error('Invalid catalog group: '+id);
+        group = { id, category, nameAr, nameEn, units };
         groups.set(id,group);
         continue;
       }
@@ -251,7 +251,7 @@ export async function buildCatalog() {
   const categories = Object.entries(include).map(([id,[nameAr,nameEn,icon]])=>({
     id,nameAr,nameEn,icon,
     subcategories:[...groups.values()].filter(group=>group.category===id).map(group=>({
-      id:group.id,nameAr:group.label,units:profiles[group.units],
+      id:group.id,nameAr:group.nameAr,nameEn:group.nameEn,units:profiles[group.units],
     })),
   }));
   const ordered = new Intl.Collator('ar-KW');

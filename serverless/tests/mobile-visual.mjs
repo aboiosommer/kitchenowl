@@ -248,6 +248,8 @@ async function matrix(browser, engine, theme, app, member) {
     await page.locator('#search').blur();
     await page.locator('#categories').getByRole('button',{name:localized('الخضار والأعشاب'),exact:true}).click();
     await page.locator('#subcategory').selectOption('vegetables/fruiting');
+    await expect(page.locator('#subcategory option:checked')).toHaveText(
+      writingDirection==='ltr'?'Fruiting vegetables':'الخضار المثمرة');
     await page.locator('#search').fill('بندورة');
     await page.locator('#search').blur();
     await expect(page.locator('#cards')).toContainText(localized('طماطم','Tomato'));

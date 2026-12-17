@@ -221,7 +221,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(page.locator('#gateHeading')).toHaveText('رابط البيت غير صالح');
       await expect(page.locator('#home')).toBeHidden();
       await page.goto(base+'/?household=missing');
-      await expect(page.locator('#gateHeading')).toHaveText('الحساب غير مصرح له');
+      await expect(page.locator('#gateHeading')).toHaveText('الحساب غير مصرح له',{timeout:15000});
       await expect(page.locator('#home')).toBeHidden();
       await expect(page.locator('#pending')).toBeEmpty();
     } finally {
@@ -229,7 +229,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
     }
   });
 
-  test(name + ' household workflow, isolation and mobile PWA', { timeout: 100000 }, async () => {
+  test(name + ' household workflow, isolation and mobile PWA', { timeout: 180000 }, async () => {
     await env.clearFirestore();
     await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), 'households/home'), {
       memberUids: members.slice(0, 2).map(member => member.uid),

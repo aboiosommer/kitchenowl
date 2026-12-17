@@ -14,6 +14,13 @@ test('reference coverage, taxonomy, units, and backward compatibility', () => {
   assert.equal(catalog.categories.length,23);
   assert.match(catalog.version,/^\d+\.\d+\.\d+$/);
   const categories = new Map(catalog.categories.map(category=>[category.id,category]));
+  const groups=catalog.categories.flatMap(category=>category.subcategories);
+  assert.equal(groups.length,79);
+  for(const group of groups){
+    assert.match(group.nameAr,/\p{Script=Arabic}/u,group.id);
+    assert.match(group.nameEn,/[a-z]/i,group.id);
+    assert.doesNotMatch(group.nameEn,/\p{Script=Arabic}/u,group.id);
+  }
   const byId = new Map(catalog.items.map(item=>[item.key,item]));
   assert.equal(byId.size,catalog.items.length,'Duplicate product keys');
   for(const original of legacy) {

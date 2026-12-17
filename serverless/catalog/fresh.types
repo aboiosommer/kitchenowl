@@ -1,4 +1,4 @@
-@vegetables|roots|الجذور والدرنات|produce
+@vegetables|roots|الجذور والدرنات|Roots and tubers|produce
 m3_sweet_potato~Sweet potato~بطاطا حلوة
 m3_cassava~Cassava~كسافا
 m3_taro~Taro~قلقاس
@@ -17,7 +17,7 @@ m3_horseradish_root~Horseradish root~جذر فجل حار
 m3_water_chestnut~Water chestnut~كستناء الماء
 m3_jicama~Jicama~جيكاما
 
-@vegetables|leafy|الخضار الورقية|bunch
+@vegetables|leafy|الخضار الورقية|Leafy greens|bunch
 m3_romaine_lettuce~Romaine lettuce~خس روماني
 m3_iceberg_lettuce~Iceberg lettuce~خس آيسبرغ
 m3_swiss_chard~Swiss chard~سلق
@@ -38,7 +38,7 @@ m3_sorrel~Sorrel~حماض
 m3_dandelion_greens~Dandelion greens~أوراق الطرخشقون
 m3_mature_spinach~Mature spinach~سبانخ
 
-@vegetables|fruiting|الخضار المثمرة|produce
+@vegetables|fruiting|الخضار المثمرة|Fruiting vegetables|produce
 m3_cherry_tomato~Cherry tomato~طماطم كرزية
 m3_green_bell_pepper~Green bell pepper~فلفل رومي أخضر
 m3_red_bell_pepper~Red bell pepper~فلفل رومي أحمر
@@ -63,7 +63,7 @@ m3_fresh_broad_beans~Fresh broad beans~فول أخضر
 m3_fresh_garden_peas~Fresh garden peas~بازلاء طازجة
 m3_moringa_pods~Moringa pods~قرون المورينغا
 
-@vegetables|stems|السوق والبراعم والفطر|produce
+@vegetables|stems|السوق والبراعم والفطر|Stems, shoots and mushrooms|produce
 m3_celery_stalks~Celery stalks~عيدان كرفس
 m3_fennel_bulb~Fennel bulb~رأس شمر
 m3_leek~Leek~كراث
@@ -87,7 +87,7 @@ m3_king_oyster_mushrooms~King oyster mushrooms~فطر محاري ملكي
 m3_desert_truffles~Desert truffles~فقع
 m3_wood_ear_mushrooms~Wood ear mushrooms~فطر أذن الخشب
 
-@vegetables|herbs|الأعشاب الطازجة|bunch
+@vegetables|herbs|الأعشاب الطازجة|Fresh herbs|bunch
 m3_dill~Dill~شبت
 m3_chives~Chives~ثوم معمر
 m3_fresh_thyme~Fresh thyme~زعتر طازج
@@ -109,7 +109,7 @@ m3_fresh_grape_leaves~Fresh grape leaves~ورق عنب طازج
 m3_lemon_balm~Lemon balm~مليسة
 m3_thai_basil~Thai basil~ريحان تايلندي
 
-@fruit|orchard|ثمار البساتين|produce
+@fruit|orchard|ثمار البساتين|Orchard fruits|produce
 m3_pear~Pear~كمثرى
 m3_quince~Quince~سفرجل
 m3_peach~Peach~خوخ
@@ -126,7 +126,7 @@ m3_medlar~Medlar~بشملة أوروبية
 m3_asian_pear~Asian pear~كمثرى آسيوية
 m3_white_sapote~White sapote~سابوت أبيض
 
-@fruit|citrus|الحمضيات|produce
+@fruit|citrus|الحمضيات|Citrus fruits|produce
 m3_mandarin~Mandarin~يوسفي
 m3_clementine~Clementine~كلمنتينا
 m3_grapefruit~Grapefruit~جريب فروت
@@ -140,7 +140,7 @@ m3_citron~Citron~أترج
 m3_yuzu~Yuzu~يوزو
 m3_makrut_lime~Makrut lime~ليمون كفيري
 
-@fruit|tropical|الفواكه الاستوائية|produce
+@fruit|tropical|الفواكه الاستوائية|Tropical fruits|produce
 m3_mango~Mango~مانجو
 m3_pineapple~Pineapple~أناناس
 m3_papaya~Papaya~بابايا
@@ -167,7 +167,7 @@ m3_breadfruit~Breadfruit~فاكهة الخبز
 m3_fresh_tamarind_pods~Fresh tamarind pods~قرون تمر هندي طازجة
 m3_fresh_carob_pods~Fresh carob pods~قرون خروب
 
-@fruit|berries-dates|التوت والتمور|produce
+@fruit|berries-dates|التوت والتمور|Berries and dates|produce
 m3_blueberry~Blueberry~توت أزرق
 m3_raspberry~Raspberry~توت العليق
 m3_blackberry~Blackberry~توت أسود
@@ -184,7 +184,7 @@ m3_ajwa_dates~Ajwa dates~تمر عجوة
 m3_medjool_dates~Medjool dates~تمر مجدول
 m3_sagayi_dates~Sagayi dates~تمر صقعي
 
-@dairy|milk-yogurt|الحليب واللبن والزبادي|liquid
+@dairy|milk-yogurt|الحليب واللبن والزبادي|Milk, laban and yogurt|liquid
 m3_goat_milk~Goat milk~حليب ماعز
 m3_camel_milk~Camel milk~حليب إبل
 m3_sheep_milk~Sheep milk~حليب غنم
@@ -208,7 +208,7 @@ m3_ghee~Ghee~سمن حيواني
 m3_clarified_butter~Clarified butter~زبدة مصفاة
 m3_margarine~Margarine~مارغرين
 
-@dairy|cheese|الأجبان|weight
+@dairy|cheese|الأجبان|Cheese|weight
 m3_akkawi_cheese~Akkawi cheese~جبن عكاوي
 m3_nabulsi_cheese~Nabulsi cheese~جبن نابلسي
 m3_kashkaval_cheese~Kashkaval cheese~جبن قشقوان
@@ -237,7 +237,7 @@ m3_cheese_spread~Cheese spread~جبن قابل للدهن
 m3_string_cheese~String cheese~جبن خيوط
 m3_dried_jameed~Dried jameed~جميد
 
-@dairy|eggs-chilled|البيض وبدائل الألبان|pack
+@dairy|eggs-chilled|البيض وبدائل الألبان|Eggs and dairy alternatives|pack
 m3_quail_eggs~Quail eggs~بيض سمان
 m3_duck_eggs~Duck eggs~بيض بط
 m3_pasteurized_egg_whites~Pasteurized egg whites~بياض بيض مبستر
@@ -257,7 +257,7 @@ m3_silken_tofu~Silken tofu~توفو حريري
 m3_firm_tofu~Firm tofu~توفو متماسك
 m3_tempeh~Tempeh~تمبيه
 
-@meat|poultry|الدواجن والقطع|weight
+@meat|poultry|الدواجن والقطع|Poultry and cuts|weight
 m3_chicken_drumsticks~Chicken drumsticks~سيقان دجاج
 m3_chicken_leg_quarters~Chicken leg quarters~أرباع دجاج
 m3_chicken_tenderloins~Chicken tenderloins~فيليه داخلي للدجاج
@@ -277,7 +277,7 @@ m3_whole_quail~Whole quail~سمان كامل
 m3_whole_pigeon~Whole pigeon~حمام كامل
 m3_cornish_hen~Cornish hen~دجاج كورنيش صغير
 
-@meat|beef|اللحم البقري والعجل|weight
+@meat|beef|اللحم البقري والعجل|Beef and veal|weight
 m3_beef_chuck~Beef chuck~كتف بقري
 m3_beef_brisket~Beef brisket~صدر بقري
 m3_beef_sirloin~Beef sirloin~خاصرة بقرية
@@ -300,7 +300,7 @@ m3_beef_marrow_bones~Beef marrow bones~عظام نخاع بقرية
 m3_veal_cutlets~Veal cutlets~شرائح لحم عجل
 m3_veal_shank~Veal shank~موزة عجل
 
-@meat|lamb-goat|الغنم والماعز|weight
+@meat|lamb-goat|الغنم والماعز|Lamb and goat|weight
 m3_lamb_shoulder~Lamb shoulder~كتف غنم
 m3_lamb_leg~Lamb leg~فخذ غنم
 m3_lamb_chops~Lamb chops~ريش غنم
@@ -322,7 +322,7 @@ m3_camel_meat~Camel meat~لحم إبل
 m3_ground_camel_meat~Ground camel meat~لحم إبل مفروم
 m3_rabbit_meat~Rabbit meat~لحم أرنب
 
-@meat|deli|اللحوم المتبلة والمصنعة|weight
+@meat|deli|اللحوم المتبلة والمصنعة|Marinated and processed meats|weight
 m3_halal_beef_sausage~Halal beef sausage~سجق بقري حلال
 m3_chicken_sausage~Chicken sausage~سجق دجاج
 m3_merguez_sausage~Merguez sausage~مرقاز
@@ -341,7 +341,7 @@ m3_marinated_shish_tawook~Marinated shish tawook~شيش طاووق متبل
 m3_raw_lamb_kebab_skewers~Raw lamb kebab skewers~أسياخ كباب غنم
 m3_marinated_chicken_tikka~Marinated chicken tikka~دجاج تكا متبل
 
-@seafood|gulf-fish|أسماك الخليج|weight
+@seafood|gulf-fish|أسماك الخليج|Gulf fish|weight
 m3_sea_bream~Sea bream~سمك دنيس
 m3_barramundi~Barramundi~سمك باراموندي
 m3_sea_bass~Sea bass~سمك قاروص
@@ -359,7 +359,7 @@ m3_golden_trevally~Golden trevally~سمك تريفالي ذهبي
 m3_lizardfish~Lizardfish~سمك السحلية
 m3_threadfin_bream~Threadfin bream~سمك سلطان إبراهيم
 
-@seafood|fish|الأسماك الأخرى|weight
+@seafood|fish|الأسماك الأخرى|Other fish|weight
 m3_cod~Cod~سمك قد
 m3_haddock~Haddock~سمك حدوق
 m3_pollock~Pollock~سمك بولوك
@@ -381,7 +381,7 @@ m3_monkfish~Monkfish~سمك الراهب
 m3_red_snapper~Red snapper~سمك نهاش أحمر
 m3_smoked_salmon~Smoked salmon~سلمون مدخن
 
-@seafood|shellfish|القشريات والرخويات|weight
+@seafood|shellfish|القشريات والرخويات|Shellfish and mollusks|weight
 m3_crab~Crab~سلطعون
 m3_lobster~Lobster~كركند
 m3_crayfish~Crayfish~جراد بحر نهري
@@ -400,7 +400,7 @@ m3_fish_roe~Fish roe~بطارخ السمك
 m3_dried_shrimp~Dried shrimp~روبيان مجفف
 m3_crab_sticks~Crab sticks~أصابع سوريمي
 
-@bakery|flatbread|الخبز العربي والمسطح|pack
+@bakery|flatbread|الخبز العربي والمسطح|Arabic bread and flatbreads|pack
 m3_markook_flatbread~Markook flatbread~خبز مرقوق
 m3_saj_bread~Saj bread~خبز صاج
 m3_tanour_bread~Tanour bread~خبز تنور
@@ -420,7 +420,7 @@ m3_pizza_crust~Pizza crust~قاعدة بيتزا جاهزة
 m3_corn_tortillas~Corn tortillas~تورتيلا ذرة
 m3_rice_paper_wrappers~Rice paper wrappers~رقائق ورق الأرز
 
-@bakery|loaves|الأرغفة واللفائف|pack
+@bakery|loaves|الأرغفة واللفائف|Loaves and rolls|pack
 m3_whole_wheat_sandwich_bread~Whole wheat sandwich bread~توست قمح كامل
 m3_rye_bread~Rye bread~خبز الجاودار
 m3_sourdough_bread~Sourdough bread~خبز العجين المخمر
@@ -441,7 +441,7 @@ m3_rusk~Rusk~بقسماط محمص
 m3_crispbread~Crispbread~خبز مقرمش
 m3_croutons~Croutons~مكعبات خبز محمص
 
-@bakery|pastry|الفطائر والمعجنات|pack
+@bakery|pastry|الفطائر والمعجنات|Pies and pastries|pack
 m3_croissant~Croissant~كرواسون
 m3_pain_au_chocolat~Pain au chocolat~معجنات بالشوكولاتة
 m3_cinnamon_rolls~Cinnamon rolls~لفائف القرفة
