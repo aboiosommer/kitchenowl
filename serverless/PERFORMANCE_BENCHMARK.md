@@ -91,3 +91,17 @@ The initial catalog test was followed by a reversed-order WebKit repeat using th
 In the WebKit repeat, search p95 ranged from 20–48 ms before and 23–34 ms after. Scroll p95 frame gaps ranged from 63–78 ms before and 54–76 ms after. Chromium maintained a 16.8 ms scroll p95 and its one-time JS heap snapshot changed from 11.71 MB to 15.11 MB. The initial WebKit pass had higher tails in both builds and the repeated comparison still showed longer p95 Firestore confirmation for the barcode build. These are synthetic timings. Physical acceptance measured camera behavior.
 
 The main bundle grew from 215,605 to 219,492 gzip bytes. The separate decoder is 485,300 raw bytes and 126,318 gzip bytes. The decoder is explicitly excluded from the worker precache and the live sign-in startup and offline reload made zero decoder requests. The live decoder and the physical acceptance decoder matched by SHA-256.
+
+## V2.6 quick-add timing follow-up on 17 December
+
+Matched WebKit profile at 393 × 852 with 160 synthetic seed rows. Forty-eight operations per build in 24-operation blocks. The baseline is the prior photo build and the comparison is the previously deployed barcode build `beed41c`. The final baseline block was rerun after a separate race check lost its output. The machine was also performing browser validation during portions of testing, and acknowledgement timings varied by block.
+
+| Timing to or within stage in ms | Prior photo p50 / p95 / p99 | Barcode p50 / p95 / p99 |
+| --- | --- | --- |
+| Optimistic click feedback | 8 / 30 / 42 | 2 / 7 / 141 |
+| Firestore transaction acknowledgement | 931 / 2,073 / 3,476 | 238 / 546 / 1,331 |
+| Independent Firestore listener after tap | 781 / 1,893 / 3,420 | 224 / 506 / 1,306 |
+| Listener receipt relative to transaction resolution | −60 / 12 / 19 | −15 / 11 / 13 |
+| Initiating device catalogue badge | 1,005 / 2,532 / 3,437 | 279 / 570 / 1,330 |
+
+The earlier 360 → 791 ms listener p95 increase did not reproduce in this larger loopback sample. Listener receipt can precede the client's transaction acknowledgement under the instrumented clocks. These timings include localhost browser and emulator behavior. They do not establish the cause of the earlier result or the production-network transaction distribution. The production read-only probe took 12 HTTPS measurements per asset. Shell TTFB p50/p95 was 429/2,645 ms and catalogue TTFB was 437/650 ms. Production Firestore write latency was not measured because the live household was kept free of benchmark writes.
