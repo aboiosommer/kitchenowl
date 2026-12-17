@@ -1,0 +1,31 @@
+import { createCatalogIndex, searchCatalog } from '../public/catalog-search.js';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildCatalog } from '../catalog/generate.mjs';
+import { compileVariants, readVariants } from '../catalog/variants.mjs';
+
+test('variants preserve all legacy IDs and reuse linked shopping keys', async()=>{
+  const catalog=await buildCatalog();
+  const snapshot=structuredClone(catalog);
+  const compiled=await readVariants(catalog);
+  assert.equal(catalog.items.length,1855);
+  assert.deepEqual(catalog,snapshot);
+  assert.equal(compiled.variants.length,40);
+  assert.equal(compiled.byParent.onion.length,6);
+  assert.equal(compiled.byParent.milk.length,6);
+  const search=createCatalogIndex(compiled.variants);
+  assert.equal(searchCatalog(search,'purple onion')[0].id,'variant_onion_red');
+  assert.equal(searchCatalog(search,'حليب منزوع الدسم')[0].id,'variant_milk_skimmed');
+  assert.equal(compiled.byParent.onion.find(entry=>entry.facets.form==='spring').shoppingKey,'m3_spring_onions');
+  assert.equal(compiled.byParent.milk.find(entry=>entry.facets.dietary==='lactose-free').shoppingKey,'m3_lactose_free_milk');
+});
+
+test('variant intake rejects duplicate identities and foreign category links',async()=>{
+  const catalog=await buildCatalog();
+  assert.throws(()=>compileVariants(catalog,[{
+    id:'variant_onion_duplicate',parent:'onion',facets:{color:'yellow'},nameAr:'بصل',nameEn:'Onion',
+  }]),/duplicate catalog identity/);
+  assert.throws(()=>compileVariants(catalog,[{
+    id:'variant_onion_foreign',parent:'onion',facets:{form:'fresh'},existingId:'milk',
+  }]),/Invalid or duplicate linked product/);
+});

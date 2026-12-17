@@ -1,0 +1,384 @@
+[
+  {
+    "id": "variant_onion_red",
+    "parent": "onion",
+    "facets": {
+      "color": "red"
+    },
+    "nameAr": "بصل أحمر",
+    "nameEn": "Red onion",
+    "aliases": {
+      "ar": [
+        "بصل بنفسجي"
+      ],
+      "en": [
+        "Purple onion"
+      ]
+    }
+  },
+  {
+    "id": "variant_onion_white",
+    "parent": "onion",
+    "facets": {
+      "color": "white"
+    },
+    "nameAr": "بصل أبيض",
+    "nameEn": "White onion"
+  },
+  {
+    "id": "variant_onion_yellow",
+    "parent": "onion",
+    "facets": {
+      "color": "yellow"
+    },
+    "nameAr": "بصل أصفر",
+    "nameEn": "Yellow onion"
+  },
+  {
+    "id": "variant_onion_pearl",
+    "parent": "onion",
+    "facets": {
+      "form": "pearl"
+    },
+    "nameAr": "بصل لؤلؤي",
+    "nameEn": "Pearl onions"
+  },
+  {
+    "id": "variant_onion_spring",
+    "parent": "onion",
+    "facets": {
+      "form": "spring"
+    },
+    "existingId": "m3_spring_onions",
+    "aliases": {
+      "ar": [
+        "بصل ربيعي"
+      ],
+      "en": [
+        "Scallion",
+        "Green onion"
+      ]
+    }
+  },
+  {
+    "id": "variant_onion_shallot",
+    "parent": "onion",
+    "facets": {
+      "form": "shallot"
+    },
+    "existingId": "m3_shallots"
+  },
+  {
+    "id": "variant_milk_full_fat",
+    "parent": "milk",
+    "facets": {
+      "fat": "full-fat"
+    },
+    "nameAr": "حليب كامل الدسم",
+    "nameEn": "Full-fat milk",
+    "aliases": {
+      "ar": [
+        "حليب كامل"
+      ],
+      "en": [
+        "Whole milk",
+        "Full cream milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_milk_low_fat",
+    "parent": "milk",
+    "facets": {
+      "fat": "low-fat"
+    },
+    "nameAr": "حليب قليل الدسم",
+    "nameEn": "Low-fat milk",
+    "aliases": {
+      "ar": [
+        "حليب منخفض الدسم"
+      ],
+      "en": [
+        "Reduced fat milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_milk_skimmed",
+    "parent": "milk",
+    "facets": {
+      "fat": "skimmed"
+    },
+    "nameAr": "حليب خالي الدسم",
+    "nameEn": "Skimmed milk",
+    "aliases": {
+      "ar": [
+        "حليب منزوع الدسم"
+      ],
+      "en": [
+        "Skim milk",
+        "Fat free milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_milk_fresh",
+    "parent": "milk",
+    "facets": {
+      "processing": "fresh"
+    },
+    "nameAr": "حليب طازج",
+    "nameEn": "Fresh milk"
+  },
+  {
+    "id": "variant_milk_lactose_free",
+    "parent": "milk",
+    "facets": {
+      "dietary": "lactose-free"
+    },
+    "existingId": "m3_lactose_free_milk"
+  },
+  {
+    "id": "variant_milk_long_life",
+    "parent": "milk",
+    "facets": {
+      "processing": "uht"
+    },
+    "existingId": "m3_uht_milk",
+    "aliases": {
+      "ar": [
+        "حليب طويل الأمد"
+      ],
+      "en": [
+        "Long life milk"
+      ]
+    }
+  },
+  {
+    "id": "variant_apple_green",
+    "parent": "apple",
+    "facets": {
+      "color": "green"
+    },
+    "nameAr": "تفاح أخضر",
+    "nameEn": "Green apple"
+  },
+  {
+    "id": "variant_apple_red",
+    "parent": "apple",
+    "facets": {
+      "color": "red"
+    },
+    "nameAr": "تفاح أحمر",
+    "nameEn": "Red apple"
+  },
+  {
+    "id": "variant_chicken_breast",
+    "parent": "chicken",
+    "facets": {
+      "cut": "breast"
+    },
+    "existingId": "chicken_breast"
+  },
+  {
+    "id": "variant_chicken_thigh",
+    "parent": "chicken",
+    "facets": {
+      "cut": "thigh"
+    },
+    "existingId": "chicken_thighs"
+  },
+  {
+    "id": "variant_chicken_wing",
+    "parent": "chicken",
+    "facets": {
+      "cut": "wing"
+    },
+    "existingId": "chicken_wings"
+  },
+  {
+    "id": "variant_chicken_drumstick",
+    "parent": "chicken",
+    "facets": {
+      "cut": "drumstick"
+    },
+    "existingId": "m3_chicken_drumsticks"
+  },
+  {
+    "id": "variant_beef_sirloin",
+    "parent": "beef",
+    "facets": {
+      "cut": "sirloin"
+    },
+    "existingId": "m3_beef_sirloin"
+  },
+  {
+    "id": "variant_beef_ribeye",
+    "parent": "beef",
+    "facets": {
+      "cut": "ribeye"
+    },
+    "existingId": "m3_beef_ribeye"
+  },
+  {
+    "id": "variant_beef_brisket",
+    "parent": "beef",
+    "facets": {
+      "cut": "brisket"
+    },
+    "existingId": "m3_beef_brisket"
+  },
+  {
+    "id": "variant_manzil_salmon_smoked",
+    "parent": "manzil_salmon",
+    "facets": {
+      "processing": "smoked"
+    },
+    "existingId": "m3_smoked_salmon"
+  },
+  {
+    "id": "variant_cheese_cheddar",
+    "parent": "cheese",
+    "facets": {
+      "variety": "cheddar"
+    },
+    "existingId": "cheddar"
+  },
+  {
+    "id": "variant_cheese_halloumi",
+    "parent": "cheese",
+    "facets": {
+      "variety": "halloumi"
+    },
+    "existingId": "manzil_halloumi"
+  },
+  {
+    "id": "variant_cheese_spread",
+    "parent": "cheese",
+    "facets": {
+      "form": "spread"
+    },
+    "existingId": "m3_cheese_spread"
+  },
+  {
+    "id": "variant_rice_basmati",
+    "parent": "rice",
+    "facets": {
+      "variety": "basmati"
+    },
+    "existingId": "basmati_rice"
+  },
+  {
+    "id": "variant_rice_jasmine",
+    "parent": "rice",
+    "facets": {
+      "variety": "jasmine"
+    },
+    "existingId": "m3_jasmine_rice"
+  },
+  {
+    "id": "variant_rice_brown",
+    "parent": "rice",
+    "facets": {
+      "processing": "brown"
+    },
+    "existingId": "m3_brown_rice"
+  },
+  {
+    "id": "variant_rice_arborio",
+    "parent": "rice",
+    "facets": {
+      "variety": "arborio"
+    },
+    "existingId": "m3_arborio_rice"
+  },
+  {
+    "id": "variant_bread_white",
+    "parent": "bread",
+    "facets": {
+      "form": "white"
+    },
+    "existingId": "white_bread"
+  },
+  {
+    "id": "variant_bread_pita",
+    "parent": "bread",
+    "facets": {
+      "form": "pita"
+    },
+    "existingId": "pita_bread"
+  },
+  {
+    "id": "variant_bread_milk",
+    "parent": "bread",
+    "facets": {
+      "form": "milk-bread"
+    },
+    "existingId": "m3_milk_bread"
+  },
+  {
+    "id": "variant_manzil_tea_green",
+    "parent": "manzil_tea",
+    "facets": {
+      "variety": "green"
+    },
+    "existingId": "m3_green_tea"
+  },
+  {
+    "id": "variant_manzil_tea_black_bags",
+    "parent": "manzil_tea",
+    "facets": {
+      "variety": "black",
+      "form": "bags"
+    },
+    "existingId": "m3_black_tea_bags"
+  },
+  {
+    "id": "variant_detergent_liquid",
+    "parent": "detergent",
+    "facets": {
+      "form": "liquid"
+    },
+    "existingId": "m3_liquid_laundry_detergent"
+  },
+  {
+    "id": "variant_detergent_powder",
+    "parent": "detergent",
+    "facets": {
+      "form": "powder"
+    },
+    "existingId": "m3_powder_laundry_detergent"
+  },
+  {
+    "id": "variant_detergent_pods",
+    "parent": "detergent",
+    "facets": {
+      "form": "pods"
+    },
+    "existingId": "m3_laundry_detergent_pods"
+  },
+  {
+    "id": "variant_manzil_toothpaste_fluoride",
+    "parent": "manzil_toothpaste",
+    "facets": {
+      "formula": "fluoride"
+    },
+    "existingId": "m3_fluoride_toothpaste"
+  },
+  {
+    "id": "variant_manzil_toothpaste_sensitivity",
+    "parent": "manzil_toothpaste",
+    "facets": {
+      "formula": "sensitivity"
+    },
+    "existingId": "m3_sensitive_toothpaste"
+  },
+  {
+    "id": "variant_manzil_toothpaste_children",
+    "parent": "manzil_toothpaste",
+    "facets": {
+      "use": "children"
+    },
+    "existingId": "m3_children_toothpaste"
+  }
+]
