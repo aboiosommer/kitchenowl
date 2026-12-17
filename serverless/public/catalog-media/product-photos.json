@@ -1039,5 +1039,36 @@
     "reviewedAt": "2026-12-17",
     "identityEvidence": "The USDA caption establishes the variety and the crop shows ripe fruit clearly. USDA ARS publication credits the agency photographer.",
     "changes": "Cropped, resized and re-encoded as WebP"
+  },
+  "m3_khalal_dates": {
+    "title": "Dates ripening on a palm in Kuwait",
+    "author": "Noblevmy",
+    "subject": "Yellow dates at the Khalal stage",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dates_ripe.JPG",
+    "sourceRevision": "9 October 2008 original upload to Malayalam Wikipedia",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "kind": "generic-photo",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_khalal_dates-120-84391266b8220eec.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 4464,
+        "sha256": "84391266b8220eecac75ce0671232674da872067fcafb17bad5ee5d6ee7c5d67"
+      },
+      {
+        "path": "catalog-media/photo-m3_khalal_dates-240-3e5aad5f4e711aa9.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 15042,
+        "sha256": "3e5aad5f4e711aa96315002bf5a411a1613ad961cc4f6409290b3ba7121cd8f4"
+      }
+    ],
+    "inputSha256": "ec6fb63efd8345943ab13f700ad5ebb62bb878aea6bba907d4debe6e3edffe55",
+    "sourceAssetUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/Dates_ripe.JPG",
+    "reviewedAt": "2026-12-17",
+    "identityEvidence": "The creator documents ripening dates in Kuwait. Reviewed crop shows predominantly full-sized yellow fruit. No named cultivar is inferred.",
+    "changes": "Cropped, resized and re-encoded as WebP"
   }
 }

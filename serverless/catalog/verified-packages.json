@@ -33,5 +33,23 @@
       "https://ebaqala.com/en/kuwait-indian-grocery/bakery-and-flours/3309/kfmc_patent_flour_1kg.html",
       "https://fattuta.com/kw/en/product/kfmb-patent-all-purpose-flour-1kg-fs4d64b1a672"
     ]
+  },
+  {
+    "gtin": "06271003014026",
+    "genericId": "manzil_flour",
+    "nameAr": "طحين فاخر متعدد الاستخدامات",
+    "nameEn": "Patent All-Purpose Flour",
+    "brand": "KFMB",
+    "variantAr": "متعدد الاستخدامات",
+    "variantEn": "All-purpose",
+    "netQuantity": 5,
+    "netUnit": "كغ",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://gcc.luluhypermarket.com/en-kw/kfmb-patent-flour-5-kg/p/301134/",
+      "https://fattuta.com/kw/en/product/kfmb-patent-flour-5kg-fsc20baf8b6a",
+      "https://m.al-sharq.com/pdf/20171003_1507049662-538.pdf#page=6"
+    ]
   }
 ]

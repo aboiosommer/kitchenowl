@@ -138,5 +138,9 @@ export const productPhotoPaths = Object.freeze({
   "m3_blackberry": [
     "catalog-media/photo-m3_blackberry-120-c9ab9ada66fc8e1c.webp",
     "catalog-media/photo-m3_blackberry-240-7d09ce6b0e63ab2a.webp"
+  ],
+  "m3_khalal_dates": [
+    "catalog-media/photo-m3_khalal_dates-120-84391266b8220eec.webp",
+    "catalog-media/photo-m3_khalal_dates-240-3e5aad5f4e711aa9.webp"
   ]
 });
