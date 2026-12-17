@@ -10,9 +10,13 @@ test('variants preserve all legacy IDs and reuse linked shopping keys', async()=
   const compiled=await readVariants(catalog);
   assert.equal(catalog.items.length,1855);
   assert.deepEqual(catalog,snapshot);
-  assert.equal(compiled.variants.length,40);
+  assert.equal(compiled.variants.length,86);
+  assert.equal(Object.keys(compiled.byParent).length,22);
   assert.equal(compiled.byParent.onion.length,6);
   assert.equal(compiled.byParent.milk.length,6);
+  assert.equal(compiled.roots[0].key,'generic_bell_pepper');
+  assert.equal(compiled.byParent.generic_bell_pepper.length,4);
+  assert.equal(compiled.byParent.tomatoes.find(entry=>entry.facets.variety==='cherry').shoppingKey,'m3_cherry_tomato');
   const search=createCatalogIndex(compiled.variants);
   assert.equal(searchCatalog(search,'purple onion')[0].id,'variant_onion_red');
   assert.equal(searchCatalog(search,'حليب منزوع الدسم')[0].id,'variant_milk_skimmed');

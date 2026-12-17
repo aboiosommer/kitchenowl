@@ -3,19 +3,31 @@ import { normalizeSearch } from '../public/catalog-search.js';
 
 const idPattern = /^[a-z][a-z0-9_]+$/;
 const valuePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const allowedFacets = new Set(['color','form','fat','processing','dietary','cut','variety','formula','use']);
+const allowedFacets = new Set(['color','form','fat','processing','dietary','cut','variety','formula','use','size','type','milk']);
 
 export async function readVariants(catalog) {
   const manifest=JSON.parse(await readFile(new URL('./variants-v1.json',import.meta.url),'utf8'));
-  return compileVariants(catalog,manifest);
+  const roots=JSON.parse(await readFile(new URL('./variant-roots-v1.json',import.meta.url),'utf8'));
+  return compileVariants(catalog,manifest,roots);
 }
 
 // Variant descriptors are an additive index. A link keeps the existing shopping ID
 // and can be searched through its parent without creating a duplicate product.
-export function compileVariants(catalog, manifests) {
+export function compileVariants(catalog, manifests, roots=[]) {
   const byId=new Map(catalog.items.map(item=>[item.key,item]));
   const existingArabic=new Set(catalog.items.map(item=>normalizeSearch(item.nameAr)));
   const existingEnglish=new Set(catalog.items.map(item=>normalizeSearch(item.nameEn)));
+  const categories=new Map(catalog.categories.map(category=>[category.id,new Set(category.subcategories.map(sub=>sub.id))]));
+  for(const root of roots) {
+    if(!idPattern.test(root.key)||!root.key.startsWith('generic_')||byId.has(root.key) ||
+       typeof root.nameAr!=='string'||typeof root.nameEn!=='string'||!root.nameAr.trim()||!root.nameEn.trim() ||
+       existingArabic.has(normalizeSearch(root.nameAr))||existingEnglish.has(normalizeSearch(root.nameEn)) ||
+       !categories.get(root.categoryId)?.has(root.subcategoryId) ||
+       !Array.isArray(root.units)||!root.units.includes(root.defaultUnit)) throw Error('Invalid variant family root: '+root.key);
+    byId.set(root.key,root);
+    existingArabic.add(normalizeSearch(root.nameAr));
+    existingEnglish.add(normalizeSearch(root.nameEn));
+  }
   const variantIds=new Set();
   const linkedIds=new Set();
   const result=manifests.map(entry=>{
@@ -56,5 +68,5 @@ export function compileVariants(catalog, manifests) {
       facets:Object.fromEntries(fields.sort(([left],[right])=>left.localeCompare(right)))};
   });
   const byParent=Object.groupBy(result,entry=>entry.parentId);
-  return {schema:1,variants:result,byParent};
+  return {schema:1,roots,variants:result,byParent};
 }
