@@ -110,5 +110,13 @@ export const productPhotoPaths = Object.freeze({
   "watermelon": [
     "catalog-media/photo-watermelon-120-854f0b2b4c647ae0.webp",
     "catalog-media/photo-watermelon-240-96ac35c702a8de81.webp"
+  ],
+  "m3_pecans": [
+    "catalog-media/photo-m3_pecans-120-c8aff2c5852006f1.webp",
+    "catalog-media/photo-m3_pecans-240-25af57b2f7c6b181.webp"
+  ],
+  "m3_button_mushrooms": [
+    "catalog-media/photo-m3_button_mushrooms-120-40a3b16aa633bc8b.webp",
+    "catalog-media/photo-m3_button_mushrooms-240-c207f73559d15067.webp"
   ]
 });

@@ -822,5 +822,67 @@
         "sha256": "96ac35c702a8de81fe0fba851af2208b80ecd86bacd9f41357aa837477624a3b"
       }
     ]
+  },
+  "m3_pecans": {
+    "kind": "generic-photo",
+    "title": "Pecans",
+    "author": "Scott Bauer, USDA Agricultural Research Service",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/mar02/k7235-2/",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/mar02/k7235-2.jpg",
+    "sourceRepresentation": "publisher 640-pixel file",
+    "sourceRevision": "USDA ARS Image K7235-2",
+    "subject": "Pecans",
+    "changes": "Cropped, resized and re-encoded in WebP",
+    "inputSha256": "d09a8d5577dcb6be67e65892d1b44b83488c7540e3c8c5e40ddcf80f0a8518c4",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_pecans-120-c8aff2c5852006f1.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 4798,
+        "sha256": "c8aff2c5852006f1f30c2e63036447fe312fdbdfdd4eaccd0647804740e152a5"
+      },
+      {
+        "path": "catalog-media/photo-m3_pecans-240-25af57b2f7c6b181.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 15318,
+        "sha256": "25af57b2f7c6b1815cf0d79a23be663f2b52917c2cdd538b4f4bb95df0933047"
+      }
+    ]
+  },
+  "m3_button_mushrooms": {
+    "kind": "generic-photo",
+    "title": "Button mushrooms",
+    "author": "Stephen Ausmus, USDA Agricultural Research Service",
+    "license": "Public domain",
+    "licenseUrl": "https://www.ars.usda.gov/oc/images/copyright/",
+    "sourceUrl": "https://www.ars.usda.gov/oc/images/photos/dec02/k10101-1/",
+    "sourceAssetUrl": "https://www.ars.usda.gov/ARSUserFiles/oc/graphics/photos/dec02/k10101-1.jpg",
+    "sourceRepresentation": "publisher 640-pixel file",
+    "sourceRevision": "USDA ARS Image K10101-1",
+    "subject": "Button mushrooms",
+    "changes": "Cropped, resized and re-encoded in WebP",
+    "inputSha256": "5c09214606ff532e7125e932a11f93bb15cd51ecad998746d70e4b740d3c190d",
+    "reviewedAt": "2026-12-17",
+    "sizes": [
+      {
+        "path": "catalog-media/photo-m3_button_mushrooms-120-40a3b16aa633bc8b.webp",
+        "width": 120,
+        "height": 80,
+        "bytes": 3846,
+        "sha256": "40a3b16aa633bc8b99595f8e0f5022c839a31f462b4e080d75643f16377111b7"
+      },
+      {
+        "path": "catalog-media/photo-m3_button_mushrooms-240-c207f73559d15067.webp",
+        "width": 240,
+        "height": 160,
+        "bytes": 11856,
+        "sha256": "c207f73559d15067bd61be772cb79eaadccc9a50267b704b5d0e3ef8a5efb403"
+      }
+    ]
   }
 }
