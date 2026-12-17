@@ -39,3 +39,9 @@ The [Kuwait candidate](https://github.com/aboiosommer/kitchenowl/commit/ae4be92f
 ## Verified second Kuwait photo increment
 
 Hosting release `1797501193473000`, version `cea46b25439d5176`, matched 94 HTTPS assets to [7c794e0](https://github.com/aboiosommer/kitchenowl/commit/7c794e01961fb79e7b91f6639942ba0d64338346). Roll back only the Hosting site to release `1797500320362000`, version `17a9a2065537ebb9`. Chromium and WebKit both passed exact-shell rollback and offline re-upgrade. The roster fingerprints, two Auth identities, protected record revisions, Rules, signup control and billing state matched before and after.
+
+## Verified V2.6 barcode rollout
+
+The owner confirmed Safari and Home Screen camera acceptance on iOS 27.2.1 (24B156), printed digit matching and GTIN validation. The independent candidate passed 42 automated tests, ten browser workflows and 1,056 screen checks. GitHub feasibility, build and security workflows passed. The staged rules release was verified before Hosting deployment. After Hosting release `1797521766069000`, all 99 HTTPS artifacts, guest denial, worker activation, offline loading, account identities, roster roles, 152 protected record revisions and disabled, unlinked Spark billing were rechecked.
+
+In Hosting history, restore `1797501193473000` for an interface rollback. Keep compatible additive rules and any private barcode mappings. Chromium and WebKit passed the offline rollback and upgrade rehearsal. [Acceptance](BARCODE_ACCEPTANCE.md) · [QA](V26_QA_REPORT.md)

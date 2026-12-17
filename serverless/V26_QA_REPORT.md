@@ -1,0 +1,9 @@
+# V2.6 barcode QA and release
+
+- Physical device. The owner reported Safari and Home Screen camera pass on iOS 27.2.1 (24B156), with correct printed-code matching and GTIN validation. [Acceptance](BARCODE_ACCEPTANCE.md)
+- Local gates. The loopback suite passed 42 unit and Rules tests, ten Chromium and WebKit workflows and 1,056 visual checks across six widths, both themes and both directions. The scanner button is accessible by name and has a 49 px target. The focused workflow covers camera-denied manual fallback, Arabic-Indic digits, checksum rejection, exact private mapping and reads by the second synthetic member.
+- GitHub gates. [Security](https://github.com/aboiosommer/kitchenowl/actions/runs/50088475727), [Firebase feasibility](https://github.com/aboiosommer/kitchenowl/actions/runs/50088475482) and [web build](https://github.com/aboiosommer/kitchenowl/actions/runs/50088475529) passed on [beed41c](https://github.com/aboiosommer/kitchenowl/commit/beed41cdde54f058fbacbe8846419a167b3257ef).
+- Production. The additive Rules release was verified before Hosting promotion. All 99 public HTTPS assets matched local bytes after release `1797521766069000`. The offline shell worked and made zero decoder requests during sign-in startup and offline reload. Guest barcode lookups returned 403. The approved Owner and Administrator roles, two Auth accounts, Firestore indexes, and 152 protected record revisions matched the preflight. Billing was disabled and unlinked.
+- Recovery. Both Chromium and WebKit passed the offline rollback to the prior Kuwait photo shell and the upgrade back. The rollback target is Hosting release `1797501193473000`. Preserve the compatible Rules and saved mappings during an interface rollback.
+
+[Arabic dark search control](docs/v25/barcode-search-ar-dark.png) · [English light search control](docs/v25/barcode-search-en-light.png)

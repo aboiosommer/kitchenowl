@@ -19,3 +19,11 @@ The production build includes the same lazily loaded decoder in the Hosting arti
 ## Physical iPhone acceptance
 
 The project owner reported iOS 27.2.1 (24B156). Safari and Home Screen PWA camera scanning both passed. Printed barcode matching and GTIN validation passed. This is owner-reported hardware evidence from the camera-only HTTPS acceptance page. The synthetic browser and Rules gates separately exercise household mapping, registration and duplicate prevention.
+
+## Production rollout
+
+The tested build [beed41c](https://github.com/aboiosommer/kitchenowl/commit/beed41cdde54f058fbacbe8846419a167b3257ef) made the scanner available beside product search. The Arabic control sits at the left of the search input and its English counterpart sits at the right. The build preserves the camera-only acceptance evidence above and the attended manual lookup, registration and duplicate-prevention test evidence.
+
+Hosting release `1797521766069000` and Firestore ruleset `087e1ef7-590d-44ab-9d39-0671f4136c58` were verified independently. During rollout, anonymous barcode lookup returned 403, the primary worker activated and an offline reload retained the selected language. The decoder stays out of the initial request and service-worker precache. The earlier Hosting release `1797501193473000` remains the rollback for the interface. The prior access baseline used ruleset `b9c30c9a-2097-45b1-9bc2-db65cd9e7c51`.
+
+The production decoder file and the physical acceptance preview decoder matched by SHA-256 (`58a84b36cfc4524d6a791b2acb8f1a3a518e4cf83f22a38b4971e970b5233cd3`).

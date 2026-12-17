@@ -76,3 +76,18 @@ The WebKit repeat alternated candidate and baseline build order, using 24 produc
 The separate targeted WebKit viewport test measured the first catalog entry and a same-session return. English first/warm was 292/137 ms before and 208/149 ms after. Arabic was 196/166 ms before and 154/69 ms after. The mandarin thumbnail had already decoded when requested by the probe, so decode wait rounded to 0 ms. These are small synthetic samples, with the repeat benchmark providing the broader quick-add comparison. The full photo library is 209,878 source bytes across 56 derivative files.
 
 Read-only Cloud Monitoring returned two monthly transfer series of 33,165,314 and 32,791,707 bytes against a reported 10,737,418,240-byte limit. The values are existing sampled series rather than a measured effect of this rollout. The tested page transfer figures come from the local fixture. [Firebase Hosting metric definitions](https://docs.cloud.google.com/monitoring/api/metrics_gcp_d_h#firebasehosting)
+
+## V2.6 barcode increment
+
+The initial catalog test was followed by a reversed-order WebKit repeat using the same two loopback sessions, 160 synthetic shopping rows and 24 additions per build. The matching Chromium pilot used eight additions per build.
+
+| Browser and build | Feedback p50 / p95 / p99 (ms) | Firestore confirmation p50 / p95 / p99 (ms) | Catalog entry (ms) | Image bytes per two sessions |
+| --- | ---: | ---: | ---: | ---: |
+| WebKit before | 1 / 4 / 6 | 235 / 360 / 1,190 | 135–182 | 121,568 |
+| WebKit barcode | 1 / 2 / 4 | 266 / 791 / 1,025 | 124–174 | 121,568 |
+| Chromium before | 0.8 / 1.8 / 1.8 | 152 / 177 / 177 | 221–244 | 133,753 |
+| Chromium barcode | 0.8 / 1.5 / 1.5 | 146 / 223 / 223 | 207–217 | 133,753 |
+
+In the WebKit repeat, search p95 ranged from 20–48 ms before and 23–34 ms after. Scroll p95 frame gaps ranged from 63–78 ms before and 54–76 ms after. Chromium maintained a 16.8 ms scroll p95 and its one-time JS heap snapshot changed from 11.71 MB to 15.11 MB. The initial WebKit pass had higher tails in both builds and the repeated comparison still showed longer p95 Firestore confirmation for the barcode build. These are synthetic timings. Physical acceptance measured camera behavior.
+
+The main bundle grew from 215,605 to 219,492 gzip bytes. The separate decoder is 485,300 raw bytes and 126,318 gzip bytes. The decoder is explicitly excluded from the worker precache and the live sign-in startup and offline reload made zero decoder requests. The live decoder and the physical acceptance decoder matched by SHA-256.
