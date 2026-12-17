@@ -34,3 +34,24 @@ WebKit localhost benchmark at 393 × 852 with eight quick-add observations and 3
 The server-confirmation tail rose while median confirmation fell. These local samples provide no production-network latency claim. The exact catalog and 14,693-byte illustration payload matched the previous release. The bilingual JavaScript is 793,757 bytes raw and 180,360 bytes in a local Brotli compression check, up 6,343 compressed bytes from typography-only.
 
 The 24-hour Cloud Monitoring sample ending 03:45 Kuwait time on 17 December recorded 2,429 successful reads, 11 writes and 0 deletes. Reads and writes were 4.86% and 0.055% of their nominal free daily quotas. This rolling sample includes project operator activity and differs from Firebase's quota window. Language switching sends no Firestore writes. [Cloud Monitoring metrics](https://docs.cloud.google.com/monitoring/api/metrics_gcp_d_h) · [Firestore quotas](https://firebase.google.com/docs/firestore/quotas)
+
+## Matched photo and bilingual comparison
+
+Node 24 and both browser engines used the same synthetic 160-row fixture, two independent sessions, 393 px viewport and loopback Auth and Firestore. WebKit alternated typography, bilingual and photo builds in mirrored order with 24 quick-add observations per build per pass. Chromium had one eight-observation run per build. Confirmation is the independent Firestore listener's visibility. All runs checked a single persisted event after duplicate or concurrent add attempts. Measurements are local and exclude production network latency.
+
+| Browser and build | Samples | Immediate feedback p50 / p95 / p99 (ms) | Firestore confirmation p50 / p95 / p99 (ms) |
+| --- | ---: | ---: | ---: |
+| WebKit typography | 48 | 1 / 3 / 6 | 249 / 720 / 861 |
+| WebKit bilingual | 48 | 2 / 6 / 9 | 243 / 322 / 381 |
+| WebKit photo | 48 | 2 / 18 / 117 | 198 / 607 / 1,585 |
+| Chromium bilingual | 8 | 1.2 / 2.9 / 2.9 | 255 / 283 / 283 |
+| Chromium photo | 8 | 1.1 / 6.4 / 6.4 | 247 / 392 / 392 |
+
+| Browser and build | Catalog entry including fonts (ms across sessions) | Image bytes over two sessions | Scroll p95 frame gap (ms) | Search p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| WebKit bilingual | 163–193 | 20,195 | 63–81 | 33–34 |
+| WebKit photo | 200–380 | 112,348 | 117–124 | 30–43 |
+| Chromium bilingual | 319–368 | 21,224 | 16.8 | 27.7 |
+| Chromium photo | 215–216 | 124,533 | 16.8 | 16.4 |
+
+Chromium used 14.85 MB of JS heap in the bilingual run and 12.57 MB in the photo run at the metric snapshot. These values exclude native image memory. WebKit memory was unavailable. The reported 809 ms to 1,104 ms bilingual confirmation regression did not recur across the larger paired runs. WebKit photo confirmation p95 was 204 ms in one pass and 1,096 ms in the other. The photo shell adds transfer and has higher measured WebKit frame-gap and confirmation tails. Keep image-loading work separate from the shopping path and repeat on physical hardware before broadening photo coverage.

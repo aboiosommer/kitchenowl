@@ -7,3 +7,7 @@ Associate a stable variant ID with an existing generic parent and represent type
 Onion research starts with red, white, yellow, spring, shallot and pearl forms. Milk research starts with full fat, reduced fat, skimmed and lactose-free forms, plus fresh and long-life processing. Keep fat content, lactose status, and shelf life independent. Commercial brand names require primary product evidence before publishing a package association.
 
 Check the current catalog for an equivalent generic product before adding new variant IDs. Validate the parent, uniqueness, and any GTIN only when supplied. Use synthetic examples in tests. The V2.5 typography increment changes no catalog data.
+
+## Expanded foundation
+
+The independent [foundation commit](https://github.com/aboiosommer/kitchenowl/commit/edd69e9d9f715ce2c9e1f24dc8bdffe31a5ef6ee) contains 86 descriptors across 22 families. It reuses 62 existing shopping IDs and includes 24 additive variant keys. The production generic catalog retains its 1,855 original IDs. The separately tested picker places variety selection alongside quantity and unit. Generic quick-add stays available through the existing card action.

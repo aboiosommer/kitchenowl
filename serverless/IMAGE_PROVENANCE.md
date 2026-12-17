@@ -23,3 +23,7 @@ The first batch was selected after visual inspection of all 111 Commons candidat
 The manifest records titles, credits, source pages, licenses, source revisions where available, the downloaded input digest, and both responsive derivative hashes. The app has a bilingual entry point to published credits. Each derivative retains the rights terms of its source. Image cropping, framing and encoding are disclosed there.
 
 [Candidate dispositions](catalog/PHOTO_REVIEW_V25.md) · [Approved provenance manifest](public/catalog-media/product-photos.json) · [USDA ARS usage policy](https://www.ars.usda.gov/oc/images/copyright/) · [Wikimedia Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia)
+
+## Verified production coverage
+
+Hosting release `1797471442796000` publishes 18 generic grocery photos (16 Commons, two USDA) and 36 local WebP derivatives. Their combined asset weight is 122,486 bytes. All derived file bodies matched the reviewed build over HTTPS, with immutable caching. The original 14 category illustrations still cover unpictured products and provide fallbacks for failed requests. The catalog continues to use the same 1,855 original product IDs. The release contains zero exact commercial package photographs. [Public credits](https://manzil-bdcbf.web.app/photo-credits.html) · [Review ledger](catalog/PHOTO_REVIEW_V25.md)
