@@ -55,3 +55,16 @@ Node 24 and both browser engines used the same synthetic 160-row fixture, two in
 | Chromium photo | 215–216 | 124,533 | 16.8 | 16.4 |
 
 Chromium used 14.85 MB of JS heap in the bilingual run and 12.57 MB in the photo run at the metric snapshot. These values exclude native image memory. WebKit memory was unavailable. The reported 809 ms to 1,104 ms bilingual confirmation regression did not recur across the larger paired runs. WebKit photo confirmation p95 was 204 ms in one pass and 1,096 ms in the other. The photo shell adds transfer and has higher measured WebKit frame-gap and confirmation tails. Keep image-loading work separate from the shopping path and repeat on physical hardware before broadening photo coverage.
+
+## Separate variety follow-up
+
+The same synthetic fixture compared the photo-only and optional-variety builds again. This was one run per build and engine. The opening catalog screen and script exercised the same image assets in each build. Direct searches for the four added onion varieties will fetch their own images.
+
+| Browser and build | Samples | Quick-add p50 / p95 / p99 (ms) | Confirmation p50 / p95 / p99 (ms) | Catalog entry (ms) | Search p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| WebKit photo-only | 24 | 15 / 127 / 154 | 1,033 / 1,480 / 1,616 | 129–137 | 29 |
+| WebKit varieties | 24 | 14 / 47 / 76 | 870 / 1,448 / 2,408 | 417–478 | 90 |
+| Chromium photo-only | 8 | 1 / 2.2 / 2.2 | 207 / 249 / 249 | 150–188 | 13.2 |
+| Chromium varieties | 8 | 1.1 / 2.5 / 2.5 | 187 / 252 / 252 | 203–236 | 14.3 |
+
+The two WebKit sessions transferred 112,348 image bytes for each build. The two Chromium sessions transferred 124,533 image bytes for each build. Chromium scroll frame p95 was 16.7 ms then 16.8 ms; its JS heap snapshot was 15.11 MB then 11.35 MB. WebKit frame-gap p95 was 863 ms then 467 ms, well above the earlier runs for the same photo build. These runs show substantial host variability and slower variety catalog entry and search in WebKit. Physical-device performance remains unmeasured.

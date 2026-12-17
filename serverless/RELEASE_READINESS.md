@@ -21,3 +21,13 @@ The first photograph batch is Hosting-only. The catalog ID file must match the b
 If the photo shell needs rollback, restore primary Hosting release `1797468634313000`, version `b8fa1b3505ed6344`. Retain the existing Firestore Rules and roster-required authority. Photograph asset paths include their derivative content hashes. Future brand and package mapping requires its own verified commercial data.
 
 Hosting-only release `1797471442796000`, version `4e83e4fcffcdae2e`, is live. HTTPS matched all 69 assets to [f57a950](https://github.com/aboiosommer/kitchenowl/commit/f57a950faff776939e3b25cabeaf736dd09df7d1). The preceding shell and the photo shell exchanged offline successfully in Chromium and WebKit. Guest reads returned 403. Both Auth identities, the approved Owner and Administrator roster, 152 protected record revisions, Firestore Rules and index readiness matched the prior checks. Cloud Billing is disabled and unlinked. [QA evidence](V25_QA_REPORT.md)
+
+## Verified variant release
+
+Hosting release `1797488031089000`, version `6fbbfb6c52742d73`, serves [07682bc](https://github.com/aboiosommer/kitchenowl/commit/07682bc57b9201f2a0456709cfef91cd6a925052). Roll back the Hosting shell to `1797471442796000`, version `4e83e4fcffcdae2e`, from the primary site's release history. Keep Firestore Rules and the existing roster. The worker rollback and re-upgrade passed in Chromium and WebKit with the exact static builds.
+
+## Staged features
+
+- [Barcode candidate](https://github.com/aboiosommer/kitchenowl/commit/695c4f4bc15f4d1965c2e1c916e0526484b25322) has canonical validation, authenticated household-only lookup and transactional duplicate prevention. Integrate the expanded-catalog scanner and validate the UI, then complete the [physical iPhone procedure](https://github.com/aboiosommer/kitchenowl/blob/695c4f4bc15f4d1965c2e1c916e0526484b25322/serverless/BARCODE_ACCEPTANCE.md) before promotion.
+- The local manual-finance candidate `9e238d3` validates malformed receipt rows. Release gates include independent Auth and Rules testing, monthly and per-store integer-fils totals, void and correction attribution, deduplication, and exact-package price reconciliation. Arabic OCR remains experimental.
+- Eight synthetic Web Push prototype checks passed for enrollment, dispatch, retries, revocation, quiet hours and the worker. An approved provider and scoped notification projection, synthetic endpoint verification and physical Home Screen delivery remain release dependencies. [Push feasibility](PUSH_FEASIBILITY.md)
