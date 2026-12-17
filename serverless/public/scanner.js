@@ -7,6 +7,7 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
   const manual = element('barcodeManual');
   const registration = element('barcodeRegistration');
   const match = element('barcodeMatch');
+  const canonical=element('barcodeCanonical');
   const mappings = createBarcodeMappings(db,householdId);
   let revision=0, stream=null, controls=null, current=null, saving=false;
 
@@ -35,6 +36,8 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
     element('barcodeProduct').replaceChildren();
     registration.hidden=true;
     match.hidden=true;
+    canonical.hidden=true;
+    canonical.textContent='';
     say();
   }
 
@@ -67,12 +70,16 @@ export function initializeBarcode({db, householdId, session, tr, open, product, 
     element('saveBarcode').disabled=false;
     registration.hidden=true;
     match.hidden=true;
+    canonical.hidden=true;
+    canonical.textContent='';
     if(!identity){say('اتصل بالإنترنت للتحقق من الباركود.');return;}
     say('جارٍ البحث عن العبوة…');
     try {
       const result=await mappings.lookup(value,format);
       if(!active(request,identity)) return;
       if(result.state==='invalid'){say('تحقق من نوع الباركود ورقم التحقق.');return;}
+      canonical.textContent=result.code.value;
+      canonical.hidden=false;
       if(result.state==='known'){showKnown(result);return;}
       current={...result,raw:value,format};
       registration.reset();

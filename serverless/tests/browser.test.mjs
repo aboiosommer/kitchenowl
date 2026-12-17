@@ -202,6 +202,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(a.locator('#barcodeStatus')).toHaveText('Check the barcode format and check digit.');
       await lookup(a,'٢٠٠٠٠٠٠٠٠٠٠٠٨');
       await expect(a.locator('#barcodeRegistration')).toBeVisible({timeout:12000});
+      await expect(a.locator('#barcodeCanonical')).toHaveText('02000000000008');
       await a.locator('#barcodeProductSearch').fill('Red onion');
       await a.locator('#barcodeProduct').selectOption('variant_onion_red',{timeout:15000});
       await a.locator('#barcodeBrand').fill('Private fixture label');

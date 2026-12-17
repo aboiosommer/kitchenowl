@@ -184,6 +184,7 @@ dialog {position:fixed;inset: auto 0 0;max-inline-size:min(100%,480px);inline-si
 #barcodeVideo {display:block;max-inline-size:100%;max-block-size:35dvh;margin-block:8px;border-radius:12px}
 #barcodeVideo[hidden] {display:none}
 #barcodeManual button {margin-block-start:10px}
+#barcodeCanonical {font:inherit;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 dialog::backdrop {background:#142219a8}
 dialog input {scroll-margin-block:12px 50px}
 body.dialog-open {overflow:hidden}
