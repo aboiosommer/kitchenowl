@@ -1193,7 +1193,8 @@ $('gateHouseholdPicker').onclick = openHouseholdPicker;
 $('closeHouseholdPicker').onclick = () => householdPicker.close();
 $('createHouseholdForm').onsubmit = async event => {
   event.preventDefault();
-  if (!current) return;
+  const user = current;
+  if (!user) return;
   const status = $('createHouseholdStatus');
   const hName = $('newHouseholdName').value.trim();
   const oName = $('newHouseholdOwnerName').value.trim();
@@ -1201,9 +1202,9 @@ $('createHouseholdForm').onsubmit = async event => {
   status.textContent = tr('جارٍ إنشاء البيت…');
   try {
     const newId = await createHousehold(db, auth, hName, oName);
-    location.assign(location.pathname + '?household=' + encodeURIComponent(newId));
+    if (current === user) location.assign(location.pathname + '?household=' + encodeURIComponent(newId));
   } catch {
-    status.textContent = tr('تعذر إنشاء البيت. تأكد من تأكيد البريد الإلكتروني وحاول مجدداً.');
+    if (current === user) status.textContent = tr('تعذر إنشاء البيت. يجب تأكيد البريد وموافقة مسؤول النظام.');
   }
 };
 householdPicker.addEventListener('close', () => {
@@ -1306,10 +1307,13 @@ function subscribe(user) {
   showGate(tr('جارٍ التحقق من الحساب…'), tr('نفتح قائمة البيت بعد التحقق من صلاحية الحساب.'));
   try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteStorageKey(householdId,user.uid)) ?? '[]')); } catch {}
   let checkedRoster = false;
+  let observedRole;
   stopRoster = onSnapshot(doc(db,household+'/access/roster'),{includeMetadataChanges:true},snapshot=>{
     if (active!==session || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
     const role = snapshot.data()?.members?.[user.uid]?.role;
     if (['owner','admin','member'].includes(role)) {
+      if (observedRole && observedRole !== role && $('familyDialog').open) $('familyDialog').close();
+      observedRole = role;
       checkedRoster = true;
       householdProfiles.setRole(role);
     } else if (checkedRoster) {

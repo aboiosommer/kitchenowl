@@ -1,13 +1,17 @@
 import { tr } from './localization.js';
 import { sendEmailVerification } from 'firebase/auth';
 import { collection, deleteField, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query,
-  runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+  runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
 
 const roleLabels = {owner:'مالك العائلة',admin:'مسؤول العائلة',member:'فرد من العائلة'};
 const stateLabels = {pending:'بانتظار قبول الدعوة',requested:'بانتظار موافقة المسؤول',approved:'معتمدة',revoked:'أُلغيت'};
 const el = id => document.getElementById(id);
 const validCode = code => /^[A-Za-z0-9]{20}$/.test(code);
 const clean = value => value.trim().normalize('NFKC');
+async function invitationEmailHash(email) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
 const node = (tag,text,style) => {
   const instance=document.createElement(tag);
   instance.textContent=text;
@@ -27,23 +31,26 @@ export async function createHousehold(db, auth, householdName, ownerName) {
   await user.reload();
   if (!user.emailVerified) throw new Error('unverified-email');
   await user.getIdToken(true);
-  const newId = doc(collection(db, 'households')).id;
-  await setDoc(doc(db, 'households', newId, 'access', 'roster'), {
-    schema: 1,
-    ownerUid: user.uid,
-    lastChangedUid: user.uid,
-    updatedAt: serverTimestamp(),
-    members: { [user.uid]: { name: clean(ownerName), role: 'owner', invitationId: null } },
-  });
-  await setDoc(doc(db, 'households', newId, 'settings', 'profile'), {
-    name: clean(householdName),
-    updatedAt: serverTimestamp(),
-  });
+  const permit = await getDocFromServer(doc(db, 'householdCreationPermits', user.uid));
+  const newId = permit.data()?.householdId;
+  if (!validCode(newId ?? '')) throw new Error('creation-not-approved');
   const dirRef = doc(db, 'householdDirectories', user.uid);
   await runTransaction(db, async tx => {
     const snap = await tx.get(dirRef);
+    if (auth.currentUser !== user) throw new Error('session-changed');
+    tx.set(doc(db, 'households', newId, 'access', 'roster'), {
+      schema: 1,
+      ownerUid: user.uid,
+      lastChangedUid: user.uid,
+      updatedAt: serverTimestamp(),
+      members: { [user.uid]: { name: clean(ownerName), role: 'owner', invitationId: null } },
+    });
+    tx.set(doc(db, 'households', newId, 'settings', 'profile'), {
+      name: clean(householdName),
+      updatedAt: serverTimestamp(),
+    });
     const existing = Array.isArray(snap.data()?.householdIds) ? snap.data().householdIds : [];
-    const next = [...new Set([...existing, newId])].slice(0, 10);
+    const next = [...new Set([newId, ...existing])].slice(0, 10);
     tx.set(dirRef, { householdIds: next, updatedAt: serverTimestamp() });
   });
   return newId;
@@ -195,17 +202,25 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
   };
   el('familyCreateInvite').onsubmit=event=>{
     event.preventDefault();
-    if (!allowed()) return;
+    const user=auth.currentUser;
+    if (!user || !allowed()) return;
     const displayName=clean(el('familyName').value);
     const email=clean(el('familyEmail').value).toLowerCase();
     if (!displayName || !email) return;
     if (memberCount >= 10) { status(tr('بلغت العائلة الحد الأقصى للأعضاء.')); return; }
     if (activeInviteEmails.has(email)) { status(tr('توجد دعوة نشطة لهذا البريد بالفعل.')); return; }
     act(async()=>{
+      const emailHash=await invitationEmailHash(email);
+      if (auth.currentUser!==user || !allowed()) return;
       const ref=doc(invites);
-      await setDoc(ref,{schema:1,email,displayName,state:'pending',recipientUid:null,createdBy:auth.currentUser.uid,
+      const batch=writeBatch(db);
+      batch.set(ref,{schema:1,email,displayName,state:'pending',recipientUid:null,createdBy:user.uid,
         createdAt:serverTimestamp(),updatedAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+7*86400_000)});
-      if (!panel.open) return;
+      const marker={inviteId:ref.id,updatedAt:serverTimestamp()};
+      batch.set(doc(db,household,'invitationLocks',emailHash),marker);
+      batch.set(doc(db,household,'invitationControls','rate'),marker);
+      await batch.commit();
+      if (!panel.open || auth.currentUser!==user || !allowed()) return;
       el('familyInviteCode').value=ref.id;
       el('familyInviteOutput').hidden=false;
       el('familyCreateInvite').reset();
@@ -225,6 +240,7 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
       await user.reload();
       if (!user.emailVerified) {statusBox.textContent=tr('أكّد بريدك أولاً ثم حاول مجدداً.');return;}
       await user.getIdToken(true);
+      if (auth.currentUser !== user) return;
       await updateDoc(doc(invites,code),{state:nextState,recipientUid:user.uid,updatedAt:serverTimestamp()});
       if (auth.currentUser?.uid===user.uid) {
         statusBox.textContent=tr(nextState==='rejected' ? 'تم رفض الدعوة.' : 'تم إرسال طلب الانضمام. يمكن لمسؤول العائلة اعتماده.');

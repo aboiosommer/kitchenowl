@@ -640,6 +640,9 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
   test(name + ' creates a secondary household, manages members/ownership, and captures mobile RTL screenshots', {timeout: 60000}, async () => {
     await env.clearFirestore();
     await env.withSecurityRulesDisabled(async ctx => {
+      await setDoc(doc(ctx.firestore(), 'householdCreationPermits', members[0].uid), {
+        householdId: 'H'.repeat(20),
+      });
       await setDoc(doc(ctx.firestore(), 'households/home'), { accessMode: 'roster-required' });
       await setDoc(doc(ctx.firestore(), 'households/home/access/roster'), {
         schema: 1, ownerUid: members[0].uid, lastChangedUid: members[0].uid, updatedAt: new Date(),
@@ -677,6 +680,15 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       if (process.env.MANZIL_MULTI_TENANT_SCREENSHOT_DIR) {
         await page.locator('#familyDialog').screenshot({ path: process.env.MANZIL_MULTI_TENANT_SCREENSHOT_DIR + `/multi-tenant-family-${name.toLowerCase()}-ar.png` });
       }
+      await env.withSecurityRulesDisabled(ctx => updateDoc(doc(ctx.firestore(),'households/home/access/roster'),
+        'ownerUid',members[1].uid,
+        'members.'+members[0].uid+'.role','member',
+        'members.'+members[1].uid+'.role','owner'));
+      await expect(page.locator('#familyDialog')).toBeHidden();
+      await expect(page.locator('#familyInvitations')).toBeEmpty();
+      await page.locator('#openFamily').click();
+      await expect(page.locator('#familyList')).toContainText('راشد الاختبار');
+      await expect(page.locator('#familyCreateInvite')).toBeHidden();
       await page.locator('#closeFamily').click();
 
       await page.locator('#openHouseholdPicker').click();

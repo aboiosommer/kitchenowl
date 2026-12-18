@@ -432,7 +432,7 @@ export const english = Object.freeze({
   "اسمك في البيت": "Your name in this household",
   "إنشاء البيت": "Create household",
   "جارٍ إنشاء البيت…": "Creating household…",
-  "تعذر إنشاء البيت. تأكد من تأكيد البريد الإلكتروني وحاول مجدداً.": "Could not create the household. Confirm your email is verified and try again.",
+  "تعذر إنشاء البيت. يجب تأكيد البريد وموافقة مسؤول النظام.": "Household creation requires a verified email and system operator approval.",
   "نقل الملكية": "Transfer ownership",
   "نقل ملكية البيت إلى هذا الفرد؟ ستتحول صلاحيتك إلى مسؤول.": "Transfer household ownership to this person? Your role will become Administrator.",
   "مغادرة البيت": "Leave household",

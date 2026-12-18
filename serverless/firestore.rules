@@ -178,13 +178,15 @@ service cloud.firestore {
       let uid = next.lastChangedUid;
       let before = old.members.get(uid, {});
       let after = next.members.get(uid, {});
-      let isOwner = role(household) == 'owner';
+      let isOwner = request.auth.uid == old.ownerUid && role(household) == 'owner';
       let adding = before.keys().size() == 0;
       let removing = after.keys().size() == 0;
       let transferring = isOwner && uid != old.ownerUid && uid in old.members &&
         next.ownerUid == uid &&
         next.members.diff(old.members).affectedKeys().hasOnly([old.ownerUid, uid]) &&
         next.members.diff(old.members).affectedKeys().hasAll([old.ownerUid, uid]) &&
+        fields(next.members[uid],['name','role','invitationId']) &&
+        fields(next.members[old.ownerUid],['name','role','invitationId']) &&
         next.members[uid].role == 'owner' &&
         next.members[uid].name == old.members[uid].name &&
         next.members[uid].invitationId == old.members[uid].invitationId &&
@@ -199,7 +201,7 @@ service cloud.firestore {
         next.schema == 1 && old.schema == 1 && next.updatedAt == request.time &&
         uid is string && uid.matches('^[A-Za-z0-9_-]{1,128}$') &&
         next.members is map && next.members.size() > 0 && next.members.size() <= 10 &&
-        (transferring || leaving || (
+        (transferring || leaving || (manager(household) &&
           uid != old.ownerUid && uid != request.auth.uid && next.ownerUid == old.ownerUid &&
           next.members.diff(old.members).affectedKeys().hasOnly([uid]) &&
           next.members.diff(old.members).affectedKeys().hasAll([uid]) &&
@@ -222,7 +224,8 @@ service cloud.firestore {
     }
     function validNewInvitation(i) {
       return fields(i,['schema','email','displayName','state','recipientUid','createdBy','createdAt','updatedAt','expiresAt']) &&
-        i.schema == 1 && text(i.email,254) && i.email.matches('^[^ @]+@[^ @]+[.][^ @]+$') &&
+        i.schema == 1 && text(i.email,254) && i.email == i.email.lower() &&
+        i.email.matches('^[^ @]+@[^ @]+[.][^ @]+$') &&
         text(i.displayName,60) && i.displayName.size() > 0 && i.state == 'pending' &&
         i.recipientUid == null && i.createdBy == request.auth.uid && i.createdAt == request.time &&
         i.updatedAt == request.time && i.expiresAt is timestamp &&
@@ -239,9 +242,34 @@ service cloud.firestore {
             !(old.recipientUid in get(rosterPath(household)).data.members) &&
             getAfter(rosterPath(household)).data.members[old.recipientUid].invitationId == inviteId))));
     }
+    function invitationLock(household, emailHash) {
+      return /databases/$(database)/documents/households/$(household)/invitationLocks/$(emailHash);
+    }
+    function invitationRate(household) {
+      return /databases/$(database)/documents/households/$(household)/invitationControls/rate;
+    }
+    function currentInvitationWrite(household, inviteId) {
+      let path = invitationPath(household, inviteId);
+      return id(inviteId) && !exists(path) && getAfter(path).data.createdAt == request.time;
+    }
+    function validInvitationLock(household, emailHash, next) {
+      return fields(next,['inviteId','updatedAt']) && next.updatedAt == request.time &&
+        currentInvitationWrite(household,next.inviteId) &&
+        hashing.sha256(getAfter(invitationPath(household,next.inviteId)).data.email).toHexString() == emailHash;
+    }
+    function activeInvitation(household, inviteId) {
+      let invite = get(invitationPath(household,inviteId)).data;
+      return invite.state in ['pending','requested'] && invite.expiresAt > request.time;
+    }
+    function reservedHousehold(household) {
+      return get(/databases/$(database)/documents/householdCreationPermits/$(request.auth.uid)).data.householdId == household;
+    }
     function validNewRoster(household, d) {
       return isAuthenticated() && request.auth.token.get('email_verified',false) == true &&
         household != 'home' && id(household) && !exists(rosterPath(household)) &&
+        reservedHousehold(household) &&
+        getAfter(/databases/$(database)/documents/households/$(household)/settings/profile).data.updatedAt == request.time &&
+        household in getAfter(/databases/$(database)/documents/householdDirectories/$(request.auth.uid)).data.householdIds &&
         fields(d,['schema','ownerUid','members','updatedAt','lastChangedUid']) &&
         d.schema == 1 && d.ownerUid == request.auth.uid && d.lastChangedUid == request.auth.uid &&
         d.updatedAt == request.time && d.members is map && d.members.size() == 1 &&
@@ -251,7 +279,7 @@ service cloud.firestore {
         d.members[request.auth.uid].role == 'owner' && d.members[request.auth.uid].invitationId == null;
     }
     // Tenant creation and the home migration marker are operator-managed for 'home';
-    // verified users may create isolated secondary households with a 20-char ID.
+    // The operator reserves one secondary household ID per approved founder.
     // Only this tenant's roster authorizes access to its display settings.
     // User-scoped directory hints. The household roster remains the sole authority.
     match /householdDirectories/{uid} {
@@ -261,9 +289,15 @@ service cloud.firestore {
         request.resource.data.updatedAt == request.time &&
         request.resource.data.householdIds is list && request.resource.data.householdIds.size() <= 10;
     }
+    match /householdCreationPermits/{uid} {
+      allow get: if isAuthenticated() && request.auth.uid == uid;
+    }
     match /households/{household}/settings/profile {
       allow get: if memberOf(household);
-      allow create, update: if manager(household) &&
+      allow create, update: if (manager(household) ||
+          (isAuthenticated() && household != 'home' && id(household) &&
+            !exists(rosterPath(household)) && reservedHousehold(household) &&
+            getAfter(rosterPath(household)).data.ownerUid == request.auth.uid)) &&
         fields(request.resource.data,['name','updatedAt']) &&
         text(request.resource.data.name,80) && request.resource.data.name.matches('.*[^ ].*') &&
         request.resource.data.updatedAt == request.time;
@@ -276,8 +310,22 @@ service cloud.firestore {
     match /households/{household}/invitations/{inviteId} {
       allow get: if validHouseholdId(household) && (manager(household) || verifiedRecipient(resource.data));
       allow list: if manager(household) && request.query.limit <= 25;
-      allow create: if manager(household) && id(inviteId) && validNewInvitation(request.resource.data);
+      allow create: if manager(household) && id(inviteId) && validNewInvitation(request.resource.data) &&
+        getAfter(invitationLock(household,hashing.sha256(request.resource.data.email).toHexString())).data ==
+          {'inviteId':inviteId,'updatedAt':request.time} &&
+        getAfter(invitationRate(household)).data == {'inviteId':inviteId,'updatedAt':request.time};
       allow update: if validHouseholdId(household) && validInvitationChange(household,inviteId,resource.data,request.resource.data);
+    }
+    match /households/{household}/invitationLocks/{emailHash} {
+      allow create: if manager(household) && validInvitationLock(household,emailHash,request.resource.data);
+      allow update: if manager(household) && !activeInvitation(household,resource.data.inviteId) &&
+        validInvitationLock(household,emailHash,request.resource.data);
+    }
+    match /households/{household}/invitationControls/rate {
+      allow create, update: if manager(household) &&
+        (!exists(invitationRate(household)) || resource.data.updatedAt + duration.value(10,'s') <= request.time) &&
+        fields(request.resource.data,['inviteId','updatedAt']) && request.resource.data.updatedAt == request.time &&
+        currentInvitationWrite(household,request.resource.data.inviteId);
     }
 
     match /households/{household}/items/{itemId} {
