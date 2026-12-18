@@ -41,6 +41,7 @@ const categoryLabel = category => tr(category.replace(/^[^\p{L}\p{N}]+/u, ''));
 const displayName = item => englishUi() ? item.nameEn || item.nameAr : item.nameAr;
 const busy = new Set();
 let waitingForReload=false, protectedNavigation=false, authSubmissionPending=false;
+let authInitialized=false;
 let guestLanguageChoice=null;
 let householdDisplayName=null;
 let current = null, session = 0, stop = null, stopRoster = null, allowed = false, online = false;
@@ -1262,17 +1263,19 @@ function subscribe(user) {
   $('openFamilyRedeem').hidden = !householdId;
   $('search').value = '';
   $('customName').value = '';
-  $('email').value = '';
-  $('resetEmail').value = '';
-  $('password').value = '';
-  $('rememberMe').checked = false;
+  if (authInitialized || user) {
+    $('email').value = '';
+    $('resetEmail').value = '';
+    $('password').value = '';
+    $('rememberMe').checked = false;
+    $('password').type = 'password';
+    $('showPassword').setAttribute('aria-pressed', 'false');
+    $('showPassword').setAttribute('aria-label', tr('إظهار كلمة المرور'));
+    selectAuth(false);
+  }
   clearCatalogView();
   if (catalogState==='ready') renderCategories();
   $('favoritesOnly').checked = false;
-  $('password').type = 'password';
-  $('showPassword').setAttribute('aria-pressed', 'false');
-  $('showPassword').setAttribute('aria-label', tr('إظهار كلمة المرور'));
-  selectAuth(false);
   selectTab('shopping');
   selectHistory('completed');
   selectShoppingView('pending');
@@ -1410,7 +1413,13 @@ $('accountLanguage').onchange = event => {
   render();
   notice();
 };
-onAuthStateChanged(auth, user=>subscribe(user));
+onAuthStateChanged(auth, user=>{
+  subscribe(user);
+  if (!authInitialized) {
+    authInitialized=true;
+    $('login').querySelector('[type=submit]').disabled=false;
+  }
+});
 // A restored page may predate a household switch, sign-out, or revocation.
 window.addEventListener('pagehide', event => {
   if (event.persisted) $('home').hidden = true;

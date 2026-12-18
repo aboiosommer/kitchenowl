@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
@@ -12,12 +13,18 @@ const stamp=async dir=>(await readFile(resolve(dir,'service-worker.js'),'utf8'))
   .match(/(?:const version = |const cacheName = prefix \+ )'([0-9a-f]+)'/)[1];
 const baseline=await stamp(before), candidate=await stamp(after);
 assert.notEqual(baseline,candidate);
+const digest=async (dir,file)=>createHash('sha256').update(await readFile(resolve(dir,file))).digest('hex');
+const probes=await Promise.all(['index.html','app.js','style.css','photo-credits.html'].map(async file=>({
+  file, oldDigest:await digest(before,file), newDigest:await digest(after,file),
+})));
+const probe=probes.find(({oldDigest,newDigest})=>oldDigest!==newDigest);
+assert.ok(probe,'An eager asset must differ between the test releases');
 let served=before, disconnected=false, mismatched=false;
 const server=createServer(async(req,res)=>{
   const file=new URL(req.url,'http://127.0.0.1').pathname.slice(1)||'index.html';
   if (disconnected || !/^[a-z0-9._-]+$/i.test(file)) return res.writeHead(503).end();
   try {
-    const directory=mismatched && file==='photo-credits.html'?before:served;
+    const directory=mismatched && file===probe.file?before:served;
     const body=await readFile(resolve(directory,file));
     res.writeHead(200,{'Content-Type':mime[extname(file)]??'application/octet-stream','Cache-Control':'no-store'}).end(body);
   } catch { res.writeHead(404).end(); }
@@ -26,13 +33,16 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const base='http://127.0.0.1:'+server.address().port+'/';
 
 async function waitForRelease(page, id, newRelease) {
-  await expect.poll(async()=>page.evaluate(async ({id,newRelease})=>{
+  await expect.poll(async()=>page.evaluate(async ({id,newRelease,probe})=>{
     const registration=await navigator.serviceWorker.getRegistration();
     const controller=navigator.serviceWorker.controller;
     if(!registration || !controller || controller!==registration.active || controller.state!=='activated')return false;
     const cacheName='manzil-static-'+id;
-    const credits=await caches.match(new URL('photo-credits.html',location.href),{cacheName});
-    if(!credits || (await credits.text()).includes('Khalal dates')!==newRelease)return false;
+    const cached=await caches.match(new URL(probe.file,location.href),{cacheName});
+    if(!cached)return false;
+    const bytes=await crypto.subtle.digest('SHA-256',await cached.arrayBuffer());
+    const hash=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+    if(hash!==(newRelease?probe.newDigest:probe.oldDigest))return false;
     if(!newRelease)return true;
     const channel=new MessageChannel();
     return new Promise(resolve=>{
@@ -40,7 +50,7 @@ async function waitForRelease(page, id, newRelease) {
       channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();resolve(event.data===id);};
       controller.postMessage('manzil:release',[channel.port2]);
     });
-  },{id,newRelease}).catch(error=>{
+  },{id,newRelease,probe}).catch(error=>{
     if(/context was destroyed/i.test(error.message))return false;
     throw error;
   }),{timeout:20000}).toBe(true);
@@ -52,9 +62,10 @@ async function offlineInFreshTab(context, newRelease, label) {
   try {
     await page.goto(base+'?probe='+label);
     await page.locator('#login').waitFor({state:'visible'});
-    const result=await page.evaluate(async()=>{
-      const response=await fetch('./photo-credits.html',{cache:'no-store'});
-      const body=await response.text();
+    const result=await page.evaluate(async file=>{
+      const response=await fetch('./'+file,{cache:'no-store'});
+      const bytes=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+      const hash=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
       const names=await caches.keys();
       let worker=null;
       const controller=navigator.serviceWorker.controller;
@@ -66,10 +77,10 @@ async function offlineInFreshTab(context, newRelease, label) {
           controller.postMessage('manzil:release',[chan.port2]);
         });
       }
-      return {status:response.status,previous:!body.includes('Khalal dates'),names,worker};
-    });
+      return {status:response.status,hash,names,worker};
+    },probe.file);
     console.log(label,JSON.stringify(result));
-    assert.deepEqual([result.status,!result.previous],[200,newRelease],label);
+    assert.deepEqual([result.status,result.hash],[200,newRelease?probe.newDigest:probe.oldDigest],label);
   } finally { await page.close(); disconnected=false; }
 }
 

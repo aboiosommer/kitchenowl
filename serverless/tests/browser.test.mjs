@@ -340,8 +340,26 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
     try {
       const context=await browser.newContext(name==='WebKit'?devices['iPhone 13']:{viewport:{width:390,height:844}});
       const page=await context.newPage();
-      await page.goto(base+'/?household=east');
-      await signIn(page,other);
+      let releaseBundle;
+      const bundleReady = new Promise(resolve => { releaseBundle = resolve; });
+      await page.route('**/app.js', async route => {
+        await bundleReady;
+        await route.continue();
+      }, { times: 1 });
+      const submit=page.locator('#login button[type=submit]');
+      try {
+        await page.goto(base+'/?household=east', { waitUntil: 'commit' });
+        await page.locator('#email').fill(other.email);
+        await page.locator('#password').fill(other.password);
+        await expect(submit).toBeDisabled();
+      } finally {
+        releaseBundle();
+      }
+      await expect(submit).toBeEnabled();
+      await expect(page.locator('#email')).toHaveValue(other.email);
+      assert.equal(await page.locator('#password').inputValue() === other.password, true,
+        'The initial guest callback preserves the password typed while the page was loading');
+      await submit.click();
       await expect(page.locator('#householdLabel')).toHaveText('البيت الشرقي');
       await expect(page.locator('#pending')).toContainText('البيت الشرقي');
       await page.locator('[data-tab="account"]').click();
