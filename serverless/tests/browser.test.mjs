@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { chromium, webkit, devices, expect } from '@playwright/test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, deleteField, getDocFromServer, setDoc, updateDoc } from 'firebase/firestore';
+import { publishRelease } from '../ops/publish-release.mjs';
 
 const projectId = 'demo-manzil';
 const authHost = 'http://127.0.0.1:9099';
@@ -588,6 +589,49 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await a.locator('label.favorite-filter').click();
       await expect(a.locator('#favoritesOnly')).toBeChecked();
       await expect(a.locator('#cards .product')).toHaveCount(0);
+    } finally {
+      await browser.close();
+    }
+  });
+
+  test(name + ' displays Arabic release notifications, persists per-user read state, and renders mobile RTL', {timeout: 60000}, async () => {
+    await env.clearFirestore();
+    await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'households/home'), { memberUids: [members[0].uid, members[1].uid] }));
+    await publishRelease({
+      releaseId: 'v2-7-1-test',
+      version: '2.7.1',
+      publishedAt: new Date(Date.now() - 60000).toISOString(),
+      titleAr: 'تحسين استقرار تسجيل الدخول',
+      summaryAr: 'يعزز التحديث موثوقية تهيئة المصادقة ويحفظ المدخلات.',
+      improvementsAr: ['منع الإرسال قبل اكتمال تهيئة الجلسة'],
+      fixesAr: ['تثبيت حقول الإدخال أثناء التحميل البطيء'],
+    }, { emulator: true, project: projectId });
+
+    const browser = await engine.launch(name === 'Chromium' && process.env.MANZIL_CHROME ? { executablePath: process.env.MANZIL_CHROME } : {});
+    try {
+      const ctxA = await browser.newContext(name === 'WebKit' ? devices['iPhone 13'] : { viewport: { width: 390, height: 844 } });
+      const pageA = await ctxA.newPage();
+      await pageA.goto(base);
+      await signIn(pageA, members[0]);
+      await expect(pageA.locator('#notificationCount')).toHaveText('١', { timeout: 15000 });
+      await pageA.locator('#openNotifications').click();
+      await expect(pageA.locator('#notificationItems .notification-release')).toContainText('تحسين استقرار تسجيل الدخول');
+      await expect(pageA.locator('#notificationItems .notification-release')).toContainText('2.7.1');
+      if (process.env.MANZIL_RELEASE_SCREENSHOT_DIR) {
+        await pageA.locator('#notificationDialog').screenshot({ path: process.env.MANZIL_RELEASE_SCREENSHOT_DIR + `/release-notifications-${name.toLowerCase()}-ar.png` });
+      }
+      await pageA.locator('#notificationItems .notification-release .notification-read').click();
+      await expect(pageA.locator('#notificationItems .notification-release.notification-unread')).toHaveCount(0);
+      await expect(pageA.locator('#notificationCount')).toBeHidden();
+      await pageA.reload();
+      await expect(pageA.locator('#connection')).toHaveText('متصل', { timeout: 15000 });
+      await expect(pageA.locator('#notificationCount')).toBeHidden();
+
+      const ctxB = await browser.newContext(name === 'WebKit' ? devices['iPhone 13'] : { viewport: { width: 390, height: 844 } });
+      const pageB = await ctxB.newPage();
+      await pageB.goto(base);
+      await signIn(pageB, members[1]);
+      await expect(pageB.locator('#notificationCount')).toHaveText('١', { timeout: 15000 });
     } finally {
       await browser.close();
     }

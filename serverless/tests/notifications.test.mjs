@@ -6,6 +6,7 @@ import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimest
 import { changeNotificationState, changeReleaseReadState, maximumReadIds, maximumReleaseReadIds,
   notificationFor, notificationIsRead, notificationReadState, notificationsForUser,
   releaseIsRead, releaseNotificationFor, releaseReadState } from '../public/notifications.js';
+import { publishRelease, validateReleasePayload } from '../ops/publish-release.mjs';
 
 const home='households/home';
 let env;
@@ -124,4 +125,27 @@ test('release notifications enforce admin-only publication, per-user privacy, an
   assert.deepEqual(markedAll.readIds, []);
   assert.equal(releaseIsRead(parsed, markedAll), true);
   await assertFails(deleteDoc(alphaRelState));
+});
+
+test('publishRelease supports dry-run validation, idempotent retry, and rejects sensitive strings', async () => {
+  const sample = {
+    releaseId: 'v2-7-2-rel',
+    version: '2.7.2',
+    publishedAt: '2026-12-18T18:00:00Z',
+    titleAr: 'إعلان اختباري للإصدار',
+    summaryAr: 'تحسينات عامة في تجربة الاستخدام.',
+    featuresAr: ['إشعارات الإصدارات الجديدة'],
+    improvementsAr: ['تحسين استقرار الدخول'],
+    fixesAr: ['إصلاح عرض البطاقات'],
+  };
+  const dry = await publishRelease(sample, { dryRun: true, emulator: true, project: 'demo-manzil' });
+  assert.equal(dry.status, 'dry-run-valid');
+  assert.throws(() => validateReleasePayload({ ...sample, summaryAr: 'leak households/home/items' }));
+  assert.throws(() => validateReleasePayload({ ...sample, releaseId: 'INVALID/ID' }));
+
+  const first = await publishRelease(sample, { emulator: true, project: 'demo-manzil' });
+  assert.equal(first.status, 'published');
+  const retry = await publishRelease(sample, { emulator: true, project: 'demo-manzil' });
+  assert.equal(retry.status, 'already-published');
+  await assert.rejects(() => publishRelease({ ...sample, summaryAr: 'changed' }, { emulator: true, project: 'demo-manzil' }));
 });

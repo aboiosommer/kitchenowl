@@ -396,3 +396,5 @@ html[lang=en] .auth { font-family:system-ui,-apple-system,sans-serif }
 }
 .notification-release { border-inline-start:3px solid var(--action);padding-inline-start:10px }
 .notification-release-summary { margin:4px 0 0;font-size:.9rem;line-height:1.45 }
+.notification-release-list { margin:6px 0;padding-inline-start:18px;font-size:.86rem;line-height:1.45 }
+.notification-release-tag { display:inline-block;padding:1px 6px;border-radius:6px;background:var(--active);color:var(--action);font-size:.78rem;font-weight:700 }

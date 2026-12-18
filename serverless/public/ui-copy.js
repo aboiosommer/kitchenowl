@@ -425,4 +425,7 @@ export const english = Object.freeze({
   "العناية الشخصية": "Personal care",
   "تحديث التطبيق": "App update",
   "إصدار": "Version",
+  "جديد": "New",
+  "تحسين": "Improvement",
+  "إصلاح": "Fix",
 });

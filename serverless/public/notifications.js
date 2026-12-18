@@ -1,5 +1,5 @@
 import { englishUi,localFormatter,tr,unreadLabel } from './localization.js';
-import { collection, doc, getDocsFromServer, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter, where } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter } from 'firebase/firestore';
 
 export const notificationPageSize = 21;
 export const maximumReadIds = 100;
@@ -79,6 +79,10 @@ export function releaseReadState(value) {
   };
 }
 
+function releaseBullets(list) {
+  return Array.isArray(list) ? list.filter(item => typeof item === 'string' && item.trim() && item.length <= 160).slice(0, 5) : [];
+}
+
 export function releaseNotificationFor(id, data) {
   if (!releaseIdPattern.test(id) || data?.active !== true || !data?.publishedAt?.toDate ||
       typeof data.version !== 'string' || !data.version || data.version.length > 32 ||
@@ -87,6 +91,9 @@ export function releaseNotificationFor(id, data) {
   return {
     id, isRelease: true, version: data.version,
     titleAr: data.titleAr, summaryAr: data.summaryAr,
+    featuresAr: releaseBullets(data.featuresAr),
+    improvementsAr: releaseBullets(data.improvementsAr),
+    fixesAr: releaseBullets(data.fixesAr),
     titleEn: typeof data.titleEn === 'string' ? data.titleEn : '',
     summaryEn: typeof data.summaryEn === 'string' ? data.summaryEn : '',
     at: data.publishedAt,
@@ -119,8 +126,8 @@ export function initializeNotifications({db, household, allowed, online, open, g
   const bell=$('openNotifications'), badge=$('notificationCount'), markAll=$('readAllNotifications');
   const more=$('moreNotifications'), form=$('notificationPreferences');
   const feed=collection(db,'households',household,'activity');
-  const releasesQuery=query(collection(db,'appReleases'),where('active','==',true),orderBy('publishedAt','desc'),limit(5));
-  let uid=null, generation=0, view=0, stopFeed, stopState, stopReleases, stopReleaseState;
+  const releasesQuery=query(collection(db,'appReleases'),orderBy('publishedAt','desc'),limit(5));
+  let uid=null, generation=0, view=0, stopFeed, stopState, stopReleaseState;
   let latest=[], releases=[], older=new Map(), anchor=null, latestAnchor=null, cursor=null, feedReady=false, stateReady=false, releaseStateReady=false;
   let historyEnd=false, statusError='', paging=false, saving=false, failed=false;
   let state=notificationReadState();
@@ -178,9 +185,26 @@ export function initializeNotifications({db, household, allowed, online, open, g
         const heading=element('strong',null,tr('تحديث التطبيق')+' · '+tr('إصدار')+' '+entry.version);
         const titleText=element('div',null,(englishUi() && entry.titleEn ? entry.titleEn : entry.titleAr));
         const summaryText=element('p','notification-release-summary muted',(englishUi() && entry.summaryEn ? entry.summaryEn : entry.summaryAr));
+        const sections = [
+          ['جديد', entry.featuresAr],
+          ['تحسين', entry.improvementsAr],
+          ['إصلاح', entry.fixesAr],
+        ].filter(([, items]) => items.length);
         const time=element('time','muted',timestamps.format(entry.at.toDate()));
         time.dateTime=entry.at.toDate().toISOString();
-        body.append(heading,titleText,summaryText,time);
+        body.append(heading,titleText,summaryText);
+        if (sections.length) {
+          const highlights=element('ul','notification-release-list');
+          for (const [tag, items] of sections) {
+            for (const text of items) {
+              const li=element('li');
+              li.append(element('span','notification-release-tag',tr(tag)), document.createTextNode(' ' + text));
+              highlights.append(li);
+            }
+          }
+          body.append(highlights);
+        }
+        body.append(time);
         row.append(visual,body);
         if (!read) {
           const readButton=button(tr('تمييز كمقروء'),()=>writeRelease({entry}),'text-button notification-read');
@@ -248,11 +272,11 @@ export function initializeNotifications({db, household, allowed, online, open, g
       releaseStateReady=true;
       paint();
     }, ()=>{});
-    stopReleases=onSnapshot(releasesQuery,watch,snapshot=>{
-      if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+    getDocsFromServer(releasesQuery).then(snapshot=>{
+      if (!guard()) return;
       releases=snapshot.docs.map(doc=>releaseNotificationFor(doc.id,doc.data())).filter(Boolean);
       paint();
-    }, ()=>{});
+    }).catch(()=>{});
     stopFeed=onSnapshot(query(feed,orderBy('at','desc'),limit(notificationPageSize)),watch,snapshot=>{
       if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
       if (feedReady && !snapshot.docChanges().length) return;
@@ -340,8 +364,8 @@ export function initializeNotifications({db, household, allowed, online, open, g
 
   function clear() {
     generation++;
-    stopFeed?.(); stopState?.(); stopReleases?.(); stopReleaseState?.();
-    stopFeed=stopState=stopReleases=stopReleaseState=null;
+    stopFeed?.(); stopState?.(); stopReleaseState?.();
+    stopFeed=stopState=stopReleaseState=null;
     uid=null; latest=[]; releases=[]; anchor=latestAnchor=null; feedReady=stateReady=releaseStateReady=false; statusError=''; saving=failed=false;
     resetPage(); state=notificationReadState(); releaseState=releaseReadState();
     form.dataset.dirty='false';

@@ -1,7 +1,7 @@
 name: Manzil Firebase feasibility
 on:
   push:
-    branches: ['manzil/serverless-firebase', 'manzil/ui-professional', 'manzil/smart-shopping-v2', 'manzil/priority-performance-hotfix', 'manzil/household-identity', 'manzil/notification-center', 'manzil/v24-catalog-illustrations', 'manzil/v24-tenant-activation', 'manzil/v25-typography-favorites', 'manzil/v25-bilingual', 'manzil/v25-product-photography', 'manzil/v25-product-varieties', 'manzil/kuwait-photo-rollout', 'manzil/kuwait-photo-batch-2', 'manzil/v26-barcode-release', 'manzil/v26-kuwait-photo-batch-3', 'manzil/v26-smart-recognition', 'manzil/v27-premium-auth', 'manzil/catalog-safe-upgrade', 'manzil/catalog-commercial-discovery', 'manzil/iphone-auth-polish', 'manzil/kuwait-coverage-pilot', 'manzil/v25-product-varieties', 'manzil/auth-startup-race']
+    branches: ['manzil/serverless-firebase', 'manzil/ui-professional', 'manzil/smart-shopping-v2', 'manzil/priority-performance-hotfix', 'manzil/household-identity', 'manzil/notification-center', 'manzil/v24-catalog-illustrations', 'manzil/v24-tenant-activation', 'manzil/v25-typography-favorites', 'manzil/v25-bilingual', 'manzil/v25-product-photography', 'manzil/v25-product-varieties', 'manzil/kuwait-photo-rollout', 'manzil/kuwait-photo-batch-2', 'manzil/v26-barcode-release', 'manzil/v26-kuwait-photo-batch-3', 'manzil/v26-smart-recognition', 'manzil/v27-premium-auth', 'manzil/catalog-safe-upgrade', 'manzil/catalog-commercial-discovery', 'manzil/iphone-auth-polish', 'manzil/kuwait-coverage-pilot', 'manzil/v25-product-varieties', 'manzil/auth-startup-race', 'manzil/release-notifications']
     paths: ['serverless/**', '.github/workflows/manzil-firebase.yml']
 permissions:
   contents: read
