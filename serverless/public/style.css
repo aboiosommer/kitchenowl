@@ -369,3 +369,24 @@ html[lang=en] .auth { font-family:system-ui,-apple-system,sans-serif }
 @media (min-width:720px) and (min-height:780px) {
   body:has(#authShell:not([hidden])) main { padding-block-start:calc(var(--safe-top) + 28px) }
 }
+
+.commercial-launch { margin-block:8px }
+.commercial-filters { display:grid;grid-template-columns:1fr;gap:6px;margin-block:8px }
+@media (min-width:560px) {
+  .commercial-filters { grid-template-columns:minmax(0,3fr) minmax(0,2fr) }
+}
+.commercial-filters label { min-inline-size:0 }
+.commercial-grid { display:grid;gap:10px }
+.commercial-card { display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;
+  padding:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px }
+.commercial-image { display:grid;place-items:center;aspect-ratio:1;background:var(--active);
+  border-radius:10px;color:var(--action);overflow:hidden }
+.commercial-image img { display:block;inline-size:100%;block-size:100%;object-fit:contain }
+.commercial-image .icon { inline-size:25px;block-size:25px }
+.commercial-body { min-inline-size:0 }
+.commercial-actions { display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-block-start:4px }
+.commercial-actions .secondary { font-size:.8rem;padding:.35rem .48rem;min-block-size:44px }
+
+.category-visual {display:flex;align-items:center;gap:12px;padding:8px 12px;margin-block:6px 12px;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.category-visual .catalog-thumbnail {inline-size:88px;block-size:60px;flex:none}

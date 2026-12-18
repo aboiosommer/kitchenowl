@@ -1,8 +1,7 @@
 // Fetch the shared registry only after a household lookup misses a valid GTIN.
 let pendingPackages;
 
-export async function lookupVerifiedPackage(code) {
-  if (code.format !== 'GTIN') return null;
+export function loadVerifiedPackages() {
   pendingPackages ??= fetch('./verified-packages-v1.json', { signal: AbortSignal.timeout(5000) })
     .then(async response => {
       if (!response.ok) throw new Error('Verified package catalogue unavailable');
@@ -16,6 +15,11 @@ export async function lookupVerifiedPackage(code) {
       pendingPackages = undefined;
       throw error;
     });
-  const packages = await pendingPackages;
+  return pendingPackages;
+}
+
+export async function lookupVerifiedPackage(code) {
+  if (code.format !== 'GTIN') return null;
+  const packages = await loadVerifiedPackages();
   return Object.hasOwn(packages, code.id) ? packages[code.id] : null;
 }

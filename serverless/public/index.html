@@ -133,12 +133,14 @@
           <button type="button" data-catalog-view="recent" aria-pressed="false">اشتُريت حديثاً</button>
           <button type="button" data-catalog-view="frequent" aria-pressed="false">الأكثر تكراراً</button>
         </div>
+        <button id="commercialLaunch" class="secondary commercial-launch" type="button" aria-haspopup="dialog" aria-controls="commercialDialog"><svg class="icon" aria-hidden="true"><use href="#i-jar"/></svg>العبوات الموثقة</button>
         <div id="categories" class="catalog-categories" aria-label="أقسام الدليل"></div>
         <div class="filters">
           <label class="category-field" id="subcategoryField" hidden>القسم الفرعي<select id="subcategory" name="subcategory"><option value="">كل الأقسام الفرعية</option></select></label>
           <label class="favorite-filter"><input class="sr-only" type="checkbox" id="favoritesOnly"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> المفضلة فقط</label>
           <p id="catalogCount" class="muted" aria-live="polite" tabindex="-1"></p>
         </div>
+        <aside id="categoryVisual" class="category-visual" hidden></aside>
         <div id="cards" class="catalog-grid"></div>
         <div class="catalog-pagination"><button id="catalogPrevious" type="button" class="secondary" hidden>السابق</button><button id="catalogMore" type="button" class="secondary" hidden>التالي</button></div>
       </section>
@@ -174,6 +176,18 @@
       </nav>
     </section>
     <div id="addStatus" class="add-status rows" role="status" aria-live="polite" hidden></div>
+    <dialog id="commercialDialog" aria-labelledby="commercialHeading">
+      <div class="dialog-head"><h2 id="commercialHeading">العبوات الموثقة</h2><button id="commercialClose" class="icon-button" type="button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <label for="commercialSearch">اسم العبوة أو النوع أو الحجم أو الباركود</label>
+      <input type="search" id="commercialSearch" autocomplete="off" enterkeyhint="search">
+      <div class="commercial-filters">
+        <label for="commercialCategory">القسم<select id="commercialCategory"></select></label>
+        <label for="commercialBrand">العلامة التجارية<select id="commercialBrand"></select></label>
+      </div>
+      <p class="muted" id="commercialStatus" role="status"></p>
+      <div class="commercial-grid" id="commercialCards"></div>
+      <div class="catalog-pagination"><button id="commercialPrevious" type="button" class="secondary" hidden>السابق</button><button id="commercialNext" type="button" class="secondary" hidden>التالي</button></div>
+    </dialog>
     <dialog id="barcodeDialog" aria-labelledby="barcodeHeading">
       <div class="dialog-head"><h2 id="barcodeHeading">قراءة الباركود</h2><button id="closeBarcode" class="icon-button" type="button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <button id="barcodeCamera" type="button" class="secondary">استخدم الكاميرا</button>

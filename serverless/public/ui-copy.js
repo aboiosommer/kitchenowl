@@ -1,5 +1,15 @@
 // Arabic source copy and English UI equivalents.
 export const english = Object.freeze({
+  "العبوات الموثقة": "Verified packages",
+  "اسم العبوة أو النوع أو الحجم أو الباركود": "Name, variety, size or barcode",
+  "كل العلامات التجارية": "All brands",
+  "القسم": "Category",
+  "كل الأقسام": "All categories",
+  "جارٍ تحميل العبوات…": "Loading verified packages…",
+  "تعذر تحميل العبوات. أعد المحاولة.": "Could not load packages. Try again.",
+  "لا توجد عبوات تطابق البحث.": "No packages match your search.",
+  "أضف الغرض العام": "Add generic item",
+  "المفضلة للغرض العام": "Favorite generic item",
   "كل احتياجات بيتك، تحت السيطرة.": "All your household needs, under control.",
   "تذكّرني": "Remember me",
   "أبقني مسجلاً للدخول على هذا الجهاز.": "Keep me signed in on this device.",
