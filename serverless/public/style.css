@@ -369,3 +369,10 @@ html[lang=en] .auth { font-family:system-ui,-apple-system,sans-serif }
 @media (min-width:720px) and (min-height:780px) {
   body:has(#authShell:not([hidden])) main { padding-block-start:calc(var(--safe-top) + 28px) }
 }
+
+.pack-row {display:grid;gap:4px;padding-block:6px;min-inline-size:0}
+.pack-row .secondary,.pack-preview button,.product .pack-picker {inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.pack-preview {min-inline-size:0;text-align:center}
+.pack-preview button,.product .pack-picker,.pack-preview a {min-block-size:44px;padding:6px;background:transparent;color:var(--action);font-size:.8rem;line-height:1.45}
+.pack-preview img {display:block;inline-size:100%;block-size:138px;object-fit:contain;background:white;border-radius:10px}
+.pack-preview a {display:grid;place-items:center}
