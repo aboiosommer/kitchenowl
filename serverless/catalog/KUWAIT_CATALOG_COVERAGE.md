@@ -1,5 +1,13 @@
 # Kuwait catalogue coverage on 18 December 2026
 
+## Live increment
+
+Hosting release `1797579572847000` added eight packages and 35 original generated category compositions. All 23 main categories and 26 of 79 subcategories have imagery. The remaining 53 subcategories use earlier fallback artwork. The 35 originals produce 70 WebP derivatives at 120 and 240 pixels across 181,958 bytes. The application requests the selected category image on demand. It retains 36 unique licensed generic product photographs with 72 derivatives. [Category provenance](https://manzil-bdcbf.web.app/catalog-media/category-originals.json) [Photo credits](https://manzil-bdcbf.web.app/photo-credits.html)
+
+The commercial registry contains 11 exact verified packages. The pilot contains 5 dairy and 4 bakery packages against 50 per group. Image approval and price approval remain empty for the eight new packs. The [permission drafts](MANUFACTURER_AND_RETAILER_PERMISSION_DRAFTS.md) cover data and image rights separately. The drafts are ready for owner review. See the [pilot evidence](KUWAIT_DAIRY_BAKERY_PILOT.md) for held candidates.
+
+## Previous discovery baseline
+
 The published discovery release includes 36 unique, licensed generic product photos, 72 WebP derivatives, three verified commercial package records and no approved commercial pack shots. The new generic visual depicts Khalal dates in Kuwait. The new verified package is the KFMB 5 kg flour pack, distinct from the 1 kg pack. Published prices await verified, permissioned observations. [Live credits](https://manzil-bdcbf.web.app/photo-credits.html) [Retail pack evidence](https://gcc.luluhypermarket.com/en-kw/kfmb-patent-flour-5-kg/p/301134/)
 
 Six of 23 main category slots and eight of 79 subcategory slots reuse existing licensed photographs. Reused images do not increase unique photography counts. The remaining 17 main and 71 subcategory slots retain the existing fallback. The first commercial milestone has 247 records remaining. The 1,000 and 5,000 milestones require permissioned source batches and a sharded delivery benchmark.

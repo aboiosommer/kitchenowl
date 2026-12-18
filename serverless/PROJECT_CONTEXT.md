@@ -1,5 +1,15 @@
 # MANZIL project context
 
+## 18 December catalog and iPhone releases
+
+The iPhone authentication increment ran from [5408ee3](https://github.com/aboiosommer/kitchenowl/commit/5408ee3c185ae910768dc7732359a30a323f029a) on Hosting release `1797578071477000`. The owner confirmed that a remembered session survived dismissal and relaunch from the same Home Screen icon and ended after explicit sign-out. Native Passwords autofill styling still awaits physical Safari verification. See [iPhone acceptance](IPHONE_AUTH_ACCEPTANCE.md).
+
+The current Hosting release is `1797579572847000`, version `ef1bf57b4d5ce47a`, from [7949112](https://github.com/aboiosommer/kitchenowl/commit/79491129017a676a4a4b957d5e73de11af065ee2). It adds 35 generated original category compositions and eight confirmed Kuwait dairy and bakery packages. Coverage is 23 of 23 main categories and 26 of 79 subcategories. The 36 licensed generic product photos are distinct from category images. There are 11 commercial registry entries overall, and zero approved exact pack shots. [Coverage](catalog/KUWAIT_CATALOG_COVERAGE.md) [Pilot](catalog/KUWAIT_DAIRY_BAKERY_PILOT.md)
+
+The catalog candidate passed 45 automated checks, 12 browser workflows and both browser worker upgrade and rollback tests. All 183 deployed files matched via HTTPS. Public Chromium and WebKit guest startup and offline reload passed. The release changed Hosting only. Protected records, Auth fingerprint, role assignments, Rules release, and disabled and unlinked billing were verified. The separate manual finance candidate passed 21 synthetic Rules and finance tests and remains outside this release. Push and Arabic OCR remain gated.
+
+To roll back the catalog, restore release `1797578071477000` in the existing Hosting site's release history. For an authentication rollback, restore `1797576451031000`. Check both browsers again for the expected active service worker, offline sign-in shell, and guest denial on protected data. Preserve production Rules, accounts and roster.
+
 ## Current production and development
 
 MANZIL is an Arabic-first household PWA in `aboiosommer/kitchenowl/serverless`. The production branch is `manzil/serverless-firebase`, the existing Hosting site is `manzil-bdcbf`, and the Standard Firestore database is in Dammam (`me-central2`). The catalog retains 1,855 generic IDs. The two existing Firebase Auth identities currently have Owner and Administrator roles in the production household roster. Public signup is disabled.
