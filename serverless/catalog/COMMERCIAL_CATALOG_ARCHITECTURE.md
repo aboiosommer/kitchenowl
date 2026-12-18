@@ -9,3 +9,7 @@ Use a square pack-shot presentation with a neutral frame, natural orientation an
 Run node catalog/review-partner-packages.mjs intake.json catalog-v3.json review.json in a review workspace. Supply imageGrants separately from packages. Family, bilingual identity, exact evidence, market, date, size, price and rights validation determine a staging decision. An operator reviews publication separately. The intake produces no network or Firestore writes.
 
 Run tests/catalog-worker-upgrade.mjs with MANZIL_WORKER_BASELINE pointing at the verified previous Hosting build. It checks mixed asset rejection, candidate takeover, network loss with a fresh tab and rollback. The update waits for the controller's release identifier and exact cached bytes. Installation validates SHA-256 digests without eagerly caching catalogs or photos.
+
+## Current discovery implementation
+
+The shipped dialog requests the small registry on opening and renders at most 12 results per page. It features category and brand selectors and bilingual search including variety, size and barcode. Package facts are displayed separately from the generic quick-add and generic favorite actions. With no licensed commercial pack shots in the registry, package cards use neutral icons. The category preview uses one existing licensed thumbnail on selection. Keep these independent from bulk supplier onboarding, exact pack photography and verified price history. [Coverage](KUWAIT_CATALOG_COVERAGE.md)

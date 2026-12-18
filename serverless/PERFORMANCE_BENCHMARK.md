@@ -117,3 +117,17 @@ An A–B–B–A loopback comparison used 24 matched WebKit operations per build
 | Independent listener after tap | 302 / 1376 / 1528 | 261 / 371 / 498 |
 
 The one-millisecond change in feedback p95 is descriptive. The transaction spread includes emulator and workstation behavior. Real production write timers remain unavailable from this rollout.
+
+## Kuwait catalog cache and discovery increments on 18 December
+
+Matched WebKit loopback runs used 24 taps per build, 160 seed records and four 12-operation A–B–B–A blocks. The baseline was the authentication release. The comparison was the cache and catalogue release before discovery navigation was added. Transaction and independent listener durations were kept separate.
+
+| Milliseconds | Baseline p50 / p95 / p99 | Catalogue p50 / p95 / p99 |
+| --- | --- | --- |
+| Optimistic feedback | 6 / 43 / 117 | 5 / 7 / 7 |
+| Firestore transaction acknowledgement | 372 / 993 / 1144 | 236 / 360 / 429 |
+| Independent listener after tap | 351 / 952 / 1163 | 217 / 360 / 377 |
+
+These are emulator timings with normal workstation and loopback variation. The discovery build added 2,237 gzipped application bytes relative to the catalogue cache release. Its guest shell made zero requests for photos or the package registry before sign-in in live Chromium and WebKit. Physical-device and production-network Firestore write latency remain separate verification items.
+
+Twenty local synthetic intake runs each yielded p95 validation durations of 8.99 ms for 250 packages, 17.45 ms for 1,000 and 97.79 ms for 5,000. These timings measure schema and evidence checks on generated fixtures without media decoding. They provide intake capacity evidence. Production counts and licenses are tracked in the catalogue coverage register.

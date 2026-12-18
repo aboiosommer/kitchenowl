@@ -82,3 +82,11 @@ All 110 live HTTPS assets matched the tested build. The protected record fingerp
 The [product tracker](V27_PRODUCT_TRACKER.md), [design system](DESIGN_SYSTEM.md) and [benchmark](PERFORMANCE_BENCHMARK.md) describe the release evidence and independent workstreams.
 
 The [Kuwait catalogue feasibility and intake plan](catalog/KUWAIT_SOURCE_FEASIBILITY.md) covers exact package evidence, source permissions, media rights and the independent catalog release. Run the browser worker gate in tests/catalog-worker-upgrade.mjs against the previously verified Hosting build.
+
+## Kuwait catalogue and discovery release on 18 December 2026
+
+[3295bf5](https://github.com/aboiosommer/kitchenowl/commit/3295bf5f70fee16eced829cae7d9b3f023bb1e84) deployed the reviewed Khalal dates photo, the verified 5 kg KFMB pack and stricter worker coherence in Hosting release 1797576044172000, version e312cfa64ee905ab. It retains all 1,855 generic catalog IDs. [47e8cca](https://github.com/aboiosommer/kitchenowl/commit/47e8cca3d2c9a6c5e2236c26fe2609a7dd73cfe0) then deployed Arabic and English verified package discovery and the first category photo slots as the independent Hosting release 1797576451031000, version e19df20e57ae14a8. It filters packages by category and brand and searches across variety, pack size and exact barcode. The plus and favorite actions target the linked generic item.
+
+Both releases matched all 112 public HTTPS files against the tested builds. The second rollout retained the same 153 protected records, two accounts, approved roles, Rules and billing state. Firestore guest access remained 403. Spark remained active with Cloud Billing disabled and unlinked. The active worker passed a live Chromium and WebKit offline guest probe with no image or verified-package requests at startup.
+
+For discovery-only rollback restore Hosting release 1797576044172000. To restore the last authentication-only shell restore 1797527097140000. Verify worker and static hashes and retain the existing Rules and membership. See the [coverage register](catalog/KUWAIT_CATALOG_COVERAGE.md), [source feasibility](catalog/KUWAIT_SOURCE_FEASIBILITY.md) and [catalog benchmark](PERFORMANCE_BENCHMARK.md).
