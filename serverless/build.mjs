@@ -69,7 +69,10 @@ await build({
 const worker = await readFile('public/service-worker.js', 'utf8');
 const cached = [...staticFiles, 'app.js', 'photo-credits.html', 'catalog-variants-v1.json', 'verified-packages-v1.json'];
 const hash = createHash('sha256').update(worker);
-for (const file of cached) hash.update(await readFile(output + '/' + file));
+const assetDigests = Object.fromEntries(await Promise.all(cached.map(async file => [
+  file, createHash('sha256').update(await readFile(output + '/' + file)).digest('hex'),
+])));
+hash.update(JSON.stringify(assetDigests));
 await writeFile(output + '/service-worker.js', worker
   .replace('MANZIL_CACHE_VERSION', hash.digest('hex').slice(0, 16))
-  .replace('MANZIL_ASSETS', JSON.stringify(cached)));
+  .replace('MANZIL_ASSETS', JSON.stringify(assetDigests)));

@@ -80,3 +80,5 @@ On 17 December 2026, [274755f](https://github.com/aboiosommer/kitchenowl/commit/
 All 110 live HTTPS assets matched the tested build. The protected record fingerprint covered the same 152 records before and after. Two accounts, the approved Owner and Administrator roles, the same active Rules, anonymous household HTTP 403, and disabled, unlinked billing were verified. Roll back to `1797525032447000`, the verified V2.6 recognition release, and retain the production Rules and roster. The previous interface initializes session persistence only, so remembered users may need to sign in again.
 
 The [product tracker](V27_PRODUCT_TRACKER.md), [design system](DESIGN_SYSTEM.md) and [benchmark](PERFORMANCE_BENCHMARK.md) describe the release evidence and independent workstreams.
+
+The [Kuwait catalogue feasibility and intake plan](catalog/KUWAIT_SOURCE_FEASIBILITY.md) covers exact package evidence, source permissions, media rights and the independent catalog release. Run the browser worker gate in tests/catalog-worker-upgrade.mjs against the previously verified Hosting build.
