@@ -1,3 +1,4 @@
+import { attachPacks, photoControl } from './kw-packs.js';
 import { englishUi,localFormatter,mountLocalization,readLanguage,saveLanguage,tr,unitLabel } from './localization.js';
 import { mergeCatalogVariants } from './catalog-variants.js';
 import { initializeBarcode } from './scanner.js';
@@ -503,6 +504,10 @@ function catalogCard(item, count) {
   displayedCatalogCards.set(item.key,{card,addDetails,flag,add});
   if (count) card.append(element('p','product-frequency',tr('مرات الشراء: ')+number.format(count)));
   card.prepend(addDetails);
+  if (item.pack) card.append(photoControl(item,englishUi()));
+  else if (variantsByParent.get(item.key)?.some(id=>productByKey.get(id)?.pack)) {
+    card.append(button(englishUi()?'Choose a pack':'اختيار العبوة',()=>showVariants(item),'secondary pack-picker'));
+  }
   card.append(footer);
   return card;
 }
@@ -591,7 +596,10 @@ async function loadOptionalVariants(items) {
   try {
     const response=await fetch('./catalog-variants-v1.json');
     if (!response.ok) return;
-    const variantCatalog=mergeCatalogVariants(items,await response.json());
+    const registry=await response.json();
+    const variantCatalog=mergeCatalogVariants(items,registry);
+    try { attachPacks(variantCatalog,registry.packs); }
+    catch { /* Keep the original variants if a pilot record fails validation. */ }
     productByKey=variantCatalog.products;
     variantsByParent=variantCatalog.families;
     additiveVariantKeys=variantCatalog.variantKeys;
@@ -656,7 +664,7 @@ const scanner=initializeBarcode({
   db,householdId,tr,open:openDialog,displayName,
   session:()=>allowed && online && current ? {uid:current.uid,generation:session} : null,
   product:key=>productByKey.get(key),
-  search:value=>searchCatalog(catalogIndex,value),
+  search:value=>searchCatalog(catalogIndex,value,item=>!item.pack),
   choose,
 });
 
@@ -702,19 +710,24 @@ $('quantityForm').onsubmit = event => {
   $('quantityDialog').close();
   if (selected && unit) queueShoppingItem(selected.item,{quantity,unit},selected.expected);
 };
-$('browseVariants').onclick=()=>{
-  if (!chosen || !allowed || !online) return;
-  const variantKeys=variantsByParent.get(chosen.item.key);
+$('browseVariants').onclick=()=>{ if (chosen) showVariants(chosen.item); };
+function showVariants(parent) {
+  if (!allowed || !online) return;
+  const variantKeys=variantsByParent.get(parent.key);
   if (!variantKeys?.length) return;
   const choices=variantKeys.map(key=>{
     const item=productByKey.get(key);
-    return button(displayName(item),()=>{
+    const select=button(displayName(item),()=>{
       $('variantDialog').close();
       choose(item);
     },'secondary');
+    if (!item.pack) return select;
+    const row=element('div','pack-row');
+    row.append(select,photoControl(item,englishUi()));
+    return row;
   });
   $('variantChoices').replaceChildren(...choices);
-  $('quantityDialog').close();
+  if ($('quantityDialog').open) $('quantityDialog').close();
   openDialog($('variantDialog'));
 };
 $('closeVariants').onclick=()=>$('variantDialog').close();
