@@ -32,7 +32,8 @@ await writeFile(output+'/verified-packages-v1.json',JSON.stringify(await loadVer
 const {schema,roots,variants}=await readVariants(catalog);
 const variantProducts=variants.filter(item=>item.shoppingKey===item.id).map(item=>({...item,key:item.shoppingKey}));
 await buildPhotoCredits(output,{...catalog,items:[...catalog.items,...roots,...variantProducts]});
-await writeFile(output+'/catalog-variants-v1.json',JSON.stringify({schema,roots,variants}));
+const packs=JSON.parse(await readFile('catalog/kw-pilot.json','utf8'));
+await writeFile(output+'/catalog-variants-v1.json',JSON.stringify({schema,roots,variants,packs}));
 await Promise.all(staticFiles.map(file => file === 'catalog-v3.json'
   ? writeFile(output + '/' + file, JSON.stringify(catalog))
   : cp('public/' + file, output + '/' + file)));
