@@ -110,9 +110,16 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
       assert.deepEqual(await stored(page),[false,false]);
       const durableState=await context.storageState({indexedDB:true});
-      assert.ok(durableState.origins.some(origin=>origin.indexedDB?.some(database=>
-        database.name==='firebaseLocalStorageDb' && database.stores.some(store=>
-          store.records?.some(record=>record.value?.fbase_key?.startsWith('firebase:authUser:'))))));
+      assert.equal(await page.evaluate(()=>new Promise((resolve,reject)=>{
+        const open=indexedDB.open('firebaseLocalStorageDb');
+        open.onerror=()=>reject(open.error);
+        open.onsuccess=()=>{
+          const db=open.result;
+          const read=db.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAllKeys();
+          read.onerror=()=>{db.close();reject(read.error);};
+          read.onsuccess=()=>{db.close();resolve(read.result.some(key=>String(key).startsWith('firebase:authUser:')));};
+        };
+      })),true);
       await context.close();
       const relaunched=await browser.newContext({...devices['iPhone 13'],storageState:durableState});
       const reopened=await relaunched.newPage();
