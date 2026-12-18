@@ -57,6 +57,7 @@ after(async () => {
 });
 
 async function signIn(page, account) {
+  await page.waitForFunction(() => typeof document.querySelector('#login')?.onsubmit === 'function');
   await page.locator('#email').fill(account.email);
   await page.locator('#password').fill(account.password);
   await page.locator('#login button[type=submit]').click();
