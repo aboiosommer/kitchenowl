@@ -21,13 +21,41 @@ function action(label, fn) {
   return control;
 }
 
+export async function createHousehold(db, auth, householdName, ownerName) {
+  const user = auth.currentUser;
+  if (!user) throw new Error('unauthenticated');
+  await user.reload();
+  if (!user.emailVerified) throw new Error('unverified-email');
+  await user.getIdToken(true);
+  const newId = doc(collection(db, 'households')).id;
+  await setDoc(doc(db, 'households', newId, 'access', 'roster'), {
+    schema: 1,
+    ownerUid: user.uid,
+    lastChangedUid: user.uid,
+    updatedAt: serverTimestamp(),
+    members: { [user.uid]: { name: clean(ownerName), role: 'owner', invitationId: null } },
+  });
+  await setDoc(doc(db, 'households', newId, 'settings', 'profile'), {
+    name: clean(householdName),
+    updatedAt: serverTimestamp(),
+  });
+  const dirRef = doc(db, 'householdDirectories', user.uid);
+  await runTransaction(db, async tx => {
+    const snap = await tx.get(dirRef);
+    const existing = Array.isArray(snap.data()?.householdIds) ? snap.data().householdIds : [];
+    const next = [...new Set([...existing, newId])].slice(0, 10);
+    tx.set(dirRef, { householdIds: next, updatedAt: serverTimestamp() });
+  });
+  return newId;
+}
+
 export function initializeFamily({db,auth, household,open,allowed,onNameChange}) {
   const settings = doc(db,household,'settings','profile');
   const rename = el('householdRename');
   const roster = doc(db,household+'/access/roster');
   const invites = collection(db,household+'/invitations');
   const panel=el('familyDialog');
-  let view=0;
+  let view=0, activeInviteEmails=new Set(), memberCount=0;
   const status=(message='')=>{el('familyStatus').textContent=message;};
   function reset() {
     ++view;
@@ -63,15 +91,31 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
       if (!data) { status(tr('إدارة العائلة قيد التفعيل.')); return; }
       const mine=data.members[user.uid]?.role;
       const manager=mine==='owner'||mine==='admin';
+      memberCount=Object.keys(data.members).length;
+      activeInviteEmails=new Set();
       el('familyList').replaceChildren();
       for (const [uid, person] of Object.entries(data.members)) {
         const row=node('article','','item-row family-row');
         const summary=node('div','','item-details');
         summary.append(node('strong',person.name),node('small',tr(roleLabels[person.role])));
         row.append(summary);
+        if (uid===user.uid && mine!=='owner') {
+          row.append(action(tr('مغادرة البيت'),()=>{
+            if (window.confirm(tr('مغادرة هذا البيت؟ تبقى مشترياتك السابقة في السجل.'))) {
+              act(async()=>{ await changeMember(uid,null); location.assign(location.pathname); });
+            }
+          }));
+        }
         if (uid!==user.uid && person.role!=='owner' && (mine==='owner' || (mine==='admin' && person.role==='member'))) {
-          if (mine==='owner') row.append(action(person.role==='admin'?tr('إزالة صلاحية الإدارة'):tr('تعيين مسؤول'),()=>
-            act(()=>changeMember(uid,{...person,role:person.role==='admin'?'member':'admin'}))));
+          if (mine==='owner') {
+            row.append(action(person.role==='admin'?tr('إزالة صلاحية الإدارة'):tr('تعيين مسؤول'),()=>
+              act(()=>changeMember(uid,{...person,role:person.role==='admin'?'member':'admin'}))));
+            row.append(action(tr('نقل الملكية'),()=>{
+              if (window.confirm(tr('نقل ملكية البيت إلى هذا الفرد؟ ستتحول صلاحيتك إلى مسؤول.'))) {
+                act(()=>transferOwnership(uid,person,data));
+              }
+            }));
+          }
           row.append(action(tr('إزالة من العائلة'),()=>{
             if (window.confirm(tr('إزالة هذا الفرد من العائلة؟ تبقى مشترياته السابقة في السجل.'))) act(()=>changeMember(uid,null));
           }));
@@ -94,6 +138,7 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
         const invite=snapshot.data();
         if (!['pending','requested'].includes(invite.state)) continue;
         const expired=invite.expiresAt.toMillis()<=Date.now();
+        if (!expired && typeof invite.email==='string') activeInviteEmails.add(invite.email.toLowerCase());
         const row=node('article','','item-row family-row');
         const summary=node('div','','item-details');
         summary.append(node('strong',invite.displayName),node('small',expired?tr('انتهت مدة الدعوة'):tr(stateLabels[invite.state])));
@@ -114,6 +159,16 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
   function changeMember(uid, profile) {
     return updateDoc(roster,['members',uid].join('.'),profile ?? deleteField(),
       'updatedAt',serverTimestamp(),'lastChangedUid',uid);
+  }
+  function transferOwnership(targetUid, targetMember, rosterData) {
+    const currentOwnerUid = rosterData.ownerUid;
+    const currentOwner = rosterData.members[currentOwnerUid];
+    return updateDoc(roster,
+      'ownerUid', targetUid,
+      'lastChangedUid', targetUid,
+      'updatedAt', serverTimestamp(),
+      'members.' + targetUid, { ...targetMember, role: 'owner' },
+      'members.' + currentOwnerUid, { ...currentOwner, role: 'admin' });
   }
   function approve(ref) {
     return runTransaction(db,async transaction=>{
@@ -144,6 +199,8 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
     const displayName=clean(el('familyName').value);
     const email=clean(el('familyEmail').value).toLowerCase();
     if (!displayName || !email) return;
+    if (memberCount >= 10) { status(tr('بلغت العائلة الحد الأقصى للأعضاء.')); return; }
+    if (activeInviteEmails.has(email)) { status(tr('توجد دعوة نشطة لهذا البريد بالفعل.')); return; }
     act(async()=>{
       const ref=doc(invites);
       await setDoc(ref,{schema:1,email,displayName,state:'pending',recipientUid:null,createdBy:auth.currentUser.uid,
@@ -158,8 +215,7 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
   el('closeFamilyRedeem').onclick=()=>el('familyRedeemDialog').close();
   const resetRedeem=()=>{ el('familyRedeem').reset(); el('familyRedeemStatus').textContent=''; };
   el('familyRedeemDialog').addEventListener('close',resetRedeem);
-  el('familyRedeem').onsubmit=async event=>{
-    event.preventDefault();
+  async function respondToInvite(nextState) {
     const user=auth.currentUser;
     if (!user) return;
     const statusBox=el('familyRedeemStatus');
@@ -169,10 +225,14 @@ export function initializeFamily({db,auth, household,open,allowed,onNameChange})
       await user.reload();
       if (!user.emailVerified) {statusBox.textContent=tr('أكّد بريدك أولاً ثم حاول مجدداً.');return;}
       await user.getIdToken(true);
-      await updateDoc(doc(invites,code),{state:'requested',recipientUid:user.uid,updatedAt:serverTimestamp()});
-      if (auth.currentUser?.uid===user.uid) statusBox.textContent=tr('تم إرسال طلب الانضمام. يمكن لمسؤول العائلة اعتماده.');
+      await updateDoc(doc(invites,code),{state:nextState,recipientUid:user.uid,updatedAt:serverTimestamp()});
+      if (auth.currentUser?.uid===user.uid) {
+        statusBox.textContent=tr(nextState==='rejected' ? 'تم رفض الدعوة.' : 'تم إرسال طلب الانضمام. يمكن لمسؤول العائلة اعتماده.');
+      }
     } catch { if (auth.currentUser?.uid===user.uid) statusBox.textContent=tr('تعذر قبول الدعوة. تحقق من الرمز ومدته والبريد المرتبط به.'); }
-  };
+  }
+  el('familyRedeem').onsubmit=event=>{ event.preventDefault(); void respondToInvite('requested'); };
+  el('rejectInviteBtn').onclick=()=>void respondToInvite('rejected');
   async function verifyEmail() {
     const user=auth.currentUser;
     const output=el('familyRedeemDialog').open?el('familyRedeemStatus'):el('notice');

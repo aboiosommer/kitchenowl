@@ -297,6 +297,15 @@
       <div class="dialog-head"><h2 id="householdPickerHeading">بيوتي</h2><button id="closeHouseholdPicker" type="button" class="icon-button" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <p id="householdPickerStatus" role="status"></p>
       <div id="householdChoices" class="family-controls"></div>
+      <details id="createHouseholdSection" class="notification-settings">
+        <summary>إنشاء بيت جديد</summary>
+        <form id="createHouseholdForm">
+          <label for="newHouseholdName">اسم البيت</label><input id="newHouseholdName" maxlength="80" required>
+          <label for="newHouseholdOwnerName">اسمك في البيت</label><input id="newHouseholdOwnerName" maxlength="60" required>
+          <button type="submit" class="primary">إنشاء البيت</button>
+          <p id="createHouseholdStatus" class="muted" role="status"></p>
+        </form>
+      </details>
     </dialog>
     <dialog id="familyDialog" aria-labelledby="familyHeading">
       <div class="dialog-head"><h2 id="familyHeading">إدارة أفراد العائلة</h2><button class="icon-button" type="button" id="closeFamily" aria-label="إغلاق"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -320,6 +329,7 @@
       <form id="familyRedeem">
         <label for="familyRedeemCode">رمز الدعوة</label><input id="familyRedeemCode" dir="ltr" minlength="20" maxlength="20" autocapitalize="none" spellcheck="false" required>
         <button class="primary" type="submit">طلب الانضمام</button>
+        <button id="rejectInviteBtn" type="button" class="secondary">رفض الدعوة</button>
         <button id="verifyInviteEmail" type="button" class="text-button">تأكيد البريد الإلكتروني</button>
         <p id="familyRedeemStatus" role="status"></p>
       </form>

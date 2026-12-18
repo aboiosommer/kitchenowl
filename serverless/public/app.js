@@ -7,7 +7,7 @@ import { createCatalogThumbnail } from './catalog-media.js';
 import { categoryOriginals } from './category-originals.js';
 import { readHouseholdRoute, favoriteStorageKey } from './tenant-context.js';
 import { discoverHouseholds } from './household-directory.js';
-import { initializeFamily } from './family.js';
+import { createHousehold, initializeFamily } from './family.js';
 import { initializeNotifications } from './notifications.js';
 import { initializeHouseholdProfiles } from './profiles.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
@@ -1191,9 +1191,26 @@ async function openHouseholdPicker() {
 $('openHouseholdPicker').onclick = openHouseholdPicker;
 $('gateHouseholdPicker').onclick = openHouseholdPicker;
 $('closeHouseholdPicker').onclick = () => householdPicker.close();
+$('createHouseholdForm').onsubmit = async event => {
+  event.preventDefault();
+  if (!current) return;
+  const status = $('createHouseholdStatus');
+  const hName = $('newHouseholdName').value.trim();
+  const oName = $('newHouseholdOwnerName').value.trim();
+  if (!hName || !oName) return;
+  status.textContent = tr('جارٍ إنشاء البيت…');
+  try {
+    const newId = await createHousehold(db, auth, hName, oName);
+    location.assign(location.pathname + '?household=' + encodeURIComponent(newId));
+  } catch {
+    status.textContent = tr('تعذر إنشاء البيت. تأكد من تأكيد البريد الإلكتروني وحاول مجدداً.');
+  }
+};
 householdPicker.addEventListener('close', () => {
   ++householdPickerRequest;
   $('householdChoices').replaceChildren();
+  $('createHouseholdForm').reset();
+  $('createHouseholdStatus').textContent = '';
 });
 
 function clearHousehold() {

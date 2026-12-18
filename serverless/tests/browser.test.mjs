@@ -636,4 +636,60 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await browser.close();
     }
   });
+
+  test(name + ' creates a secondary household, manages members/ownership, and captures mobile RTL screenshots', {timeout: 60000}, async () => {
+    await env.clearFirestore();
+    await env.withSecurityRulesDisabled(async ctx => {
+      await setDoc(doc(ctx.firestore(), 'households/home'), { accessMode: 'roster-required' });
+      await setDoc(doc(ctx.firestore(), 'households/home/access/roster'), {
+        schema: 1, ownerUid: members[0].uid, lastChangedUid: members[0].uid, updatedAt: new Date(),
+        members: {
+          [members[0].uid]: { name: 'نور الاختبار', role: 'owner', invitationId: null },
+          [members[1].uid]: { name: 'راشد الاختبار', role: 'member', invitationId: 'A'.repeat(20) },
+        },
+      });
+    });
+
+    const browser = await engine.launch(name === 'Chromium' && process.env.MANZIL_CHROME ? { executablePath: process.env.MANZIL_CHROME } : {});
+    try {
+      const ctx = await browser.newContext(name === 'WebKit' ? devices['iPhone 13'] : { viewport: { width: 390, height: 844 } });
+      const page = await ctx.newPage();
+      await page.goto(base);
+      await signIn(page, members[0]);
+      await expect(page.locator('#connection')).toHaveText('متصل', { timeout: 15000 });
+      await page.locator('[data-tab=account]').click();
+      await page.locator('#verifyMemberEmail').click();
+      await expect(page.locator('#notice')).toContainText(/أرسلنا رابط تأكيد|البريد الإلكتروني مؤكّد/, { timeout: 10000 });
+      if ((await page.locator('#notice').textContent()).includes('أرسلنا رابط تأكيد')) {
+        const oobRes = await fetch(authHost + '/emulator/v1/projects/' + projectId + '/oobCodes');
+        const { oobCodes } = await oobRes.json();
+        const latest = oobCodes.filter(c => c.email === members[0].email && c.requestType === 'VERIFY_EMAIL').at(-1);
+        await fetch(authHost + '/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-manzil-api-key', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ oobCode: latest.oobCode }),
+        });
+      }
+
+      await page.locator('#openFamily').scrollIntoViewIfNeeded();
+      await page.locator('#openFamily').click();
+      await expect(page.locator('#familyDialog')).toBeVisible();
+      await expect(page.locator('#familyList')).toContainText('راشد الاختبار', { timeout: 15000 });
+      if (process.env.MANZIL_MULTI_TENANT_SCREENSHOT_DIR) {
+        await page.locator('#familyDialog').screenshot({ path: process.env.MANZIL_MULTI_TENANT_SCREENSHOT_DIR + `/multi-tenant-family-${name.toLowerCase()}-ar.png` });
+      }
+      await page.locator('#closeFamily').click();
+
+      await page.locator('#openHouseholdPicker').click();
+      await page.locator('#createHouseholdSection summary').click();
+      if (process.env.MANZIL_MULTI_TENANT_SCREENSHOT_DIR) {
+        await page.locator('#householdPicker').screenshot({ path: process.env.MANZIL_MULTI_TENANT_SCREENSHOT_DIR + `/multi-tenant-picker-${name.toLowerCase()}-ar.png` });
+      }
+      await page.locator('#newHouseholdName').fill('الشاليه');
+      await page.locator('#newHouseholdOwnerName').fill('نور');
+      await page.locator('#createHouseholdForm button[type=submit]').click();
+      await expect(page.locator('#householdLabel')).toHaveText('الشاليه', { timeout: 15000 });
+    } finally {
+      await browser.close();
+    }
+  });
 }

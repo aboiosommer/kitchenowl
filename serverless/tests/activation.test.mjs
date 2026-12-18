@@ -115,3 +115,84 @@ test('three household shapes isolate discovery, invitations, role changes and pr
   assert.equal((await getDoc(path(shared,east,'notificationState/shared'))).data().preferences.shopping,false);
   assert.equal((await getDoc(path(shared,'households/other','notificationState/shared'))).data().preferences.shopping,true);
 });
+
+test('controlled household creation, ownership transfer, self-leave, last-owner protection, and invitation rejection', async () => {
+  await env.clearFirestore();
+  const founder = user('founder', { email: 'founder@example.test', email_verified: true });
+  const unverified = user('unverified', { email: 'unverified@example.test', email_verified: false });
+  const second = user('second', { email: 'second@example.test', email_verified: true });
+  const newHouseholdId = 'H'.repeat(20);
+  const newRoot = 'households/' + newHouseholdId;
+
+  // Unverified user or hijacking 'home' is denied
+  await assertFails(setDoc(path(unverified, newRoot, 'access/roster'), {
+    schema: 1, ownerUid: 'unverified', lastChangedUid: 'unverified', updatedAt: serverTimestamp(),
+    members: { unverified: actor('Unverified', 'owner', null) },
+  }));
+  await assertFails(setDoc(path(founder, home, 'access/roster'), {
+    schema: 1, ownerUid: 'founder', lastChangedUid: 'founder', updatedAt: serverTimestamp(),
+    members: { founder: actor('Founder', 'owner', null) },
+  }));
+
+  // Verified founder creates secondary 20-char household and profile
+  await assertSucceeds(setDoc(path(founder, newRoot, 'access/roster'), {
+    schema: 1, ownerUid: 'founder', lastChangedUid: 'founder', updatedAt: serverTimestamp(),
+    members: { founder: actor('Founder', 'owner', null) },
+  }));
+  await assertSucceeds(setDoc(path(founder, newRoot, 'settings/profile'), {
+    name: 'بيت المزرعة', updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(setDoc(doc(founder, 'householdDirectories/founder'), {
+    householdIds: [newHouseholdId], updatedAt: serverTimestamp(),
+  }));
+  assert.deepEqual((await discoverHouseholds(founder, 'founder')).map(h => h.id), [newHouseholdId]);
+
+  // Last owner cannot leave
+  await assertFails(updateDoc(path(founder, newRoot, 'access/roster'),
+    'members.founder', deleteField(), 'lastChangedUid', 'founder', 'updatedAt', serverTimestamp()));
+
+  // Invitation rejection by verified recipient is terminal
+  const rejInviteId = 'R'.repeat(20);
+  await setDoc(path(founder, newRoot, 'invitations/' + rejInviteId), {
+    schema: 1, email: 'second@example.test', displayName: 'Second', state: 'pending',
+    recipientUid: null, createdBy: 'founder', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + 60000),
+  });
+  await assertSucceeds(updateDoc(path(second, newRoot, 'invitations/' + rejInviteId), {
+    state: 'rejected', recipientUid: 'second', updatedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(path(second, newRoot, 'invitations/' + rejInviteId), {
+    state: 'requested', recipientUid: 'second', updatedAt: serverTimestamp(),
+  }));
+
+  // Invite + approve second user, then transfer ownership
+  const okInviteId = 'K'.repeat(20);
+  await setDoc(path(founder, newRoot, 'invitations/' + okInviteId), {
+    schema: 1, email: 'second@example.test', displayName: 'Second', state: 'pending',
+    recipientUid: null, createdBy: 'founder', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + 60000),
+  });
+  await assertSucceeds(updateDoc(path(second, newRoot, 'invitations/' + okInviteId), {
+    state: 'requested', recipientUid: 'second', updatedAt: serverTimestamp(),
+  }));
+  const batch = writeBatch(founder);
+  batch.update(path(founder, newRoot, 'access/roster'),
+    'members.second', actor('Second', 'member', okInviteId), 'lastChangedUid', 'second', 'updatedAt', serverTimestamp());
+  batch.update(path(founder, newRoot, 'invitations/' + okInviteId), { state: 'approved', updatedAt: serverTimestamp() });
+  await assertSucceeds(batch.commit());
+
+  // Non-owner cannot transfer ownership
+  await assertFails(updateDoc(path(second, newRoot, 'access/roster'),
+    'ownerUid', 'second', 'lastChangedUid', 'second', 'updatedAt', serverTimestamp(),
+    'members.second', actor('Second', 'owner', okInviteId),
+    'members.founder', actor('Founder', 'admin', null)));
+
+  // Owner transfers ownership to second; founder becomes admin and can then self-leave
+  await assertSucceeds(updateDoc(path(founder, newRoot, 'access/roster'),
+    'ownerUid', 'second', 'lastChangedUid', 'second', 'updatedAt', serverTimestamp(),
+    'members.second', actor('Second', 'owner', okInviteId),
+    'members.founder', actor('Founder', 'admin', null)));
+  await assertSucceeds(updateDoc(path(founder, newRoot, 'access/roster'),
+    'members.founder', deleteField(), 'lastChangedUid', 'founder', 'updatedAt', serverTimestamp()));
+  await assertFails(getDoc(path(founder, newRoot, 'settings/profile')));
+});
