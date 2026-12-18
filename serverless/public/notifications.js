@@ -126,8 +126,9 @@ export function initializeNotifications({db, household, allowed, online, open, g
   const bell=$('openNotifications'), badge=$('notificationCount'), markAll=$('readAllNotifications');
   const more=$('moreNotifications'), form=$('notificationPreferences');
   const feed=collection(db,'households',household,'activity');
-  const releasesQuery=query(collection(db,'appReleases'),orderBy('publishedAt','desc'),limit(5));
-  let uid=null, generation=0, view=0, stopFeed, stopState, stopReleaseState;
+  const releasesQuery=query(collection(db,'appReleases'),orderBy('publishedAt','desc'),limit(10));
+  const releaseRefreshIntervalMs = 5 * 60 * 1000;
+  let uid=null, generation=0, view=0, stopFeed, stopState, stopReleaseState, lastReleaseFetch=0;
   let latest=[], releases=[], older=new Map(), anchor=null, latestAnchor=null, cursor=null, feedReady=false, stateReady=false, releaseStateReady=false;
   let historyEnd=false, statusError='', paging=false, saving=false, failed=false;
   let state=notificationReadState();
@@ -253,6 +254,18 @@ export function initializeNotifications({db, household, allowed, online, open, g
     failed=true;
     paint();
   }
+  function refreshReleases(force=false) {
+    if (!uid || !allowed() || !online()) return;
+    const now=Date.now();
+    if (!force && now-lastReleaseFetch<releaseRefreshIntervalMs) return;
+    lastReleaseFetch=now;
+    const active=generation;
+    getDocsFromServer(releasesQuery).then(snapshot=>{
+      if (active!==generation || !allowed()) return;
+      releases=snapshot.docs.map(doc=>releaseNotificationFor(doc.id,doc.data())).filter(Boolean);
+      paint();
+    }).catch(()=>{ if (active===generation) lastReleaseFetch=0; });
+  }
   function start(userId) {
     if (uid===userId || !allowed()) return;
     uid=userId;
@@ -272,11 +285,7 @@ export function initializeNotifications({db, household, allowed, online, open, g
       releaseStateReady=true;
       paint();
     }, ()=>{});
-    getDocsFromServer(releasesQuery).then(snapshot=>{
-      if (!guard()) return;
-      releases=snapshot.docs.map(doc=>releaseNotificationFor(doc.id,doc.data())).filter(Boolean);
-      paint();
-    }).catch(()=>{});
+    refreshReleases(true);
     stopFeed=onSnapshot(query(feed,orderBy('at','desc'),limit(notificationPageSize)),watch,snapshot=>{
       if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
       if (feedReady && !snapshot.docChanges().length) return;
@@ -348,7 +357,8 @@ export function initializeNotifications({db, household, allowed, online, open, g
   form.onsubmit=event=>{event.preventDefault();void write({preferences:settingsValue()});};
   markAll.onclick=()=>void write({all:true});
   $('allNotificationActivity').onclick=()=>{dialog.close();goToHistory();};
-  bell.onclick=()=>{if(uid && allowed()){open(dialog);paint();}};
+  bell.onclick=()=>{if(uid && allowed()){refreshReleases();open(dialog);paint();}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshReleases();});
   $('closeNotifications').onclick=()=>dialog.close();
   $('retryNotifications').onclick=()=>{
     const userId=uid;
@@ -366,7 +376,7 @@ export function initializeNotifications({db, household, allowed, online, open, g
     generation++;
     stopFeed?.(); stopState?.(); stopReleaseState?.();
     stopFeed=stopState=stopReleaseState=null;
-    uid=null; latest=[]; releases=[]; anchor=latestAnchor=null; feedReady=stateReady=releaseStateReady=false; statusError=''; saving=failed=false;
+    uid=null; latest=[]; releases=[]; lastReleaseFetch=0; anchor=latestAnchor=null; feedReady=stateReady=releaseStateReady=false; statusError=''; saving=failed=false;
     resetPage(); state=notificationReadState(); releaseState=releaseReadState();
     form.dataset.dirty='false';
     settingsFromServer();
