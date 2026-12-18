@@ -1,3 +1,4 @@
+import { authPersistenceFor, authPersistenceOrder } from './auth-persistence.js';
 import { initializeCommercialCatalog } from './commercial-catalog.js';
 import { englishUi,localFormatter,mountLocalization,readLanguage,saveLanguage,tr,unitLabel } from './localization.js';
 import { mergeCatalogVariants } from './catalog-variants.js';
@@ -10,7 +11,7 @@ import { initializeNotifications } from './notifications.js';
 import { initializeHouseholdProfiles } from './profiles.js';
 import { createQuickAddQueue } from './quick-add-queue.js';
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, browserLocalPersistence, setPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
+import { initializeAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, connectAuthEmulator, sendPasswordResetEmail } from 'firebase/auth';
 import { initializeFirestore, memoryLocalCache, collection, doc, onSnapshot, getDocFromServer, getDocsFromServer, query, orderBy, limit, where, startAfter, Timestamp, connectFirestoreEmulator } from 'firebase/firestore';
 import { createCatalogIndex, exactCatalogMatch, searchCatalog } from './catalog-search.js';
 import { firebaseConfig } from './firebase-config.js';
@@ -20,7 +21,7 @@ const $ = id => document.getElementById(id);
 const applyLanguage=mountLocalization(document);
 applyLanguage(readLanguage(localStorage));
 const app = initializeApp(firebaseConfig);
-const auth = initializeAuth(app, { persistence: [browserSessionPersistence, browserLocalPersistence] });
+const auth = initializeAuth(app, { persistence: authPersistenceOrder });
 auth.languageCode=document.documentElement.lang;
 const db = initializeFirestore(app, { localCache: memoryLocalCache() });
 if (MANZIL_EMULATOR) {
@@ -38,7 +39,7 @@ const normalize = name => name.normalize('NFKC').toLowerCase().trim().replace(/\
 const categoryLabel = category => tr(category.replace(/^[^\p{L}\p{N}]+/u, ''));
 const displayName = item => englishUi() ? item.nameEn || item.nameAr : item.nameAr;
 const busy = new Set();
-let waitingForReload=false, protectedNavigation=false;
+let waitingForReload=false, protectedNavigation=false, authSubmissionPending=false;
 let guestLanguageChoice=null;
 let householdDisplayName=null;
 let current = null, session = 0, stop = null, stopRoster = null, allowed = false, online = false;
@@ -165,7 +166,7 @@ function checkPendingNavigation() {
   else window.removeEventListener('beforeunload',warnBeforeNavigation);
 }
 function reloadWhenIdle(){
-  if(waitingForReload && !busy.size && !addQueue.values().length){
+  if(waitingForReload && !authSubmissionPending && !busy.size && !addQueue.values().length){
     waitingForReload=false;
     window.location.reload();
   }
@@ -275,8 +276,9 @@ $('login').onsubmit = async event => {
   const label = submit.firstChild;
   const email = $('email').value.trim();
   const password = $('password').value;
-  const persistence = $('rememberMe').checked ? browserLocalPersistence : browserSessionPersistence;
+  const remember = $('rememberMe').checked;
   const passwordActions = [$('forgotPassword'), $('resetPassword')];
+  authSubmissionPending = true;
   submit.disabled = true;
   $('guestLanguage').disabled = true;
   passwordActions.forEach(button => { button.disabled = true; });
@@ -284,7 +286,7 @@ $('login').onsubmit = async event => {
   label.textContent = tr('جارٍ تسجيل الدخول…');
   notice();
   try {
-    await setPersistence(auth, persistence);
+    await setPersistence(auth, await authPersistenceFor(remember));
     await signInWithEmailAndPassword(auth, email, password);
   } catch {
     notice(tr('تعذر تسجيل الدخول. تحقق من بيانات الحساب والاتصال.'), true);
@@ -294,6 +296,8 @@ $('login').onsubmit = async event => {
     submit.disabled = false;
     $('guestLanguage').disabled = false;
     form.removeAttribute('aria-busy');
+    authSubmissionPending = false;
+    reloadWhenIdle();
     passwordActions.forEach(button => { button.disabled = false; });
   }
 };
@@ -304,6 +308,7 @@ $('resetForm').onsubmit = async event => {
   if (submit.disabled) return;
   const label = submit.firstChild;
   const active = session;
+  authSubmissionPending = true;
   submit.disabled = true;
   $('guestLanguage').disabled = true;
   $('backLogin').disabled = true;
@@ -323,6 +328,8 @@ $('resetForm').onsubmit = async event => {
     $('guestLanguage').disabled = false;
     $('backLogin').disabled = false;
     form.removeAttribute('aria-busy');
+    authSubmissionPending = false;
+    reloadWhenIdle();
     label.textContent = tr('إرسال الرابط');
   }
 };
@@ -1241,7 +1248,7 @@ function subscribe(user) {
   applyLanguage(language);
   auth.languageCode=document.documentElement.lang;
   $('householdLabel').textContent=tr('المشتريات المشتركة');
-  $('guestLanguage').value=document.documentElement.lang;
+  syncGuestLanguage();
   $('accountLanguage').value=document.documentElement.lang;
   for (const option of $('cancelReason').options) {
     if (option.value) option.textContent=tr(cancellationReasons[option.value]);
@@ -1360,12 +1367,21 @@ window.addEventListener('online', async () => {
   }
 });
 initializeFamily({db,auth,household,open:openDialog,allowed:()=>allowed&&online,onNameChange:name=>{householdDisplayName=name;$('householdLabel').textContent=name;}});
-$('guestLanguage').onchange = event => {
-  const language=event.currentTarget.value;
+function syncGuestLanguage() {
+  const english = document.documentElement.lang === 'en';
+  const caption = $('guestLanguageLabel');
+  caption.lang = english ? 'ar' : 'en';
+  caption.textContent = english ? 'العربية' : 'English';
+  $('guestLanguage').setAttribute('aria-label', english ? 'Switch language to Arabic' : 'تغيير اللغة إلى الإنجليزية');
+}
+syncGuestLanguage();
+$('guestLanguage').onclick = () => {
+  const language = document.documentElement.lang === 'en' ? 'ar' : 'en';
   guestLanguageChoice=language;
   saveLanguage(localStorage,null,language);
   applyLanguage(language);
   auth.languageCode=document.documentElement.lang;
+  syncGuestLanguage();
   updateResetCopy();
   $('showPassword').setAttribute('aria-label',tr($('password').type==='password'?'إظهار كلمة المرور':'إخفاء كلمة المرور'));
   notice();

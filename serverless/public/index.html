@@ -70,11 +70,10 @@
     <p id="notice" class="notice" role="status" aria-live="polite"></p>
     <section id="authShell" class="auth" aria-labelledby="authHeading">
       <div class="auth-brand">
-        <label class="auth-language" for="guestLanguage">
+        <button id="guestLanguage" class="auth-language" type="button" aria-label="تغيير اللغة إلى الإنجليزية">
           <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
-          <span class="sr-only">لغة التطبيق</span>
-          <select id="guestLanguage"><option value="ar" lang="ar">العربية</option><option value="en" lang="en">English</option></select>
-        </label>
+          <span id="guestLanguageLabel" lang="en">English</span>
+        </button>
         <img src="./manzil.svg" alt="" width="68" height="68">
         <h1 id="authHeading"><span lang="ar">مَنزل</span> <bdi lang="en">MANZIL</bdi></h1>
         <p>كل احتياجات بيتك، تحت السيطرة.</p>

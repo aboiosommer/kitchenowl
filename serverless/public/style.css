@@ -349,11 +349,8 @@ html[lang=en] .auth { font-family:system-ui,-apple-system,sans-serif }
 .auth-brand h1 { display:grid;gap:3px;line-height:1.12;font-family:Tajawal,system-ui,sans-serif;font-weight:700;font-size:2rem }
 .auth-brand bdi { font-size:.72rem;letter-spacing:.23em;color:var(--muted) }
 .auth-brand p { margin-block-start:12px;font-size:1rem;font-weight:700;line-height:1.45;text-wrap:balance }
-.auth-language { position:absolute;inset-block-start:0;inset-inline-end:0;display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:40px;color:var(--action);padding-inline:9px 4px }
+.auth-language { position:absolute;inset-block-start:0;inset-inline-end:0;display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:40px;color:var(--action);padding-inline:12px }
 .auth-language .icon { inline-size:17px;block-size:17px }
-.auth-language select { appearance:none;-webkit-appearance:none;background:transparent;border:0;inline-size:auto;min-block-size:44px;padding:.3rem .35rem;border-radius:30px;font-size:16px;font-weight:700 }
-.auth-language:focus-within { outline:2px solid var(--focus);outline-offset:3px }
-.auth-language select:focus-visible { outline:none }
 .auth .form-panel { margin-block-start:0;padding:16px clamp(13px,4vw,22px) 9px;border-color:transparent }
 .auth .form-panel h2 { font-size:1.65rem;line-height:1.35;margin-block-end:10px }
 .auth .form-panel label { font-size:.91rem }
@@ -390,3 +387,10 @@ html[lang=en] .auth { font-family:system-ui,-apple-system,sans-serif }
 .category-visual {display:flex;align-items:center;gap:12px;padding:8px 12px;margin-block:6px 12px;
   border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .category-visual .catalog-thumbnail {inline-size:88px;block-size:60px;flex:none}
+
+.auth .field:has(input:is(:-webkit-autofill,:autofill)) { background:var(--surface) }
+.auth .field input:is(:-webkit-autofill,:autofill) {
+  -webkit-text-fill-color:var(--ink);
+  caret-color:var(--ink);
+  box-shadow:0 0 0 1000px var(--surface) inset;
+}

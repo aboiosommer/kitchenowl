@@ -72,7 +72,12 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       const context=await browser.newContext(devices['iPhone 13']);
       const page=await context.newPage();
       await page.goto(base);
-      await page.locator('#guestLanguage').selectOption('en');
+      await expect(page.locator('#guestLanguage')).toHaveText('English');
+      await page.locator('#guestLanguage').click();
+      await expect(page.locator('#guestLanguage')).toHaveText('العربية');
+      await page.locator('#guestLanguage').click();
+      await expect(page.locator('#guestLanguage')).toHaveText('English');
+      await page.locator('#guestLanguage').click();
       async function stored(tab) {
         return tab.evaluate(()=>[sessionStorage,localStorage].map(storage=>
           Object.keys(storage).some(key=>key.startsWith('firebase:authUser:')&&storage.getItem(key)!==null)));
@@ -103,9 +108,14 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await page.locator('#rememberMe').check();
       await signIn(page,user);
       await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
-      assert.deepEqual(await stored(page),[false,true]);
-      await page.close();
-      const reopened=await context.newPage();
+      assert.deepEqual(await stored(page),[false,false]);
+      const durableState=await context.storageState({indexedDB:true});
+      assert.ok(durableState.origins.some(origin=>origin.indexedDB?.some(database=>
+        database.name==='firebaseLocalStorageDb' && database.stores.some(store=>
+          store.records?.some(record=>record.value?.fbase_key?.startsWith('firebase:authUser:'))))));
+      await context.close();
+      const relaunched=await browser.newContext({...devices['iPhone 13'],storageState:durableState});
+      const reopened=await relaunched.newPage();
       await reopened.goto(base);
       await expect(reopened.locator('#connection')).toHaveText('Connected',{timeout:20000});
       await signOut(reopened);
@@ -113,6 +123,10 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       await reopened.reload();
       await expect(reopened.locator('#login')).toBeVisible();
       await expect(reopened.locator('#rememberMe')).not.toBeChecked();
+      const reopenedAgain=await relaunched.newPage();
+      await reopenedAgain.goto(base);
+      await expect(reopenedAgain.locator('#login')).toBeVisible();
+      assert.deepEqual(await stored(reopenedAgain),[false,false]);
     } finally {
       await browser.close();
     }
@@ -136,7 +150,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       const [contextA,contextB]=await Promise.all([browser.newContext(devices['iPhone 13']),browser.newContext(devices['iPhone 13'])]);
       const [a,b]=await Promise.all([contextA.newPage(),contextB.newPage()]);
       await Promise.all([a.goto(base),b.goto(base)]);
-      await a.locator('#guestLanguage').selectOption('en');
+      await a.locator('#guestLanguage').click();
       await expect(a.locator('html')).toHaveAttribute('dir','ltr');
       await expect(a.locator('#login h2')).toHaveText('Sign in');
       await expect(a.locator('#showPassword')).toHaveAttribute('aria-label','Show password');
@@ -196,7 +210,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       const context=await browser.newContext(devices['iPhone 13']);
       const page=await context.newPage();
       await page.goto(base);
-      await page.locator('#guestLanguage').selectOption('en');
+      await page.locator('#guestLanguage').click();
       await signIn(page,owner);
       await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
       await page.locator('[data-tab=catalog]').click();
@@ -240,7 +254,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
       const a=await first.newPage(), b=await second.newPage();
       for(const [page,member] of [[a,owner],[b,partner]]){
         await page.goto(base);
-        await page.locator('#guestLanguage').selectOption('en');
+        await page.locator('#guestLanguage').click();
         await signIn(page,member);
         await expect(page.locator('#connection')).toHaveText('Connected',{timeout:20000});
         await page.locator('[data-tab=catalog]').click();

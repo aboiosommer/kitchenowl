@@ -96,7 +96,7 @@ async function matrix(browser, engine, theme, app, member) {
     const page = await context.newPage();
     for (const tab of [guest, page]) {
       await tab.goto(app);
-      if (locale==='en') await tab.locator('#guestLanguage').selectOption('en');
+      if (locale==='en') await tab.locator('#guestLanguage').click();
       await expect(tab.locator('html')).toHaveAttribute('dir',writingDirection);
     }
     await signIn(page, member);

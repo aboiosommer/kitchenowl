@@ -1,5 +1,6 @@
 // Arabic source copy and English UI equivalents.
 export const english = Object.freeze({
+  "تغيير اللغة إلى الإنجليزية": "Switch language to Arabic",
   "العبوات الموثقة": "Verified packages",
   "اسم العبوة أو النوع أو الحجم أو الباركود": "Name, variety, size or barcode",
   "كل العلامات التجارية": "All brands",
