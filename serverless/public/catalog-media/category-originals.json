@@ -1,0 +1,807 @@
+{
+  "meat": {
+    "kind": "original-generated-category",
+    "subject": "Meat and poultry",
+    "originalSha256": "742f6858f071a8e4d3b302c2642bffae741d627e40523da9b79bedc6038aef16",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-meat-120-e0729879d24e1874.webp",
+        "sha256": "e0729879d24e18741a02308055d8f5cabc8aa4ca561f8a85137b9b1e765ece60",
+        "width": 120,
+        "height": 80,
+        "bytes": 1336
+      },
+      {
+        "path": "catalog-media/category-meat-240-6c97eafc4e196da2.webp",
+        "sha256": "6c97eafc4e196da207786ccf94216d61117aa9acffea1cb02355396590252f9e",
+        "width": 240,
+        "height": 160,
+        "bytes": 3836
+      }
+    ]
+  },
+  "grains": {
+    "kind": "original-generated-category",
+    "subject": "Rice, grains and pulses",
+    "originalSha256": "86dd5e122d43a7ca560a5fb088039a681229d5e4b63d6157662482baaae6ed48",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-grains-120-9077532bd589367c.webp",
+        "sha256": "9077532bd589367ce3d0ef0f182e523154f921595bd18955e003fd044d74215f",
+        "width": 120,
+        "height": 80,
+        "bytes": 1506
+      },
+      {
+        "path": "catalog-media/category-grains-240-df3398b0a1bf1a1c.webp",
+        "sha256": "df3398b0a1bf1a1c42064800512fe4823b45a8d1abdbbbbca970aac120228e36",
+        "width": 240,
+        "height": 160,
+        "bytes": 4616
+      }
+    ]
+  },
+  "cleaning": {
+    "kind": "original-generated-category",
+    "subject": "Cleaning and laundry",
+    "originalSha256": "d251b97ae8f3e79e7cd22420e14f14043dcc0aba729fea28e41ba90d84d122bd",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-cleaning-120-e79b2cd4bc6a070a.webp",
+        "sha256": "e79b2cd4bc6a070a0b2ff01607e8fad3cecd863e0ff14a6e996ba0c1f01b4d6d",
+        "width": 120,
+        "height": 80,
+        "bytes": 1092
+      },
+      {
+        "path": "catalog-media/category-cleaning-240-114a26dc64aa80cf.webp",
+        "sha256": "114a26dc64aa80cfc9ed8a548f3f848c7df35f10023da56f5bfde9b4e7f3f69d",
+        "width": 240,
+        "height": 160,
+        "bytes": 2768
+      }
+    ]
+  },
+  "beverages": {
+    "kind": "original-generated-category",
+    "subject": "Coffee, tea and beverages",
+    "originalSha256": "6299f0b2b4a9acae74572fe10088d194270de55ed1a237c449b0d8a929f818d7",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-beverages-120-5970c3fed987c6d3.webp",
+        "sha256": "5970c3fed987c6d34b24c125779b3709fdcc91719fe7bf782536bf3cdadb2f18",
+        "width": 120,
+        "height": 80,
+        "bytes": 1106
+      },
+      {
+        "path": "catalog-media/category-beverages-240-c88dd2c6d852d54c.webp",
+        "sha256": "c88dd2c6d852d54ce77c4ac6557fc5cfd6aa89e2cc51d9bc3f2fb41afa640900",
+        "width": 240,
+        "height": 160,
+        "bytes": 2858
+      }
+    ]
+  },
+  "spices": {
+    "kind": "original-generated-category",
+    "subject": "Spices and seasonings",
+    "originalSha256": "ac32d40c07151bf6a4fd8d0c52dfbf939274fe97f2a327fb640ab6b7d6bbf60d",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-spices-120-99e989000abe02bb.webp",
+        "sha256": "99e989000abe02bbe91849636a1922dd59cc5ba1ccc1824ac8f7481ff29dcc51",
+        "width": 120,
+        "height": 80,
+        "bytes": 1644
+      },
+      {
+        "path": "catalog-media/category-spices-240-12ea9e8e9e8bc829.webp",
+        "sha256": "12ea9e8e9e8bc8299536c189594c3f2428030df358b5751e4eb456a200b5b7c6",
+        "width": 240,
+        "height": 160,
+        "bytes": 5176
+      }
+    ]
+  },
+  "preserves": {
+    "kind": "original-generated-category",
+    "subject": "Canned and preserved foods",
+    "originalSha256": "7124931db27bb0705d39e6cbdc3006a175075ed55889eb2be5aa362cfd0c0cc3",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-preserves-120-af40f6d528196701.webp",
+        "sha256": "af40f6d528196701a8fefb9fc92f93c001089e1c824e97f562d762dc8f1709ab",
+        "width": 120,
+        "height": 80,
+        "bytes": 1656
+      },
+      {
+        "path": "catalog-media/category-preserves-240-2b49fd2d2f7bba3d.webp",
+        "sha256": "2b49fd2d2f7bba3dca9e39000ef92d8d55e74a407c2766e8eb41568d648ac9e8",
+        "width": 240,
+        "height": 160,
+        "bytes": 5040
+      }
+    ]
+  },
+  "condiments": {
+    "kind": "original-generated-category",
+    "subject": "Oils and condiments",
+    "originalSha256": "0d6c37eb72fcd6acc5e25b64cdeb47134708996adcfca611cb115a4039cff290",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-condiments-120-2a74d99fef98c52c.webp",
+        "sha256": "2a74d99fef98c52c4b2fc3406eb69301418cabe9d3430cc699005c44e0e85aa3",
+        "width": 120,
+        "height": 80,
+        "bytes": 1454
+      },
+      {
+        "path": "catalog-media/category-condiments-240-76bd99e63239f09e.webp",
+        "sha256": "76bd99e63239f09e8805a999125cd70125433467bc2a0dd17bf6a27a041185d9",
+        "width": 240,
+        "height": 160,
+        "bytes": 3774
+      }
+    ]
+  },
+  "frozen": {
+    "kind": "original-generated-category",
+    "subject": "Frozen food",
+    "originalSha256": "cbb56389da0fa04a4c1b62b683165e39a4296f52b717dbe8d966e8659f56b16b",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-frozen-120-f0bde4ba9f017ae1.webp",
+        "sha256": "f0bde4ba9f017ae1022fd84621c8e1984a6cce7b06da77ef1c35dbe47b7c3e2a",
+        "width": 120,
+        "height": 80,
+        "bytes": 1920
+      },
+      {
+        "path": "catalog-media/category-frozen-240-d87b15aded5cb9af.webp",
+        "sha256": "d87b15aded5cb9afedce1a6023d96a879cd5ab76d19ba9848138f124240332cd",
+        "width": 240,
+        "height": 160,
+        "bytes": 5488
+      }
+    ]
+  },
+  "baking": {
+    "kind": "original-generated-category",
+    "subject": "Cooking and baking ingredients",
+    "originalSha256": "911d6e1dd8703da268a1459dc578d81172e8d9c53d8903eb1c409724a454b92f",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-baking-120-4425658e730a923c.webp",
+        "sha256": "4425658e730a923cc11ba29d533b9ddbdd37d0a8d105c101f239db5e407b32f0",
+        "width": 120,
+        "height": 80,
+        "bytes": 1120
+      },
+      {
+        "path": "catalog-media/category-baking-240-15c853b24e5c373b.webp",
+        "sha256": "15c853b24e5c373bc429926bf1af6e99f3e69566f525cbca3cd2f659f0f62a4d",
+        "width": 240,
+        "height": 160,
+        "bytes": 2832
+      }
+    ]
+  },
+  "care": {
+    "kind": "original-generated-category",
+    "subject": "Personal hygiene and care",
+    "originalSha256": "7a60874b8399a2a136aa0e2d85206c64acce3e2f7a9aadb9e62c1a50c022444c",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-care-120-bb0f350b198cb644.webp",
+        "sha256": "bb0f350b198cb6444b5b434ececbf8b0ea8d4e93c9e0a5b2df949ad5e6584a57",
+        "width": 120,
+        "height": 80,
+        "bytes": 898
+      },
+      {
+        "path": "catalog-media/category-care-240-c16720eb8c455ce2.webp",
+        "sha256": "c16720eb8c455ce2c074b0f290845e3a15b6629d2432db1f95f0f8fa8de7a7c4",
+        "width": 240,
+        "height": 160,
+        "bytes": 2224
+      }
+    ]
+  },
+  "baby": {
+    "kind": "original-generated-category",
+    "subject": "Baby and maternity",
+    "originalSha256": "d1f74093519a1a97a24442647eac7a34ea1358133b253e440679ff37d4b4e2aa",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-baby-120-967b481a5672226e.webp",
+        "sha256": "967b481a5672226ed9ec26a67db0fbe42519b47d081396be02da1edc2f5182e3",
+        "width": 120,
+        "height": 80,
+        "bytes": 900
+      },
+      {
+        "path": "catalog-media/category-baby-240-d4dc35089762b089.webp",
+        "sha256": "d4dc35089762b0894ffa47d9b39e4cddfb7c3816cf24b424ebbf2f592e9b37fa",
+        "width": 240,
+        "height": 160,
+        "bytes": 2472
+      }
+    ]
+  },
+  "kitchen": {
+    "kind": "original-generated-category",
+    "subject": "Kitchen and household supplies",
+    "originalSha256": "672a78aabfae2ffedda461d9c40142cbc6974c72d629faf2b3983b7fc7d9afce",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-kitchen-120-73c601cdb99ada3f.webp",
+        "sha256": "73c601cdb99ada3f2bef7c1b2afc72089b30369cec76a77d6833ffeed4456615",
+        "width": 120,
+        "height": 80,
+        "bytes": 1080
+      },
+      {
+        "path": "catalog-media/category-kitchen-240-5364b0bdf343770c.webp",
+        "sha256": "5364b0bdf343770c06ee9c9bf49f715aec587ce851bee82ccf9209e7640eeccc",
+        "width": 240,
+        "height": 160,
+        "bytes": 2636
+      }
+    ]
+  },
+  "disposables": {
+    "kind": "original-generated-category",
+    "subject": "Tissues and disposables",
+    "originalSha256": "1fb5cb8a7c300fd139c6600338d2f7e819c09f2973e256d500396a5668cb7688",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-disposables-120-ddc979c41ff76260.webp",
+        "sha256": "ddc979c41ff76260815b79866b6a990db3507521d4f57a7a35a42ecc6acd8a3c",
+        "width": 120,
+        "height": 80,
+        "bytes": 780
+      },
+      {
+        "path": "catalog-media/category-disposables-240-7f3b8261264a7edc.webp",
+        "sha256": "7f3b8261264a7edc4a2eb64c26c4996eddf2c0780a39783a1a0716d070ed62d2",
+        "width": 240,
+        "height": 160,
+        "bytes": 2066
+      }
+    ]
+  },
+  "pets": {
+    "kind": "original-generated-category",
+    "subject": "Pet supplies",
+    "originalSha256": "a9f8810b2d332d215f52de1475dfe9433cf5e098247c8a5f5a7967f5b916a84b",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-pets-120-4c836a2e7432327d.webp",
+        "sha256": "4c836a2e7432327d7179ad34203b9c4e419cecbdbe6e16996320162af483296d",
+        "width": 120,
+        "height": 80,
+        "bytes": 1332
+      },
+      {
+        "path": "catalog-media/category-pets-240-af00ea21d821ecbe.webp",
+        "sha256": "af00ea21d821ecbee6b38082ee07c30011488219ebd25f528358dd8bc2cdd3e4",
+        "width": 240,
+        "height": 160,
+        "bytes": 3504
+      }
+    ]
+  },
+  "stationery": {
+    "kind": "original-generated-category",
+    "subject": "School and stationery",
+    "originalSha256": "d4c4eef0c3b26cce21e710de8abf292b0d3a7b43473c4c953093b637a378c020",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-stationery-120-be747a213b01b867.webp",
+        "sha256": "be747a213b01b86792d4a9adda3da07a59320cea2e29a07a6dad2b18ad4691e3",
+        "width": 120,
+        "height": 80,
+        "bytes": 570
+      },
+      {
+        "path": "catalog-media/category-stationery-240-605ee66ee0cb24bf.webp",
+        "sha256": "605ee66ee0cb24bf696bfa2b11c3560dd15bfa0142242036f0b78b50dfaa812d",
+        "width": 240,
+        "height": 160,
+        "bytes": 1306
+      }
+    ]
+  },
+  "firstaid": {
+    "kind": "original-generated-category",
+    "subject": "First-aid supplies",
+    "originalSha256": "7a00af2caf263d1249c8ed79db661d8bd231681c7be9d850a8ff820f2bdbd0a1",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-firstaid-120-d870bafc7cdc51dd.webp",
+        "sha256": "d870bafc7cdc51ddba7c2b81d436ebd698b5dc3f875cef1b0c5f2299d7717df5",
+        "width": 120,
+        "height": 80,
+        "bytes": 842
+      },
+      {
+        "path": "catalog-media/category-firstaid-240-212d73700aa0f5fc.webp",
+        "sha256": "212d73700aa0f5fc979d8468a8fb8ea6244d5707162ad5dba1496e7c9013ac9a",
+        "width": 240,
+        "height": 160,
+        "bytes": 2148
+      }
+    ]
+  },
+  "seasonal": {
+    "kind": "original-generated-category",
+    "subject": "Seasonal and outdoor essentials",
+    "originalSha256": "88ab97fa3d12e8b13875dfb2fbf8805f16ce61d75404473c685deb690021aeb5",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-seasonal-120-94314f48c3f45e3b.webp",
+        "sha256": "94314f48c3f45e3bb4b3cab041d4611af7b993caddec68a66ab06c3cc4e3b2fb",
+        "width": 120,
+        "height": 80,
+        "bytes": 1444
+      },
+      {
+        "path": "catalog-media/category-seasonal-240-937e135d85c19cdf.webp",
+        "sha256": "937e135d85c19cdfd82d7108ff13d145915c528840585faf15605215d5c29a03",
+        "width": 240,
+        "height": 160,
+        "bytes": 3748
+      }
+    ]
+  },
+  "dairy/cheese": {
+    "kind": "original-generated-category",
+    "subject": "Cheese",
+    "originalSha256": "7fe99f52b5d3aa0c10afeb402d56d52c8e862431952b41a408384cf5c9d7ffb5",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-dairy-cheese-120-2cb4116b0bc17b93.webp",
+        "sha256": "2cb4116b0bc17b939df5c6c09a2c43814dbdcd2ee59669fc601b23572c9fe354",
+        "width": 120,
+        "height": 80,
+        "bytes": 1466
+      },
+      {
+        "path": "catalog-media/category-dairy-cheese-240-d4ee9281d078a040.webp",
+        "sha256": "d4ee9281d078a040f83b4df4ad40b64e42f2f68a2708dba0f3d308a4c7920e73",
+        "width": 240,
+        "height": 160,
+        "bytes": 3856
+      }
+    ]
+  },
+  "bakery/loaves": {
+    "kind": "original-generated-category",
+    "subject": "Loaves and rolls",
+    "originalSha256": "cdc8b432e76ef7d5da48d5a02d4ecbfbb9e3be51109e5b249073e799014bafd7",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-bakery-loaves-120-62e7932ec482f04c.webp",
+        "sha256": "62e7932ec482f04cd7b0966adcc27eadbeebec9bc646a539c089a6447e51039d",
+        "width": 120,
+        "height": 80,
+        "bytes": 1610
+      },
+      {
+        "path": "catalog-media/category-bakery-loaves-240-6ca018fc98a87bfb.webp",
+        "sha256": "6ca018fc98a87bfb3f8ea67976e3ea5bf658045edf4ea9e73eb353ba48c78d8c",
+        "width": 240,
+        "height": 160,
+        "bytes": 4618
+      }
+    ]
+  },
+  "meat/poultry": {
+    "kind": "original-generated-category",
+    "subject": "Poultry and cuts",
+    "originalSha256": "2086ba289a87a00eabfceac047083a146a0324952b2a28276758b55e3db3d563",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-meat-poultry-120-1d03f224b2936b82.webp",
+        "sha256": "1d03f224b2936b823765122b44df133caaac7441990f5ae37a7ba63cab05f24a",
+        "width": 120,
+        "height": 80,
+        "bytes": 1056
+      },
+      {
+        "path": "catalog-media/category-meat-poultry-240-f4b0b0dfc96ec6ca.webp",
+        "sha256": "f4b0b0dfc96ec6ca137c6afd9e8d60cad0713879f2ced606af0d0055ea627fe7",
+        "width": 240,
+        "height": 160,
+        "bytes": 2702
+      }
+    ]
+  },
+  "grains/rice": {
+    "kind": "original-generated-category",
+    "subject": "Rice varieties",
+    "originalSha256": "f83f908570429249dc970947265c7b24074e3b079dbc112b363eab068147d01e",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-grains-rice-120-5aa60aaa166e76e6.webp",
+        "sha256": "5aa60aaa166e76e6a5b320039c6483a8a98529360f8a6136ebcaaa71096c18f0",
+        "width": 120,
+        "height": 80,
+        "bytes": 1466
+      },
+      {
+        "path": "catalog-media/category-grains-rice-240-cc3e9a87312630eb.webp",
+        "sha256": "cc3e9a87312630eb50d3de9d3bba83a3e535c1c43ea5200ee3a6813a918a6bc1",
+        "width": 240,
+        "height": 160,
+        "bytes": 4856
+      }
+    ]
+  },
+  "beverages/tea": {
+    "kind": "original-generated-category",
+    "subject": "Tea and infusions",
+    "originalSha256": "54f28ab91071b7faa414e9668a18f0280b10cee1ec4261783e94a3962f6bc4bd",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-beverages-tea-120-f4682c83bc447ae6.webp",
+        "sha256": "f4682c83bc447ae616482a249fd4a0cb782f1ed715011e7d346156e25f49ac4a",
+        "width": 120,
+        "height": 80,
+        "bytes": 1606
+      },
+      {
+        "path": "catalog-media/category-beverages-tea-240-e16dcdb5f3ef140b.webp",
+        "sha256": "e16dcdb5f3ef140b17ecb5233a43dc06285b76c3e33c47c1d2c42cad5d8ee9d1",
+        "width": 240,
+        "height": 160,
+        "bytes": 4628
+      }
+    ]
+  },
+  "cleaning/laundry": {
+    "kind": "original-generated-category",
+    "subject": "Laundry and fabric care",
+    "originalSha256": "c379c2c9a1cfa7ca1bcd45379596e7a66f7c5b51e81188f4f6cf7f51c5eed5d6",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-cleaning-laundry-120-af3b763b62c54200.webp",
+        "sha256": "af3b763b62c542008a92aad0ec9379fbbbaaa930187b2cbbdf38e1e9dee142be",
+        "width": 120,
+        "height": 80,
+        "bytes": 734
+      },
+      {
+        "path": "catalog-media/category-cleaning-laundry-240-e6b792488a575bf2.webp",
+        "sha256": "e6b792488a575bf273f54177fa1c7ef550dcb80a777f7872805f2054d93bf0ba",
+        "width": 240,
+        "height": 160,
+        "bytes": 1692
+      }
+    ]
+  },
+  "meat/beef": {
+    "kind": "original-generated-category",
+    "subject": "Beef and veal",
+    "originalSha256": "b25ac019c105f8e3fe6648e493f714edf603178141d3edd1931997771d2a1e6e",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-meat-beef-120-031544931e052591.webp",
+        "sha256": "031544931e0525918eecf2ddad1e5af5e0e801332f105f1e74047694295038c2",
+        "width": 120,
+        "height": 80,
+        "bytes": 1934
+      },
+      {
+        "path": "catalog-media/category-meat-beef-240-279099cdfc502879.webp",
+        "sha256": "279099cdfc50287996a3e89512195229ba59cb826ccdc073343cff453482c916",
+        "width": 240,
+        "height": 160,
+        "bytes": 5496
+      }
+    ]
+  },
+  "meat/lamb-goat": {
+    "kind": "original-generated-category",
+    "subject": "Lamb and goat",
+    "originalSha256": "930228993de0a8a0de4c68f4ae4354c573b96f9bcba611750c4b5a79f12f2904",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-meat-lamb-goat-120-8e253386ac7077ec.webp",
+        "sha256": "8e253386ac7077ec661f1d7998b5dec7018f637955961bf11601fe1f1d75868b",
+        "width": 120,
+        "height": 80,
+        "bytes": 2216
+      },
+      {
+        "path": "catalog-media/category-meat-lamb-goat-240-b0c38dce3a85e652.webp",
+        "sha256": "b0c38dce3a85e65295d947b4ba01e9719b237e66734713a2956138880164cd17",
+        "width": 240,
+        "height": 160,
+        "bytes": 6390
+      }
+    ]
+  },
+  "meat/deli": {
+    "kind": "original-generated-category",
+    "subject": "Marinated and processed meats",
+    "originalSha256": "9397d629eb9d8461d76d9a9ea1eef75b531331d032b03df82114d7f890ea4591",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-meat-deli-120-177cad2f3deb2240.webp",
+        "sha256": "177cad2f3deb2240fea43f65152557b822393f2724da95c5d31bb37dbb928306",
+        "width": 120,
+        "height": 80,
+        "bytes": 2036
+      },
+      {
+        "path": "catalog-media/category-meat-deli-240-d0885a1537c7e19d.webp",
+        "sha256": "d0885a1537c7e19da4cade71a113449a611b1299fe6608053c311ec2f01a2d3d",
+        "width": 240,
+        "height": 160,
+        "bytes": 5816
+      }
+    ]
+  },
+  "bakery/pastry": {
+    "kind": "original-generated-category",
+    "subject": "Pies and pastries",
+    "originalSha256": "b3c560f0ef0702a602657478b4d6b825130c60b7919db4b026a427d752774903",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-bakery-pastry-120-308db4e40cf2a142.webp",
+        "sha256": "308db4e40cf2a1421c5c0ebc74724a3e5ac992b507bfd1e30186eb3e41f99811",
+        "width": 120,
+        "height": 80,
+        "bytes": 1554
+      },
+      {
+        "path": "catalog-media/category-bakery-pastry-240-3956e16e923c11d6.webp",
+        "sha256": "3956e16e923c11d6b323648254df810c7824321b916d3448de80e8ed11a4ed64",
+        "width": 240,
+        "height": 160,
+        "bytes": 4368
+      }
+    ]
+  },
+  "grains/grains": {
+    "kind": "original-generated-category",
+    "subject": "Whole and cracked grains",
+    "originalSha256": "2ed1b2df886d37529c4f86e4b4c9797e85a4c46c019cf04fb7d9db9691348fac",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-grains-grains-120-c2fc261b6ffcf569.webp",
+        "sha256": "c2fc261b6ffcf56917176c0159d5c3f3e24827a5837a8c8695d62d2103658171",
+        "width": 120,
+        "height": 80,
+        "bytes": 2204
+      },
+      {
+        "path": "catalog-media/category-grains-grains-240-19f9fc5cafaead59.webp",
+        "sha256": "19f9fc5cafaead598d5a2cfce644bab8a69f23f747b737ec4c98a032fa1f0c6e",
+        "width": 240,
+        "height": 160,
+        "bytes": 7156
+      }
+    ]
+  },
+  "grains/legumes": {
+    "kind": "original-generated-category",
+    "subject": "Dried legumes",
+    "originalSha256": "20104d5438bc99e4638d640e317b0cf4fe17d8a4c253655c70c8b78723a2f25f",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-grains-legumes-120-9bb53ecb00eb3f3a.webp",
+        "sha256": "9bb53ecb00eb3f3aa0930fb953caaec56b813fa366e5966a89add13f388a2b4f",
+        "width": 120,
+        "height": 80,
+        "bytes": 2180
+      },
+      {
+        "path": "catalog-media/category-grains-legumes-240-c9bbec4071c95714.webp",
+        "sha256": "c9bbec4071c957148271317be9385063d6cead829385ab4bce8f0eac7f3efc09",
+        "width": 240,
+        "height": 160,
+        "bytes": 6134
+      }
+    ]
+  },
+  "grains/pasta": {
+    "kind": "original-generated-category",
+    "subject": "Pasta and noodles",
+    "originalSha256": "36e07474e88492d998a9c02f7600c81ba1c33947d919f28f6348e1d8eb5d130c",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-grains-pasta-120-d1d2086134edfe2f.webp",
+        "sha256": "d1d2086134edfe2f7d581a33720fcb9d8c824eb731dbc2574265e9c9f976ce9b",
+        "width": 120,
+        "height": 80,
+        "bytes": 1648
+      },
+      {
+        "path": "catalog-media/category-grains-pasta-240-65b87701f073ecc3.webp",
+        "sha256": "65b87701f073ecc3d117bbe557ab3fce0c80311b6784ef3c25cefe367804f139",
+        "width": 240,
+        "height": 160,
+        "bytes": 4476
+      }
+    ]
+  },
+  "beverages/coffee": {
+    "kind": "original-generated-category",
+    "subject": "Coffee and accessories",
+    "originalSha256": "5a109d3bcde01dfa5fbff81c1784d42a49dc6a429d2ecddd343e2139a5f835b7",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-beverages-coffee-120-2ec1c8226a588db7.webp",
+        "sha256": "2ec1c8226a588db7e7573fd8edcdea32b8ced0b98e0775826b76f5eaa1cabf76",
+        "width": 120,
+        "height": 80,
+        "bytes": 1410
+      },
+      {
+        "path": "catalog-media/category-beverages-coffee-240-7db54a52c3b7a505.webp",
+        "sha256": "7db54a52c3b7a505845f5c83bb015fb141bd56bd7ba6379b54b9e3c55e74aebb",
+        "width": 240,
+        "height": 160,
+        "bytes": 3662
+      }
+    ]
+  },
+  "beverages/juice": {
+    "kind": "original-generated-category",
+    "subject": "Juice, water and drinks",
+    "originalSha256": "9138f9bb24ab78b3b0f76a919a77ebadf92e633a9674d0aa321e691149cedf46",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-beverages-juice-120-497d156142d808d3.webp",
+        "sha256": "497d156142d808d39b435172a5122a6736819afc79e93a22da6202b7a456fe1d",
+        "width": 120,
+        "height": 80,
+        "bytes": 1458
+      },
+      {
+        "path": "catalog-media/category-beverages-juice-240-11a2ce6e3eff3c73.webp",
+        "sha256": "11a2ce6e3eff3c738b449c9cb98e94e59d8b9c81184fa083a4f584f720aadfcd",
+        "width": 240,
+        "height": 160,
+        "bytes": 3570
+      }
+    ]
+  },
+  "cleaning/surface": {
+    "kind": "original-generated-category",
+    "subject": "Surface and floor cleaners",
+    "originalSha256": "b4e2e255f9b3cabee51882489ed710b0ecdcb8041d0c8eefcbc92bfa34f9aa67",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-cleaning-surface-120-7c58e22eb01c8f7a.webp",
+        "sha256": "7c58e22eb01c8f7a917dd037613fde1a71f2761a99098dd6d48f65adf70bcc7a",
+        "width": 120,
+        "height": 80,
+        "bytes": 970
+      },
+      {
+        "path": "catalog-media/category-cleaning-surface-240-db218233182f2c74.webp",
+        "sha256": "db218233182f2c74bd6ba0b23a17e0190762753d8b9e3dcc5ad710664d5f3aba",
+        "width": 240,
+        "height": 160,
+        "bytes": 2186
+      }
+    ]
+  },
+  "cleaning/kitchen": {
+    "kind": "original-generated-category",
+    "subject": "Dishwashing and kitchen cleaning",
+    "originalSha256": "7f0c2bda00493dfe082db639479d66e4b791f8d95023b29f8b4fc93097448d38",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-cleaning-kitchen-120-601e473725875706.webp",
+        "sha256": "601e47372587570650f90122381aa0a6d0df6bae935c888b82c4de5d746b6749",
+        "width": 120,
+        "height": 80,
+        "bytes": 1156
+      },
+      {
+        "path": "catalog-media/category-cleaning-kitchen-240-8aa80a249e70040c.webp",
+        "sha256": "8aa80a249e70040c4dc5d5252650a65860eab747175a9c16965841fb33e207f1",
+        "width": 240,
+        "height": 160,
+        "bytes": 2646
+      }
+    ]
+  },
+  "cleaning/tools": {
+    "kind": "original-generated-category",
+    "subject": "Household cleaning tools",
+    "originalSha256": "67d328b1bc411b9b0a5bc8f6193f12b4854a877ed5dfd3af71d4cff549e1577c",
+    "reviewedOn": "2026-12-18",
+    "generator": "OpenAI built-in image generation",
+    "sources": [
+      {
+        "path": "catalog-media/category-cleaning-tools-120-8963a8b20e41f142.webp",
+        "sha256": "8963a8b20e41f14253244e98b3df7aae88e8836eed84d421be3babdc79e126ed",
+        "width": 120,
+        "height": 80,
+        "bytes": 1094
+      },
+      {
+        "path": "catalog-media/category-cleaning-tools-240-853670122629154d.webp",
+        "sha256": "853670122629154d49420644d36112bc63f566017b8df6be63252f1bf41c081b",
+        "width": 240,
+        "height": 160,
+        "bytes": 2736
+      }
+    ]
+  }
+}

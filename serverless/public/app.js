@@ -4,6 +4,7 @@ import { englishUi,localFormatter,mountLocalization,readLanguage,saveLanguage,tr
 import { mergeCatalogVariants } from './catalog-variants.js';
 import { initializeBarcode } from './scanner.js';
 import { createCatalogThumbnail } from './catalog-media.js';
+import { categoryOriginals } from './category-originals.js';
 import { readHouseholdRoute, favoriteStorageKey } from './tenant-context.js';
 import { discoverHouseholds } from './household-directory.js';
 import { initializeFamily } from './family.js';
@@ -662,13 +663,16 @@ function showCategoryVisual() {
   const group = subgroup ?? category;
   const key = group && categoryPhotoKeys[group.id];
   const product = key && productByKey.get(key);
-  section.hidden = !product || catalogView!=='browse' || Boolean($('search').value.trim());
+  const original = group && categoryOriginals[group.id];
+  section.hidden = (!product && !original) || catalogView!=='browse' || Boolean($('search').value.trim());
   if (section.hidden) return;
   const label = displayName(group);
-  if (section.dataset.imageKey===key && section.dataset.label===label) return;
-  section.dataset.imageKey=key;
+  const imageKey=original?.[0] ?? key;
+  if (section.dataset.imageKey===imageKey && section.dataset.label===label) return;
+  section.dataset.imageKey=imageKey;
   section.dataset.label=label;
-  section.replaceChildren(createCatalogThumbnail(product,icon(group.icon ?? category.icon)),element('strong',null,label));
+  section.replaceChildren(createCatalogThumbnail(product || {categoryId:category.id},icon(group.icon ?? category.icon),original),
+    element('strong',null,label));
 }
 function filterCatalog() {catalogPage=0;renderCatalog();showCategoryVisual();}
 

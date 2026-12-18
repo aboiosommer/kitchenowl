@@ -4,6 +4,7 @@ import { build } from 'esbuild';
 import { buildCatalog } from './catalog/generate.mjs';
 import { readVariants } from './catalog/variants.mjs';
 import { loadVerifiedPackages } from './catalog/verified-packages.mjs';
+import { buildCategoryPhotos } from './catalog/category-originals.mjs';
 import { buildPhotoCredits } from './catalog/photos.mjs';
 
 const emulator = process.argv.includes('--emulator');
@@ -28,6 +29,7 @@ if (!emulator && config.projectId !== 'manzil-bdcbf') throw new Error('Unexpecte
 
 const catalog=await buildCatalog();
 await mkdir(output, { recursive: true });
+const categoryPhotoPaths=await buildCategoryPhotos(catalog);
 await writeFile(output+'/verified-packages-v1.json',JSON.stringify(await loadVerifiedPackages(catalog)));
 const {schema,roots,variants}=await readVariants(catalog);
 const variantProducts=variants.filter(item=>item.shoppingKey===item.id).map(item=>({...item,key:item.shoppingKey}));
@@ -47,6 +49,11 @@ await build({
   plugins: [{
     name: 'firebase-config',
     setup(builder) {
+      builder.onResolve({filter:/^\.\/category-originals\.js$/},()=>({path:'category-originals',namespace:'manzil-category-originals'}));
+      builder.onLoad({filter:/.*/,namespace:'manzil-category-originals'},()=>({
+        contents:'export const categoryOriginals='+JSON.stringify(categoryPhotoPaths),
+      }));
+
       builder.onResolve({ filter: /^\.\/firebase-config\.js$/ }, () => ({ path: 'config', namespace: 'manzil' }));
       builder.onLoad({ filter: /.*/, namespace: 'manzil' }, () => ({ contents: 'export const firebaseConfig = ' + JSON.stringify(config) }));
     },

@@ -6,9 +6,9 @@ export function catalogImagePath(categoryId) {
   return './' + catalogImagePaths[categoryId];
 }
 
-export function createCatalogThumbnail(product, fallback = null) {
+export function createCatalogThumbnail(product, fallback = null, original = null) {
   const illustration = catalogImagePath(product.categoryId);
-  const photo = Object.hasOwn(productPhotoPaths, product.key) ? productPhotoPaths[product.key] : null;
+  const photo = original ?? (Object.hasOwn(productPhotoPaths, product.key) ? productPhotoPaths[product.key] : null);
   if (!photo && !illustration) return fallback;
   const thumbnail = document.createElement('span');
   thumbnail.className = 'catalog-thumbnail';

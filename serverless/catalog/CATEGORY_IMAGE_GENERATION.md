@@ -1,0 +1,7 @@
+# Original category composition release
+
+The built-in OpenAI image generator produced one separate, generic scene per new category slot. Visual review covered every proposed scene at 240 × 160 and checked the subject against the catalogue taxonomy. The prompt series used centered, realistic small-product arrangements on warm ivory with natural soft light and clean silhouettes. It excluded people, brand artwork, pricing, labels, watermarks and retailer marks. The subject for each prompt appears in the category-originals.json manifest alongside the review date, source PNG digest, derived WebP filenames and derivative hashes. No generated scene is an exact commercial package photograph.
+
+This increment adds 17 main-category and 18 subcategory compositions. Together with the existing cleared generic reuses, selected views have photographs in 23 of 23 main category slots and 26 of 79 subcategory slots. The remaining 53 subcategories keep the existing UI fallback. Generated images do not change the independent count of generic product photographs or verified commercial pack shots.
+
+The 120 × 80 and 240 × 160 WebP derivatives share the current responsive image component. They load when the appropriate category is selected and use content-based immutable filenames. The build rejects unmapped taxonomy IDs, duplicate originals and mismatched bytes. The public manifest is also the source record for the original generic category visuals.

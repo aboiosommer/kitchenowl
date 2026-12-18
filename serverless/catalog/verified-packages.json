@@ -51,5 +51,149 @@
       "https://fattuta.com/kw/en/product/kfmb-patent-flour-5kg-fsc20baf8b6a",
       "https://m.al-sharq.com/pdf/20171003_1507049662-538.pdf#page=6"
     ]
+  },
+  {
+    "gtin": "06271011101022",
+    "genericId": "milk",
+    "manufacturer": "Kuwait Dairy Company",
+    "brand": "KDCow",
+    "nameAr": "حليب طازج كامل الدسم",
+    "nameEn": "Full Cream Fresh Milk",
+    "variantAr": "كامل الدسم",
+    "variantEn": "Full cream",
+    "netQuantity": 500,
+    "netUnit": "مل",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://salwacoop.app/en/product/%D8%AD%D9%84%D9%8A%D8%A8-%D9%83%D8%A7%D9%85%D9%84-%D8%A7%D9%84%D8%AF%D8%B3%D9%85-500%D9%85%D9%84-kdcow-6271011101022",
+      "https://fattuta.com/kw/en/product/kdcow-full-cream-fresh-milk-500ml-fs92624ee9bd"
+    ]
+  },
+  {
+    "gtin": "06271011101480",
+    "genericId": "milk",
+    "manufacturer": "Kuwait Dairy Company",
+    "brand": "KDCow",
+    "nameAr": "حليب طازج قليل الدسم",
+    "nameEn": "Low Fat Fresh Milk",
+    "variantAr": "قليل الدسم",
+    "variantEn": "Low fat",
+    "netQuantity": 200,
+    "netUnit": "مل",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://salwacoop.app/en/product/%D8%AD%D9%84%D9%8A%D8%A8-%D8%B7%D8%A7%D8%B2%D8%AC-%D8%B9%D8%A8%D9%88%D8%A9-%D8%A8%D9%84%D8%A7%D8%B3%D8%AA%D9%8A%D9%83-%D9%82%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%AF%D8%B3%D9%85-200-%D9%85%D9%84kdcow-6271011101480",
+      "https://fattuta.com/kw/en/product/kdcow-fresh-milk-low-fat-200-ml-fs72bd39a6e6"
+    ]
+  },
+  {
+    "gtin": "06271011201036",
+    "genericId": "milk",
+    "manufacturer": "Kuwait Dairy Company",
+    "brand": "KDCow",
+    "nameAr": "حليب طويل الأمد كامل الدسم",
+    "nameEn": "Full Cream Long Life Milk",
+    "variantAr": "كامل الدسم",
+    "variantEn": "Full cream",
+    "netQuantity": 250,
+    "netUnit": "مل",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://salwacoop.app/en/product/%D8%AD%D9%84%D9%8A%D8%A8-%D9%83%D8%A7%D9%85%D9%84-%D8%A7%D9%84%D8%AF%D8%B3%D9%85-250-%D9%85%D9%84-kdcow-6271011201036",
+      "https://fattuta.com/kw/en/product/kdcow-full-cream-long-life-milk-250ml-fs861c4f2a4f"
+    ]
+  },
+  {
+    "gtin": "06271002103011",
+    "genericId": "milk",
+    "manufacturer": "Kuwaiti Danish Dairy Company",
+    "brand": "KDD",
+    "nameAr": "حليب طويل الأمد كامل الدسم",
+    "nameEn": "Full Cream Long Life Milk",
+    "variantAr": "كامل الدسم",
+    "variantEn": "Full cream",
+    "netQuantity": 1,
+    "netUnit": "لتر",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://pinoyhyper.com/products/kdd-full-cream-milk-long-life-1-litre",
+      "https://balek.net/kw/en/products/kdd-long-life-full-cream-milk-1l-6271002103011"
+    ]
+  },
+  {
+    "gtin": "06271003041183",
+    "genericId": "bread",
+    "manufacturer": "Kuwait Flour Mills & Bakeries Company",
+    "brand": "KFMB",
+    "nameAr": "توست أصلي مدعّم بفيتامين د٣",
+    "nameEn": "Original Toast with Vitamin D3",
+    "variantAr": "أصلي",
+    "variantEn": "Original",
+    "netQuantity": 500,
+    "netUnit": "غرام",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://salwacoop.app/en/product/%D8%A7%D9%84%D9%85%D8%B7%D8%A7%D8%AD%D9%86-%D8%AA%D9%88%D8%B3%D8%AA-%D8%A7%D9%84%D8%A7%D8%B5%D9%84%D9%89-%D9%85%D8%AF%D8%B9%D9%85-%D9%81%D9%8A%D8%AA%D8%A7%D9%85%D9%8A%D9%86-%D8%AF%D8%A7%D9%84-500-%D8%AC%D9%85-6271003041183",
+      "https://fattuta.com/kw/en/product/kfmb-original-toast-with-vitamin-d3-500g-fsfced5710f5"
+    ]
+  },
+  {
+    "gtin": "06271003041190",
+    "genericId": "bread",
+    "manufacturer": "Kuwait Flour Mills & Bakeries Company",
+    "brand": "KFMB",
+    "nameAr": "توست بالحليب مدعّم بفيتامين د٣",
+    "nameEn": "Milk Toast with Vitamin D3",
+    "variantAr": "بالحليب",
+    "variantEn": "Milk",
+    "netQuantity": 500,
+    "netUnit": "غرام",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://salwacoop.app/en/product/%D8%A7%D9%84%D9%85%D8%B7%D8%A7%D8%AD%D9%86-%D8%AA%D9%88%D8%B3%D8%AA-%D8%AD%D9%84%D9%8A%D8%A8-%D9%85%D8%AF%D8%B9%D9%85-%D9%81%D9%8A%D8%AA%D8%A7%D9%85%D9%8A%D9%86-%D8%AF%D8%A7%D9%84-500-%D8%AC%D9%85-6271003041190",
+      "https://fattuta.com/kw/en/product/kfmb-milk-toast-with-vitamin-d3-500g-fsefc5c00ad5"
+    ]
+  },
+  {
+    "gtin": "06271003041213",
+    "genericId": "bread",
+    "manufacturer": "Kuwait Flour Mills & Bakeries Company",
+    "brand": "KFMB",
+    "nameAr": "توست متعدد الحبوب مدعّم بفيتامين د٣",
+    "nameEn": "Multi-Grain Toast with Vitamin D3",
+    "variantAr": "متعدد الحبوب",
+    "variantEn": "Multi-grain",
+    "netQuantity": 450,
+    "netUnit": "غرام",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://salwacoop.app/product/%D8%A7%D9%84%D9%85%D8%B7%D8%A7%D8%AD%D9%86-%D8%AA%D9%88%D8%B3%D8%AA-%D8%A7%D8%B3%D9%85%D8%B1-%D8%AD%D8%A8%D9%88%D8%A8-%D9%85%D8%AF%D8%B9%D9%85-%D9%81%D9%8A%D8%AA%D8%A7%D9%85%D9%8A%D9%86-%D8%AF%D8%A7%D9%84-450-%D8%AC%D9%85-6271003041213",
+      "https://fattuta.com/kw/en/product/kfmb-multi-grain-toast-with-vitamin-d3-450-g-fsbb0340a1b6"
+    ]
+  },
+  {
+    "gtin": "06281100081036",
+    "genericId": "bread",
+    "manufacturer": "Almarai",
+    "brand": "L'usine",
+    "nameAr": "خبز توست أبيض مقطّع",
+    "nameEn": "White Sliced Bread",
+    "variantAr": "أبيض",
+    "variantEn": "White",
+    "netQuantity": 600,
+    "netUnit": "غرام",
+    "packCount": 1,
+    "market": "KW",
+    "evidence": [
+      "https://salwacoop.app/en/product/%D8%B4%D8%B1%D8%A7%D8%A6%D8%AD-%D8%AE%D8%A8%D8%B2-%D8%A7%D9%84%D8%AA%D9%88%D8%B3%D8%AA-%D9%84%D9%88%D8%B2%D9%8A%D9%86-600%D8%AC%D9%85-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%B9%D9%8A-6281100081036",
+      "https://pinoyhyper.com/products/lusine-white-sliced-bread-600g"
+    ]
   }
 ]
