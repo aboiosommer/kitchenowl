@@ -394,3 +394,5 @@ html[lang=en] .auth { font-family:system-ui,-apple-system,sans-serif }
   caret-color:var(--ink);
   box-shadow:0 0 0 1000px var(--surface) inset;
 }
+.notification-release { border-inline-start:3px solid var(--action);padding-inline-start:10px }
+.notification-release-summary { margin:4px 0 0;font-size:.9rem;line-height:1.45 }

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
-import { changeNotificationState, maximumReadIds, notificationFor, notificationIsRead,
-  notificationReadState, notificationsForUser } from '../public/notifications.js';
+import { changeNotificationState, changeReleaseReadState, maximumReadIds, maximumReleaseReadIds,
+  notificationFor, notificationIsRead, notificationReadState, notificationsForUser,
+  releaseIsRead, releaseNotificationFor, releaseReadState } from '../public/notifications.js';
 
 const home='households/home';
 let env;
@@ -81,4 +82,46 @@ test('removed recipients cannot read or change their previous notification state
   await env.withSecurityRulesDisabled(context=>setDoc(doc(context.firestore(),home),{memberUids:['alpha','replacement']}));
   await assertFails(getDoc(stateRef(bravo,'bravo')));
   await assertFails(changeNotificationState(bravo,stateRef(bravo,'bravo'),{all:true}));
+});
+
+test('release notifications enforce admin-only publication, per-user privacy, and idempotent read state', async () => {
+  const alpha = user('alpha'), bravo = user('bravo'), anon = env.unauthenticatedContext().firestore();
+  const relRef = doc(alpha, 'appReleases', 'v2-7-1');
+  const publishedAt = Timestamp.fromMillis(Date.now() - 60000);
+  const relDoc = {
+    version: '2.7.1', publishedAt, active: true,
+    titleAr: 'تحسين استقرار تسجيل الدخول',
+    summaryAr: 'تم منع إرسال نموذج الدخول قبل اكتمال تهيئة الجلسة.',
+  };
+  await assertFails(setDoc(relRef, relDoc));
+  await assertFails(setDoc(doc(anon, 'appReleases', 'v2-7-1'), relDoc));
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'appReleases', 'v2-7-1'), relDoc));
+
+  await assertFails(getDoc(doc(anon, 'appReleases', 'v2-7-1')));
+  await assertSucceeds(getDoc(relRef));
+  await assertSucceeds(getDocs(query(collection(alpha, 'appReleases'), limit(5))));
+  await assertFails(deleteDoc(relRef));
+
+  const parsed = releaseNotificationFor('v2-7-1', (await getDoc(relRef)).data());
+  assert.equal(parsed?.version, '2.7.1');
+  assert.equal(releaseNotificationFor('bad/id', relDoc), null);
+  assert.equal(releaseNotificationFor('v2-7-1', { ...relDoc, active: false }), null);
+
+  const alphaRelState = doc(alpha, 'users', 'alpha', 'appReleaseState', 'default');
+  await assertFails(getDoc(doc(bravo, 'users', 'alpha', 'appReleaseState', 'default')));
+  await assertFails(setDoc(doc(bravo, 'users', 'alpha', 'appReleaseState', 'default'), { through: null, readIds: 'v2-7-1' }));
+  await assertFails(setDoc(alphaRelState, { through: Timestamp.fromMillis(Date.now() + 3600000), readIds: '' }));
+  await assertFails(setDoc(alphaRelState, { through: null, readIds: Array(maximumReleaseReadIds + 1).fill('v2-7-1').join(',') }));
+
+  await changeReleaseReadState(alpha, alphaRelState, { entry: parsed });
+  await changeReleaseReadState(alpha, alphaRelState, { entry: parsed });
+  const saved = releaseReadState((await getDoc(alphaRelState)).data());
+  assert.deepEqual(saved.readIds, ['v2-7-1']);
+  assert.equal(releaseIsRead(parsed, saved), true);
+
+  await changeReleaseReadState(alpha, alphaRelState, { all: true });
+  const markedAll = releaseReadState((await getDoc(alphaRelState)).data());
+  assert.deepEqual(markedAll.readIds, []);
+  assert.equal(releaseIsRead(parsed, markedAll), true);
+  await assertFails(deleteDoc(alphaRelState));
 });

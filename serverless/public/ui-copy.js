@@ -423,4 +423,6 @@ export const english = Object.freeze({
   "الألبان": "Dairy",
   "أساسيات المطبخ": "Kitchen essentials",
   "العناية الشخصية": "Personal care",
+  "تحديث التطبيق": "App update",
+  "إصدار": "Version",
 });

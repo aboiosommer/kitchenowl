@@ -1,8 +1,10 @@
-import { localFormatter,tr,unreadLabel } from './localization.js';
-import { collection, doc, getDocsFromServer, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter } from 'firebase/firestore';
+import { englishUi,localFormatter,tr,unreadLabel } from './localization.js';
+import { collection, doc, getDocsFromServer, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter, where } from 'firebase/firestore';
 
 export const notificationPageSize = 21;
 export const maximumReadIds = 100;
+export const maximumReleaseReadIds = 50;
+const releaseIdPattern = /^[a-z0-9._-]{3,40}$/;
 const maximumRetained = notificationPageSize*4;
 const categories = Object.freeze({shopping:true, edits:true, purchases:true, self:false});
 const kinds = new Map([
@@ -70,16 +72,59 @@ export async function changeNotificationState(db, stateRef, change) {
   });
 }
 
+export function releaseReadState(value) {
+  return {
+    through: value?.through ?? null,
+    readIds: typeof value?.readIds === 'string' ? value.readIds.split(',').filter(id => releaseIdPattern.test(id)) : [],
+  };
+}
+
+export function releaseNotificationFor(id, data) {
+  if (!releaseIdPattern.test(id) || data?.active !== true || !data?.publishedAt?.toDate ||
+      typeof data.version !== 'string' || !data.version || data.version.length > 32 ||
+      typeof data.titleAr !== 'string' || !data.titleAr || data.titleAr.length > 120 ||
+      typeof data.summaryAr !== 'string' || !data.summaryAr || data.summaryAr.length > 280) return null;
+  return {
+    id, isRelease: true, version: data.version,
+    titleAr: data.titleAr, summaryAr: data.summaryAr,
+    titleEn: typeof data.titleEn === 'string' ? data.titleEn : '',
+    summaryEn: typeof data.summaryEn === 'string' ? data.summaryEn : '',
+    at: data.publishedAt,
+  };
+}
+
+export function releaseIsRead(entry, state) {
+  return Boolean(state.through && entry.at.valueOf() <= state.through.valueOf()) || state.readIds.includes(entry.id);
+}
+
+export async function changeReleaseReadState(db, stateRef, change) {
+  return runTransaction(db, async transaction => {
+    const previous = releaseReadState((await transaction.get(stateRef)).data());
+    const next = { through: previous.through, readIds: previous.readIds };
+    if (change.all) {
+      next.through = serverTimestamp();
+      next.readIds = [];
+    } else if (change.entry) {
+      if (releaseIsRead(change.entry, previous)) return;
+      if (previous.readIds.length >= maximumReleaseReadIds) throw new RangeError('release-read-limit');
+      next.readIds = [...previous.readIds, change.entry.id];
+    }
+    transaction.set(stateRef, { ...next, readIds: next.readIds.join(',') });
+  });
+}
+
 export function initializeNotifications({db, household, allowed, online, open, goToHistory, element, button, icon}) {
   const $=id=>document.getElementById(id);
   const dialog=$('notificationDialog'), list=$('notificationItems'), status=$('notificationStatus');
   const bell=$('openNotifications'), badge=$('notificationCount'), markAll=$('readAllNotifications');
   const more=$('moreNotifications'), form=$('notificationPreferences');
   const feed=collection(db,'households',household,'activity');
-  let uid=null, generation=0, view=0, stopFeed, stopState;
-  let latest=[], older=new Map(), anchor=null, latestAnchor=null, cursor=null, feedReady=false, stateReady=false;
+  const releasesQuery=query(collection(db,'appReleases'),where('active','==',true),orderBy('publishedAt','desc'),limit(5));
+  let uid=null, generation=0, view=0, stopFeed, stopState, stopReleases, stopReleaseState;
+  let latest=[], releases=[], older=new Map(), anchor=null, latestAnchor=null, cursor=null, feedReady=false, stateReady=false, releaseStateReady=false;
   let historyEnd=false, statusError='', paging=false, saving=false, failed=false;
   let state=notificationReadState();
+  let releaseState=releaseReadState();
 
   function records(snapshot) {
     return snapshot.docs.map(doc=>notificationFor(doc.id,doc.data())).filter(Boolean);
@@ -95,7 +140,9 @@ export function initializeNotifications({db, household, allowed, online, open, g
   function paint() {
     const authorized=Boolean(uid) && allowed();
     bell.hidden=!authorized;
-    const count=authorized && stateReady ? notificationsForUser(latest,uid,state.preferences).filter(item=>!notificationIsRead(item,state)).length : 0;
+    const activityUnread=authorized && stateReady ? notificationsForUser(latest,uid,state.preferences).filter(item=>!notificationIsRead(item,state)).length : 0;
+    const releaseUnread=authorized && releaseStateReady ? releases.filter(item=>!releaseIsRead(item,releaseState)).length : 0;
+    const count=activityUnread+releaseUnread;
     const capped=count>=notificationPageSize;
     badge.hidden=!count;
     badge.textContent=count?numbers.format(capped?notificationPageSize-1:count)+(capped?'+':''):'';
@@ -103,7 +150,7 @@ export function initializeNotifications({db, household, allowed, online, open, g
     if (!dialog.open) return;
     const enabled=authorized && online() && feedReady && stateReady && !failed;
     $('retryNotifications').hidden=!failed;
-    markAll.disabled=!enabled || saving || (!count && !older.size && !latest.length);
+    markAll.disabled=!enabled || saving || (!count && !older.size && !latest.length && !releases.length);
     const cappedHistory=older.size>=maximumRetained;
     more.hidden=!(cursor??anchor) || historyEnd || cappedHistory;
     $('allNotificationActivity').hidden=!cappedHistory;
@@ -114,11 +161,34 @@ export function initializeNotifications({db, household, allowed, online, open, g
       !online()?tr('انقطع الاتصال. تعرض آخر الإشعارات المتاحة.'):
       !feedReady || !stateReady?tr('جارٍ تحميل الإشعارات…'):'');
     const all=new Map([...older,...latest.map(entry=>[entry.id,entry])]);
-    const visible=notificationsForUser([...all.values()].sort((a,b)=>a.at.valueOf()>b.at.valueOf()?-1:a.at.valueOf()<b.at.valueOf()?1:0),uid,state.preferences);
+    const visible=[...releases,...notificationsForUser([...all.values()],uid,state.preferences)]
+      .sort((a,b)=>a.at.valueOf()>b.at.valueOf()?-1:a.at.valueOf()<b.at.valueOf()?1:0);
     const focused=list.contains(document.activeElement) ? document.activeElement : null;
     const focusId=focused?.closest('[data-event-id]')?.dataset.eventId;
     const wasReading=focused?.classList.contains('notification-read');
     list.replaceChildren(...visible.map(entry=>{
+      if (entry.isRelease) {
+        const read=releaseIsRead(entry,releaseState);
+        const row=element('article','notification-row notification-release');
+        row.dataset.eventId=entry.id;
+        row.classList.toggle('notification-unread',!read);
+        const visual=element('span','round-icon');
+        visual.append(icon('bell'));
+        const body=element('div','notification-body');
+        const heading=element('strong',null,tr('تحديث التطبيق')+' · '+tr('إصدار')+' '+entry.version);
+        const titleText=element('div',null,(englishUi() && entry.titleEn ? entry.titleEn : entry.titleAr));
+        const summaryText=element('p','notification-release-summary muted',(englishUi() && entry.summaryEn ? entry.summaryEn : entry.summaryAr));
+        const time=element('time','muted',timestamps.format(entry.at.toDate()));
+        time.dateTime=entry.at.toDate().toISOString();
+        body.append(heading,titleText,summaryText,time);
+        row.append(visual,body);
+        if (!read) {
+          const readButton=button(tr('تمييز كمقروء'),()=>writeRelease({entry}),'text-button notification-read');
+          readButton.disabled=!enabled || saving;
+          row.append(readButton);
+        }
+        return row;
+      }
       const read=notificationIsRead(entry,state);
       const row=element('article','notification-row');
       row.dataset.eventId=entry.id;
@@ -172,6 +242,17 @@ export function initializeNotifications({db, household, allowed, online, open, g
       settingsFromServer();
       paint();
     }, error=>{if(guard())fail(error);});
+    stopReleaseState=onSnapshot(doc(db,'users',uid,'appReleaseState','default'),watch,snapshot=>{
+      if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+      releaseState=releaseReadState(snapshot.data());
+      releaseStateReady=true;
+      paint();
+    }, ()=>{});
+    stopReleases=onSnapshot(releasesQuery,watch,snapshot=>{
+      if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+      releases=snapshot.docs.map(doc=>releaseNotificationFor(doc.id,doc.data())).filter(Boolean);
+      paint();
+    }, ()=>{});
     stopFeed=onSnapshot(query(feed,orderBy('at','desc'),limit(notificationPageSize)),watch,snapshot=>{
       if (!guard() || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
       if (feedReady && !snapshot.docChanges().length) return;
@@ -187,12 +268,27 @@ export function initializeNotifications({db, household, allowed, online, open, g
       paint();
     }, error=>{if(guard())fail(error);});
   }
+  async function writeRelease(change) {
+    if (!uid || !allowed() || !online() || !releaseStateReady || saving) return;
+    const active=generation;
+    saving=true; statusError=''; paint();
+    try {
+      await changeReleaseReadState(db,doc(db,'users',uid,'appReleaseState','default'),change);
+    } catch(error) {
+      if (active===generation) statusError=error instanceof RangeError
+        ? tr('بلغت حد التمييز الفردي. يمكنك تمييز كل الإشعارات كمقروءة.')
+        : tr('تعذر حفظ التغيير. حاول مجدداً عند عودة الاتصال.');
+    } finally {
+      if (active===generation) {saving=false;paint();}
+    }
+  }
   async function write(change) {
     if (!uid || !allowed() || !online() || !stateReady || saving) return;
     const active=generation;
     saving=true; statusError='';paint();
     try {
       await changeNotificationState(db,doc(db,'households',household,'notificationState',uid),change);
+      if (change.all && releaseStateReady) await changeReleaseReadState(db,doc(db,'users',uid,'appReleaseState','default'),{all:true});
       if (active===generation && change.preferences) {form.dataset.dirty='false';settingsFromServer();}
     } catch(error) {
       if (active===generation) statusError=error instanceof RangeError
@@ -244,10 +340,10 @@ export function initializeNotifications({db, household, allowed, online, open, g
 
   function clear() {
     generation++;
-    stopFeed?.(); stopState?.();
-    stopFeed=stopState=null;
-    uid=null; latest=[];anchor=latestAnchor=null;feedReady=stateReady=false;statusError='';saving=failed=false;
-    resetPage();state=notificationReadState();
+    stopFeed?.(); stopState?.(); stopReleases?.(); stopReleaseState?.();
+    stopFeed=stopState=stopReleases=stopReleaseState=null;
+    uid=null; latest=[]; releases=[]; anchor=latestAnchor=null; feedReady=stateReady=releaseStateReady=false; statusError=''; saving=failed=false;
+    resetPage(); state=notificationReadState(); releaseState=releaseReadState();
     form.dataset.dirty='false';
     settingsFromServer();
     if(dialog.open)dialog.close();
