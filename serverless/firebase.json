@@ -48,7 +48,7 @@
           { "key": "X-Frame-Options", "value": "DENY" },
           { "key": "Referrer-Policy", "value": "no-referrer" },
           { "key": "Permissions-Policy", "value": "camera=(self), microphone=()" },
-          { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://*.googleapis.com; frame-src https://manzil-bdcbf.firebaseapp.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" }
+          { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://api.salwacoop.app/uploads/products/display/ https://bf1af2.akinoncloudcdn.com/products/ https://ebaqala.com/15087-product_main/almarai-low-fat-milk-4-x-1-l.jpg https://ebaqala.com/1759-product_main/kfmc-patent-flour-1-kg.jpg https://ebaqala.com/5299-product_main/daawat_traditional_white_indian_basmati_rice_5kg.jpg https://ebaqala.com/6652-product_main/zeeba-classic-basmati-rice-5-kg.jpg https://ed0f1e.cdn.akinoncloud.com/products/; connect-src 'self' https://*.googleapis.com; frame-src https://manzil-bdcbf.firebaseapp.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" }
         ]
       },
       {
